@@ -18,8 +18,10 @@ def test_certificate_reading_and_parties():
     assert info["cert_number"] == "24-00123" and info["amount"] == 48211.55 and info["block"] == "229" and info["lot"] == "4"
     holder, owner = taxliens._parties({"defendants": ["540 39TH STREET HOLDINGS LLC"], "plaintiffs": ["TOWER DB XIV LLC"]})
     assert holder == "TOWER DB XIV LLC" and owner == "540 39TH STREET HOLDINGS LLC"
-    holder, owner = taxliens._parties({"defendants": ["CITY OF BAYONNE"], "plaintiffs": ["ACME REALTY LLC"]})
-    assert holder == "CITY OF BAYONNE" and owner == "ACME REALTY LLC"
+    holder, owner = taxliens._parties({"defendants": ["L&E MGMT", "SPRINGFIELD TWP"], "plaintiffs": ["PRO CAP"]})
+    assert holder == "PRO CAP" and owner == "L&E MGMT"
+    holder, owner = taxliens._parties({"defendants": ["BEFORE AND AFTER PROPERTIES LLC", "WSFS CUST FOR CCI FIRSTRUST"], "plaintiffs": []})
+    assert holder == "WSFS CUST FOR CCI FIRSTRUST" and owner == "BEFORE AND AFTER PROPERTIES LLC"
 
 
 def test_bankruptcy_name_match(monkeypatch):

@@ -62,15 +62,23 @@ def _windows_back(cur: date, since: date, days: int) -> tuple[date, date] | None
     return max(since, cur - timedelta(days=days)), cur - timedelta(days=1)
 
 
+_TOWN = re.compile(r"TOWNSHIP|CITY OF|\bCITY\b|BOROUGH|TOWN OF|VILLAGE|MUNICIPAL|TAX COLLECTOR|\bTWP\b|\bBORO\b", re.I)
+_HOLDER = re.compile(r"TRUST|FUND|CAPITAL|\bCAP\b|LIEN|BANK|CUST(ODIAN)?\b|\bCUST FOR\b|TOWER|MTAG|WSFS|FIG\b|TLOA|EBURY|"
+                     r"BADGER|ACTLIEN|CRESTAR|ALTERNA|FIRSTRUST|US BANK", re.I)
+
+
 def _parties(g: dict) -> tuple[str | None, str | None]:
-    """(holder, owner): towns, lien funds and banks hold certificates; the owner is the other party."""
-    names = (g.get("plaintiffs") or []) + (g.get("defendants") or [])
-    holderish = re.compile(r"TOWNSHIP|CITY OF|BOROUGH|TOWN OF|VILLAGE|MUNICIPAL|TAX COLLECTOR|\bTWP\b|\bBORO\b|"
-                           r"TRUST|FUND|CAPITAL|LIEN|HOLDINGS|BANK|CUSTODIAN|TOWER|US BANK|MTAG|PRO CAPITAL|FIG\b|TLOA|EBURY", re.I)
-    holders = [n for n in names if holderish.search(n)]
+    """(holder, owner). Clerks that split the parties put the certificate buyer on the 'to' side
+    (plaintiffs here) and the owner with the town on the other; otherwise tell them apart by name."""
+    defs = [n for n in g.get("defendants") or [] if not _TOWN.search(n)]
+    pls = [n for n in g.get("plaintiffs") or [] if not _TOWN.search(n)]
+    town = [n for n in (g.get("defendants") or []) + (g.get("plaintiffs") or []) if _TOWN.search(n)]
+    if pls and defs:
+        return pls[0], defs[0]
+    names = pls + defs
+    holders = [n for n in names if _HOLDER.search(n)]
     owners = [n for n in names if n not in holders]
-    return (holders[0] if holders else (g.get("plaintiffs") or [None])[0],
-            owners[0] if owners else (g.get("defendants") or [None])[0])
+    return (holders[0] if holders else (town[0] if town else None), owners[0] if owners else None)
 
 
 def priority(g: dict) -> int:
@@ -159,7 +167,8 @@ def process(cfg: dict, ad, parcels: ParcelClient, cid: int, cname: str, g: dict,
            "parties": json.dumps({"defendants": g.get("defendants"), "plaintiffs": g.get("plaintiffs")}),
            "status": "open", "street": g.get("street"), "city": (g.get("town") or "").title(), "pages_read": 0}
     info = {}
-    if not (g.get("block") and g.get("lot")) or cfg.get("tax_liens_read_amounts", True):
+    # Most of these clerks index the block and lot: then the tax map decides without opening the document.
+    if not (g.get("block") and g.get("lot")) or cfg.get("tax_liens_read_amounts", False):
         pngs = ad.pages(g, 2) if hasattr(ad, "pages") else []
         text = "\n".join(ocr_png(p) for p in pngs)
         rec["pages_read"] = len(pngs)
@@ -167,7 +176,7 @@ def process(cfg: dict, ad, parcels: ParcelClient, cid: int, cname: str, g: dict,
     rec.update({k: info[k] for k in ("amount", "cert_number") if k in info})
     rec["sale_date"] = info.get("sale_date_text")
     block = g.get("block") or info.get("block")
-    lot = g.get("lot") or info.get("lot")
+    lot = (g.get("lot") or info.get("lot") or "").split()[0] or None     # '2 QFARM' -> '2' (qualifier)
     rec["street"] = rec["street"] or info.get("street")
     rec["parcel_text"] = f"Block {block} Lot {lot}" if block and lot else None
     _enrich(rec, parcels, cname)
@@ -184,6 +193,13 @@ def save(db: DB, rec: dict) -> None:
     keys = [k for k in rec if k in cols]
     db.conn.execute(f"INSERT OR REPLACE INTO tax_liens ({','.join(keys)}) VALUES ({','.join('?' * len(keys))})",
                     [rec[k] for k in keys])
+
+
+def r_index_has_lots(db: DB, cid: int) -> bool:
+    """Does this county's index carry block/lot (so no documents need opening)?"""
+    n, with_lot = db.conn.execute("SELECT COUNT(*), SUM(block IS NOT NULL AND lot IS NOT NULL) FROM tsc_index WHERE county_id=?",
+                                  (cid,)).fetchone()
+    return bool(n) and (with_lot or 0) / n > 0.8
 
 
 def run(cfg: dict, db: DB, adapters: list, parcels: ParcelClient, geocoder=None, today: date | None = None,
@@ -223,8 +239,9 @@ def run(cfg: dict, db: DB, adapters: list, parcels: ParcelClient, geocoder=None,
             continue
         queue = db.conn.execute("SELECT * FROM tsc_index WHERE county_id=? AND status='queued' "
                                 "ORDER BY priority DESC, recorded DESC", (cid,)).fetchall()
+        county_cap = cap * 6 if r_index_has_lots(db, cid) else cap
         for r in queue:
-            if cs["read"] >= cap or (deadline and time.time() > deadline):
+            if cs["read"] >= county_cap or (deadline and time.time() > deadline):
                 break
             g = {k: r[k] for k in ("instrument", "doc_type", "recorded", "town", "block", "lot", "street")}
             g["defendants"], g["plaintiffs"] = json.loads(r["defendants"]), json.loads(r["plaintiffs"])
