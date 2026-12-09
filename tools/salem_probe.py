@@ -5,7 +5,11 @@ from tracker.press import BROWSER_UA
 b = "https://clerkrecordsng.salemcountynj.gov/publicsearch/"
 s = requests.Session(); s.headers["User-Agent"] = BROWSER_UA
 r = s.get(b, timeout=60); print("home", r.status_code, dict(s.cookies))
-types = s.get(b + "api/document/doctypes", timeout=60).json()
+rt = s.get(b + "api/document/doctypes", timeout=60); print("doctypes", rt.status_code, rt.headers.get("content-type"), rt.text[:600])
+types = rt.json()
+if isinstance(types, str):
+    import json as _j; types = _j.loads(types)
+if isinstance(types, dict): types = types.get("data") or list(types.values())[0]
 flat = []
 for d in types: flat += d.get("children") or [d]
 codes = [d["value"] for d in flat if "LIS" in (d.get("name") or "").upper()][:3]
