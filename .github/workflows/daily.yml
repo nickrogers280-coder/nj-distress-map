@@ -56,7 +56,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr poppler-utils > /dev/null
           pip install -q playwright pillow
           python -m playwright install --with-deps chromium > /dev/null
-          python preforeclosures.py || echo "pre-foreclosure step failed"
+          python preforeclosures.py --minutes 110 --tax-lien-minutes 30 || echo "pre-foreclosure step failed"
           python enrich_contacts.py --limit 25
 
       - name: Commit updated data
