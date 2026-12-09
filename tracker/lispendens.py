@@ -476,7 +476,7 @@ def _residential_by_index(cfg, parcels, cname: str, g: dict) -> str | None:
 
 
 def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=None, today: date | None = None,
-                    adapters: list | None = None) -> dict:
+                    adapters: list | None = None, cap: int | None = None, deadline: float | None = None) -> dict:
     """For each connected county clerk: index new lis pendens (and, a few months per run, older ones
     back to `lis_pendens_since`), drop the ones already discharged, then read the most promising
     unread documents."""
@@ -489,7 +489,8 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
     since = date.fromisoformat(str(cfg.get("lis_pendens_since") or
                                    (today - timedelta(days=int(cfg.get("lis_pendens_lookback_days", 270)))).isoformat()))
     back_days = int(cfg.get("lis_pendens_backfill_days_per_run", 180))
-    cap = int(cfg.get("max_lis_pendens_per_county", cfg.get("max_lis_pendens_per_run", 40)))
+    cap = int(cap or cfg.get("max_lis_pendens_per_county", cfg.get("max_lis_pendens_per_run", 40)))
+    import time as _time
     overlap = 30                                    # clerks index documents days to weeks after recording (Passaic lags)
     stats = {"found": 0, "indexed": 0, "processed": 0, "tracked": 0, "discharged": 0, "linked": 0, "errors": {},
              "capped": False, "by_county": {}}
@@ -505,6 +506,9 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
                 except Exception as e:  # noqa: BLE001
                     stats["errors"][PRESS_COUNTY_NAMES.get(cid, str(cid))] = str(e)[:200]
         adapters += clerks.build_adapters(cfg, browser, include_press=False)
+    # Counties with the longest unread queue go first, so a time limit cuts the short ones.
+    waiting = dict(db.conn.execute("SELECT county_id, COUNT(*) FROM lp_index WHERE status='queued' GROUP BY county_id").fetchall())
+    adapters = sorted(adapters, key=lambda a: -waiting.get(a.county_id, 0))
     for ad in adapters:
         cid, cname = ad.county_id, ad.county
         cs = {"system": ad.system, "new": 0, "processed": 0, "tracked": 0, "skipped": 0}
@@ -554,6 +558,9 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
         # Hudson's index already has the lot, so nothing is opened or read: many more fit in a run.
         county_cap = cap * 6 if getattr(ad, "system", "") == "Acclaim" else cap
         for r in queue:
+            if deadline and _time.time() > deadline:
+                stats["out_of_time"] = True
+                break
             if cs["processed"] >= county_cap:
                 stats["capped"] = True
                 break
