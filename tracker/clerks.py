@@ -56,6 +56,10 @@ class Adapter:
     def discharge_groups(self, start: date, end: date, discharge_re) -> list[dict]:
         return []
 
+    def doc_groups(self, label_re, start: date, end: date) -> list[dict]:
+        """Documents of every type whose name matches, recorded between two dates (one group each)."""
+        return []
+
     def pages(self, g: dict, max_pages: int = 8) -> list[bytes]:
         return []
 
@@ -70,7 +74,7 @@ class PressAdapter(Adapter):
     def __init__(self, county_id: int, county: str, base: str, browser, client_factory=None):
         from .press import BROWSER_UA, PressClient
         self.county_id, self.county = county_id, county
-        self.ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000})
+        self.ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000}, ignore_https_errors=True)
         self.client = (client_factory or PressClient)(base, self.ctx.new_page())
         self.last_error = None
 
@@ -85,6 +89,9 @@ class PressAdapter(Adapter):
 
     def discharge_groups(self, start, end, discharge_re):
         return self._groups(discharge_re, start, end)
+
+    def doc_groups(self, label_re, start, end):
+        return self._groups(label_re, start, end)
 
     def pages(self, g, max_pages=8):
         doc = self.client.open_document(g["instrument"])
@@ -205,6 +212,10 @@ class NewVisionAdapter(Adapter):
                                                                     d.get("name") or "", re.I)]
         return self._group(self._search(codes, start, end)) if codes else []
 
+    def doc_groups(self, label_re, start, end):
+        codes = [d["value"] for d in self.doc_types() if label_re.search(d.get("name") or "")]
+        return self._group(self._search(codes, start, end)) if codes else []
+
     def pages(self, g, max_pages=8):
         out = []
         try:
@@ -230,7 +241,7 @@ class UnionAdapter(Adapter):
     def __init__(self, county_id: int, county: str, browser):
         from .press import BROWSER_UA
         self.county_id, self.county = county_id, county
-        self.ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000})
+        self.ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000}, ignore_https_errors=True)
         self.page = self.ctx.new_page()
         self.last_error = None
 
@@ -409,6 +420,11 @@ class AcclaimAdapter(Adapter):
 
     def discharge_groups(self, start, end, discharge_re):
         ids = self._ids(re.compile(r"DISCH.*LIS ?PEND|LIS ?PEND.*(DISCH|CANCEL|RELEASE)", re.I))
+        return self._group(self._search(ids, start, end)) if ids else []
+
+    def doc_groups(self, label_re, start, end):
+        self._start()
+        ids = ",".join(i for i, name in self._types if label_re.search(name))
         return self._group(self._search(ids, start, end)) if ids else []
 
 

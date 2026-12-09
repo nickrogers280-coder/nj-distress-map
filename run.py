@@ -90,6 +90,12 @@ def main(argv=None) -> int:
     log.info("Reclassified: %s", pipeline.reclassify_all(db, cfg))
     stats = pipeline.run(cfg, cv, parcels, db, ts=started, geocoder=geocoder)
     try:
+        from tracker import bankruptcy
+        stats["bankruptcy"] = bankruptcy.run(cfg, db)
+        log.info("Bankruptcy check: %s", stats["bankruptcy"])
+    except Exception as e:  # noqa: BLE001
+        log.exception("Bankruptcy check failed: %s", e)
+    try:
         stats["parcel_check"] = pipeline.verify_parcels(cfg, parcels, db, geocoder)
         log.info("Parcel check: %s", stats["parcel_check"])
     except Exception as e:  # noqa: BLE001

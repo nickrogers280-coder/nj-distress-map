@@ -299,7 +299,7 @@ def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
             client = None
             if cid in PRESS_SITES and browser is not None:
                 if cid not in clients:
-                    ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000})
+                    ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000}, ignore_https_errors=True)
                     clients[cid] = PressClient(PRESS_SITES[cid], ctx.new_page())
                 client = clients[cid]
             else:

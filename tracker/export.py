@@ -54,6 +54,50 @@ LP_CLOSED = {"discharged": "Lis pendens discharged", "sheriff_sale": "Went to a 
              "sheriff_sold": "Sold at sheriff sale", "reo": "Bank took title", "sold": "Property sold"}
 
 
+TSC_FIELDS = ["property_id", "category", "category_reason", "county", "muni", "street", "city", "block", "lot", "qual",
+              "pams_pin", "prop_class", "class_label", "net_value", "land_val", "imprvt_val", "last_yr_tax", "bldg_desc",
+              "land_desc", "calc_acre", "yr_constr", "last_sale_price", "last_sale_date", "lat", "lon", "geo_source",
+              "instrument", "doc_type", "recorded", "first_seen", "holder", "owner", "cert_number", "amount", "sale_date",
+              "status", "status_date", "match_method", "prop_loc"]
+
+
+def tax_lien_props(db: DB) -> list[dict]:
+    """Municipal tax sale certificates on commercial lots (open or redeemed)."""
+    try:
+        rows = db.conn.execute("SELECT * FROM tax_liens WHERE category='target' ORDER BY recorded DESC").fetchall()
+    except Exception:  # noqa: BLE001 - not created yet
+        return []
+    out = []
+    for r in rows:
+        r = dict(r)
+        p = {k: r.get(k) for k in TSC_FIELDS}
+        st = r.get("status") or "open"
+        p.update({"stage": "tsc", "is_open": 0, "tsc_status": st, "status_history": [], "sale_date": None,
+                  "tsc_sale": r.get("sale_date"), "plaintiff": r.get("holder"), "defendant": r.get("owner"),
+                  "latest_status": "Tax sale certificate (unpaid property taxes)" if st == "open" else "Tax lien redeemed",
+                  "source": f"{r.get('county')} County clerk", "detail_url": PRESS_HOME.get(r.get("county_id")),
+                  "street": r.get("prop_loc") or r.get("street"), "city": r.get("muni") or r.get("city"),
+                  "enriched": False})
+        out.append(p)
+    return out
+
+
+def attach_bankruptcies(db: DB, props: list[dict]) -> None:
+    """Bankruptcy cases filed by a property's owner (the defendant / owner company)."""
+    from . import bankruptcy
+    cases = bankruptcy.by_owner(db)
+    if not cases:
+        return
+    for p in props:
+        names = re.split(r";|\n", str(p.get("defendant") or p.get("owner") or ""))
+        hits = []
+        for n in names:
+            hits += cases.get(bankruptcy.norm(n), [])
+        if hits:
+            p["bankruptcies"] = [{k: h.get(k) for k in ("case_name", "docket_number", "date_filed", "chapter", "url",
+                                                       "date_terminated")} for h in hits[:5]]
+
+
 def pre_foreclosures(db: DB, closed_cutoff: str, enriched: set) -> list[dict]:
     """Commercial / land properties with a foreclosure lis pendens that hasn't reached a sheriff sale."""
     try:
@@ -161,6 +205,8 @@ def parcel_check(p: dict) -> tuple[str, str]:
         return "none", "No tax parcel found for this filing."
     if p.get("stage") in ("reo_hist", "sale_hist"):
         return "verified", "Keyed by block and lot in the state's deed records."
+    if p.get("stage") == "tsc" and str(p.get("match_method") or "").startswith("block"):
+        return "verified", f"Block {p.get('block')}, Lot {p.get('lot')} is the lot the certificate names."
     from .parcels import stated_block_lot
     from .pipeline import parcel_matches_filing
     rec = dict(p)
@@ -182,7 +228,9 @@ _LEAD_ORDER = {"open": 0, "pre": 1, "reo": 2, "closed": 3, "sold": 4}
 
 
 def _rank(p: dict) -> tuple:
-    if p.get("stage") == "pre":
+    if p.get("stage") == "tsc":
+        k = "pre" if p.get("tsc_status") == "open" else "closed"
+    elif p.get("stage") == "pre":
         k = "pre" if p.get("lp_status", "pending") == "pending" else "closed"
     elif p.get("is_open"):
         k = "open"
@@ -197,6 +245,13 @@ def _rank(p: dict) -> tuple:
 
 
 def _summary(p: dict) -> dict:
+    if p.get("stage") == "tsc":
+        kind, date = "tax_lien", p.get("recorded")
+        label = "Tax sale certificate (unpaid taxes)" if p.get("tsc_status") == "open" else \
+            f"Tax sale certificate, redeemed {p.get('status_date') or ''}".strip()
+        return {"property_id": p["property_id"], "kind": kind, "date": date, "label": label, "lender": p.get("holder"),
+                "amount": p.get("amount"), "docket": p.get("cert_number") and f"Cert. {p['cert_number']}",
+                "instrument": p.get("instrument"), "sheriff_number": None}
     if p.get("stage") == "pre":
         kind, date = "lis_pendens", p.get("recorded")
         label = "Lis pendens (foreclosure filed)" if p.get("lp_status", "pending") == "pending" else \
@@ -306,6 +361,8 @@ def build_map_data(db: DB, now: datetime | None = None, alert_days: int = 3650, 
         pass
     props += pre_foreclosures(db, closed_cutoff, enriched)
     props += reo_history_props(db, set())
+    props += tax_lien_props(db)
+    attach_bankruptcies(db, props)
     props = group_by_parcel(props)
     ids |= {p["property_id"] for p in props}
 

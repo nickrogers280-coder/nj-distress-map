@@ -48,3 +48,14 @@ email:
   enabled: false              # true = also email a daily digest (needs the SMTP_* secrets)
   subject_prefix: "NJ Distress Alert"
   send_when_no_news: false    # true = get an email every run even with nothing new
+
+# Municipal tax sale certificates (liens) on 4A/4B/4C lots, from the clerks that index them
+# (Union's site has no tax sale certificate type).
+tax_liens_counties: [2, 17, 3, 8, 1100, 20, 10]
+tax_liens_since: 2020-01-01
+tax_liens_backfill_days_per_run: 120
+max_tax_liens_per_county: 25
+
+# Owner bankruptcies (CourtListener's free federal court search, NJ bankruptcy court)
+bankruptcy_checks_per_run: 150
+bankruptcy_recheck_days: 14

@@ -27,6 +27,7 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default=str(ROOT / "config.yaml"))
     ap.add_argument("--cap", type=int, default=None, help="documents to read per county (default: config)")
     ap.add_argument("--minutes", type=float, default=None, help="stop reading after this many minutes")
+    ap.add_argument("--tax-lien-minutes", type=float, default=35, help="time for tax sale certificates after the lis pendens")
     args = ap.parse_args(argv)
     import time
     deadline = time.time() + args.minutes * 60 if args.minutes else None
@@ -42,6 +43,17 @@ def main(argv=None) -> int:
             stats = run_lis_pendens(cfg, db, browser, ParcelClient(), Geocoder(), cap=args.cap, deadline=deadline)
             from tracker.pipeline import verify_parcels
             stats["parcel_check"] = verify_parcels(cfg, ParcelClient(), db, Geocoder(), table="lis_pendens")
+            if cfg.get("tax_liens_counties") and args.tax_lien_minutes:
+                from tracker import clerks, taxliens
+                ads = clerks.build_adapters({"lis_pendens_counties": cfg["tax_liens_counties"]}, browser)
+                try:
+                    stats["tax_liens"] = taxliens.run(cfg, db, ads, ParcelClient(), Geocoder(), cap=args.cap,
+                                                      deadline=time.time() + args.tax_lien_minutes * 60)
+                except Exception as e:  # noqa: BLE001
+                    logging.exception("Tax liens failed: %s", e)
+                finally:
+                    for a in ads:
+                        a.close()
         finally:
             browser.close()
     logging.info("Pre-foreclosures: %s", json.dumps(stats))

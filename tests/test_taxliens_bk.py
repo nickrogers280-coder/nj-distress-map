@@ -1,0 +1,41 @@
+from tracker import bankruptcy, taxliens
+
+
+def test_tsc_type_names():
+    for t in ["TAX SALE CERTIFICATE", "TAX SALE CERTIFICATE - MUNICIPAL", "Tax Sale Certificate"]:
+        assert taxliens.TSC_RE.search(t), t
+    for t in ["TAX SALE CERTIFICATE CANCELLATION", "ASSIGNMENT OF TAX SALE CERTIFICATE", "DISCHARGE OF TAX SALE CERT"]:
+        assert not taxliens.TSC_RE.search(t), t
+    for t in ["REDEMPTION OF TAX SALES", "REDEMPTION/TSC", "TAX SALE CERTIFICATE CANCELLATION", "CANCEL TAX SALE",
+              "MUNICIPAL-CERTIFICATE OF REDEMPTION", "DISCHARGE OF TAX SALE CERT"]:
+        assert taxliens.REDEEM_RE.search(t), t
+
+
+def test_certificate_reading_and_parties():
+    text = ("CERTIFICATE OF TAX SALE  Certificate No. 24-00123\nSale held on October 15, 2024\n"
+            "Block 229 Lot 4 commonly known as 540 39th Street\nfor the sum of $48,211.55 being the amount")
+    info = taxliens.read_certificate(text)
+    assert info["cert_number"] == "24-00123" and info["amount"] == 48211.55 and info["block"] == "229" and info["lot"] == "4"
+    holder, owner = taxliens._parties({"defendants": ["540 39TH STREET HOLDINGS LLC"], "plaintiffs": ["TOWER DB XIV LLC"]})
+    assert holder == "TOWER DB XIV LLC" and owner == "540 39TH STREET HOLDINGS LLC"
+    holder, owner = taxliens._parties({"defendants": ["CITY OF BAYONNE"], "plaintiffs": ["ACME REALTY LLC"]})
+    assert holder == "CITY OF BAYONNE" and owner == "ACME REALTY LLC"
+
+
+def test_bankruptcy_name_match(monkeypatch):
+    assert bankruptcy.norm("540 39th Street Holdings, L.L.C.") == bankruptcy.norm("540 39TH STREET HOLDINGS LLC")
+
+    class R:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"results": [{"caseName": "540 39th Street Holdings LLC", "docketNumber": "25-11111", "dateFiled": "2025-03-04",
+                                 "chapter": 11, "docket_absolute_url": "/docket/1/x/"},
+                                {"caseName": "Smith v. 540 39th Street Holdings LLC", "docketNumber": "25-0200", "dateFiled": "2025-05-01"}]}
+
+    class S:
+        def get(self, *a, **k):
+            return R()
+    hits = bankruptcy.search("540 39TH STREET HOLDINGS LLC", S())
+    assert [h["docket_number"] for h in hits] == ["25-11111"] and hits[0]["chapter"] == "11"
