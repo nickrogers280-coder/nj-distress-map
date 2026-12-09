@@ -56,7 +56,12 @@ def main(argv=None) -> int:
                         a.close()
         finally:
             browser.close()
-    logging.info("Pre-foreclosures: %s", json.dumps(stats))
+    try:
+        from tracker import bankruptcy
+        stats["bankruptcy"] = bankruptcy.run({**cfg, "bankruptcy_checks_per_run": 0}, db)
+    except Exception as e:  # noqa: BLE001
+        logging.exception("Bankruptcy feed failed: %s", e)
+    logging.info("Pre-foreclosures: %s", json.dumps(stats, default=str))
     export_all(db, Path(args.db).parent, reo_days=int(cfg.get("reo_lookback_days", 365)))
     return 0
 

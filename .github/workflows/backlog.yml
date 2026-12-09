@@ -36,7 +36,7 @@ jobs:
       - name: Read queued lis pendens
         continue-on-error: true
         timeout-minutes: 215
-        run: python preforeclosures.py --cap 150 --minutes 195
+        run: python preforeclosures.py --cap 150 --minutes 160 --tax-lien-minutes 40
       - name: Commit updated data
         if: always()
         run: |

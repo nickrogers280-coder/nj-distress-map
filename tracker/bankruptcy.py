@@ -1,7 +1,13 @@
 """Owner bankruptcies from the U.S. Bankruptcy Court for the District of New Jersey.
 
-PACER charges per page, so this uses CourtListener's free federal-court search (RECAP), which
-indexes bankruptcy cases by name. For each company that owns a tracked distressed property
+Two free sources:
+  * the court's own RSS feed (every docket entry of the last day or so, with the case number,
+    debtor and chapter). Read at every run, it builds a list of every active NJ case, and new
+    petitions are caught the day they're filed.
+  * CourtListener's federal-court search (RECAP) for older cases, when a CourtListener API token
+    is set as the COURTLISTENER_TOKEN secret (free account); without it this part is skipped.
+
+PACER itself charges per page, so it isn't used. For each company that owns a tracked distressed property
 (sheriff sale, open lis pendens or open tax lien), look for a New Jersey bankruptcy case in that
 exact name filed since 2018. A filing stays the sheriff sale and changes who controls a sale:
 the trustee or debtor-in-possession, not the lender.
@@ -26,6 +32,9 @@ log = logging.getLogger(__name__)
 API = "https://www.courtlistener.com/api/rest/v4/search/"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bk_checks (name TEXT PRIMARY KEY, checked TEXT, hits INTEGER);
+CREATE TABLE IF NOT EXISTS njb_cases (case_number TEXT PRIMARY KEY, name TEXT, norm TEXT, chapter TEXT, url TEXT,
+    petition_date TEXT, first_seen TEXT, last_seen TEXT, last_entry TEXT);
+CREATE INDEX IF NOT EXISTS njb_cases_norm ON njb_cases(norm);
 CREATE TABLE IF NOT EXISTS bankruptcies (
     name TEXT, case_name TEXT, docket_number TEXT, date_filed TEXT, chapter TEXT, court TEXT, url TEXT,
     date_terminated TEXT, PRIMARY KEY (name, docket_number)
@@ -104,14 +113,81 @@ def search(name: str, session=None, since: str = "2018-01-01") -> list[dict]:
     return out
 
 
+RSS = "https://ecf.njb.uscourts.gov/cgi-bin/rss_outside.pl"
+
+
+def ingest_rss(db: DB, session=None, xml: str | None = None) -> dict:
+    """Store every case the court's feed mentions; note petition dates."""
+    import html as _html
+    db.conn.executescript(SCHEMA)
+    if xml is None:
+        import requests
+        s = session or requests.Session()
+        xml = s.get(RSS, headers={"User-Agent": "NJ-Distress-Tracker/1.0 (public records research)"}, timeout=90).text
+    ts = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    n = new = 0
+    for it in re.findall(r"<item>(.*?)</item>", xml, re.S):
+        title = _html.unescape(re.sub(r"\s+", " ", (re.search(r"<title>(.*?)</title>", it, re.S) or [None, ""])[1])).strip()
+        m = re.match(r"(\d{2}-\d{4,6})-?\s+(.+)", title)
+        if not m:
+            continue
+        case, name = m.group(1), m.group(2).strip()
+        desc = _html.unescape((re.search(r"<description>(.*?)</description>", it, re.S) or [None, ""])[1])
+        chap = (re.search(r"Chapter:\s*(\d+)", desc) or [None, ""])[1]
+        entry = (re.search(r"\[([^\]]+)\]", desc) or [None, ""])[1]
+        link = (re.search(r"<link>(.*?)</link>", it) or [None, ""])[1]
+        pub = (re.search(r"<pubDate>(.*?)</pubDate>", it) or [None, ""])[1]
+        try:
+            day = datetime.strptime(pub[5:16], "%d %b %Y").date().isoformat()
+        except ValueError:
+            day = ts[:10]
+        petition = day if re.search(r"Voluntary Petition|Involuntary Petition", entry, re.I) else None
+        cur = db.conn.execute("SELECT petition_date FROM njb_cases WHERE case_number=?", (case,)).fetchone()
+        if cur is None:
+            new += 1
+            db.conn.execute("INSERT INTO njb_cases VALUES (?,?,?,?,?,?,?,?,?)",
+                            (case, name, norm(name), chap, link, petition, ts, ts, entry))
+        else:
+            db.conn.execute("UPDATE njb_cases SET last_seen=?, last_entry=?, chapter=COALESCE(NULLIF(?,''),chapter), "
+                            "petition_date=COALESCE(petition_date, ?) WHERE case_number=?", (ts, entry, chap, petition, case))
+        n += 1
+    db.commit()
+    return {"items": n, "new_cases": new}
+
+
+def match_rss(db: DB, names: list[str], today: date) -> int:
+    """Owners whose exact (normalised) name is a debtor in a case the feed has shown."""
+    found = 0
+    for n in names:
+        for c in db.conn.execute("SELECT * FROM njb_cases WHERE norm=?", (norm(n),)).fetchall():
+            new = db.conn.execute("SELECT 1 FROM bankruptcies WHERE name=? AND docket_number=?", (n, c["case_number"])).fetchone() is None
+            db.conn.execute("INSERT OR REPLACE INTO bankruptcies VALUES (?,?,?,?,?,?,?,?)",
+                            (n, c["name"], c["case_number"], c["petition_date"], c["chapter"], "njb", c["url"], None))
+            if new:
+                found += 1
+                for pid in properties_of(db, n):
+                    db.add_event(pid, datetime.now(timezone.utc).replace(microsecond=0).isoformat(), "bankruptcy", None,
+                                 f"{c['name']} ({c['case_number']}, Chapter {c['chapter']})")
+    db.commit()
+    return found
+
+
 def run(cfg: dict, db: DB, session=None, today: date | None = None, limit: int | None = None) -> dict:
     db.conn.executescript(SCHEMA)
+    rss = {}
+    try:
+        rss = ingest_rss(db, session)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Bankruptcy court feed failed: %s", e)
+    rss["matched"] = match_rss(db, owner_names(db), today or datetime.now(timezone.utc).date())
+    if not os.environ.get("COURTLISTENER_TOKEN"):
+        return {"rss": rss, "courtlistener": "skipped (no COURTLISTENER_TOKEN)"}
     today = today or datetime.now(timezone.utc).date()
     recheck = (today - timedelta(days=int(cfg.get("bankruptcy_recheck_days", 14)))).isoformat()
     limit = int(limit or cfg.get("bankruptcy_checks_per_run", 150))
     names = owner_names(db)
     due = [n for n in names if (db.conn.execute("SELECT checked FROM bk_checks WHERE name=?", (n,)).fetchone() or [""])[0] < recheck]
-    stats = {"owners": len(names), "checked": 0, "found": 0, "errors": 0}
+    stats = {"owners": len(names), "checked": 0, "found": 0, "errors": 0, "rss": rss}
     for n in due[:limit]:
         try:
             hits = search(n, session)
