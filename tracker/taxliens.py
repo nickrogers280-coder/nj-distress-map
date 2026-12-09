@@ -240,6 +240,7 @@ def run(cfg: dict, db: DB, adapters: list, parcels: ParcelClient, geocoder=None,
         queue = db.conn.execute("SELECT * FROM tsc_index WHERE county_id=? AND status='queued' "
                                 "ORDER BY priority DESC, recorded DESC", (cid,)).fetchall()
         county_cap = cap * 6 if r_index_has_lots(db, cid) else cap
+        image_fails = 0
         for r in queue:
             if cs["read"] >= county_cap or (deadline and time.time() > deadline):
                 break
@@ -252,6 +253,13 @@ def run(cfg: dict, db: DB, adapters: list, parcels: ParcelClient, geocoder=None,
                 log.exception("%s: certificate %s failed", cname, g["instrument"])
                 stats["errors"][f"{cname} {g['instrument']}"] = str(e)[:200]
                 continue
+            if not rec.get("pages_read") and getattr(ad, "last_error", None) and not (g.get("block") and g.get("lot")):
+                image_fails += 1          # the clerk's image server failed: stays queued for a later run
+                if image_fails >= 3:
+                    stats["errors"][f"{cname} images"] = str(ad.last_error)[:200]
+                    break
+                continue
+            image_fails = 0
             old = (g.get("recorded") or "") < (today - timedelta(days=30)).isoformat()
             rec.update({"first_seen": ts, "baseline": int(old)})
             save(db, rec)

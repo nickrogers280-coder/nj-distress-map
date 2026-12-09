@@ -218,6 +218,7 @@ class NewVisionAdapter(Adapter):
 
     def pages(self, g, max_pages=8):
         out = []
+        self.last_error = None
         try:
             meta = self._post("api/document", {"ID": " " + str(g["doc_id"])})
             n = int(meta.get("doc_pages") or 1)
@@ -305,6 +306,7 @@ class UnionAdapter(Adapter):
 
     def pages(self, g, max_pages=8):
         from .press import to_pngs
+        self.last_error = None
         try:
             self.page.goto(g["viewer"], wait_until="domcontentloaded", timeout=60000)
             src = self.page.eval_on_selector_all("iframe[src*='.pdf'], embed[src*='.pdf'], object[data*='.pdf']",

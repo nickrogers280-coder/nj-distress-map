@@ -53,3 +53,13 @@ def test_backfill_walks_back_and_prioritises(tmp_path, monkeypatch):
     assert st["A1"] == "read"                    # company owner: read before the person
     order = [r[0] for r in db.conn.execute("SELECT instrument FROM lis_pendens ORDER BY rowid")]
     assert order[0] == "A1"
+
+
+def test_unread_keeps_filing_queued():
+    from tracker.lispendens import unread
+    class Ad: last_error = "document image (HTTPError)"
+    assert unread({"pages_read": 0, "match_method": "unmatched"}, Ad())
+    assert not unread({"pages_read": 0, "match_method": "block/lot"}, Ad())
+    assert not unread({"pages_read": 2, "match_method": "unmatched"}, Ad())
+    class Ok: last_error = None
+    assert not unread({"pages_read": 0, "match_method": "unmatched"}, Ok())

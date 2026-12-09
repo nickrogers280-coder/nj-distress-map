@@ -251,6 +251,30 @@ def lp_category(rec: dict, cfg: dict) -> tuple[str, str]:
     return cat, why
 
 
+def unread(rec: dict, ad) -> bool:
+    """No page could be fetched and the index alone didn't place the filing on a lot."""
+    return (not rec.get("pages_read") and bool(getattr(ad, "last_error", None))
+            and not str(rec.get("match_method") or "").startswith(("block", "address")))
+
+
+def requeue_unread(db: DB) -> int:
+    """Filings saved while a clerk's image server was failing (nothing read, no lot found) go back
+    in the queue once. Hudson is left alone: its index is the whole record."""
+    if db.get_meta_safe("lp_requeue_unread_v1") == "1":
+        return 0
+    rows = db.conn.execute("""SELECT county_id, instrument FROM lis_pendens WHERE COALESCE(pages_read,0)=0
+                              AND category='other' AND county_id != 10
+                              AND COALESCE(match_method,'') NOT LIKE 'block%'
+                              AND COALESCE(match_method,'') NOT LIKE 'address%'""").fetchall()
+    for cid, inst in rows:
+        db.conn.execute("DELETE FROM lis_pendens WHERE county_id=? AND instrument=?", (cid, inst))
+        db.conn.execute("UPDATE lp_index SET status='queued' WHERE county_id=? AND instrument=?", (cid, inst))
+    db.set_meta("lp_requeue_unread_v1", "1")
+    db.commit()
+    log.info("Re-queued %d lis pendens whose document images couldn't be read", len(rows))
+    return len(rows)
+
+
 def reclassify_lis_pendens(db: DB, cfg: dict) -> dict:
     """Apply the commercial-only rule to every stored lis pendens (no network)."""
     ensure_tables(db)
@@ -483,6 +507,7 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
     from . import clerks
     ensure_tables(db)
     stats0 = reclassify_lis_pendens(db, cfg)
+    requeue_unread(db)
     if stats0:
         log.info("Lis pendens reclassified: %s", stats0)
     today = today or datetime.now(timezone.utc).date()
@@ -557,6 +582,7 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
                             "ORDER BY recorded DESC", (cid,)).fetchall()
         # Hudson's index already has the lot, so nothing is opened or read: many more fit in a run.
         county_cap = cap * 6 if getattr(ad, "system", "") == "Acclaim" else cap
+        image_fails = 0
         for r in queue:
             if deadline and _time.time() > deadline:
                 stats["out_of_time"] = True
@@ -580,6 +606,16 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
                 log.exception("%s: lis pendens %s failed", cname, g["instrument"])
                 stats["errors"][f"{cname} {g['instrument']}"] = str(e)[:200]
                 continue
+            if unread(rec, ad):
+                # The clerk's image server failed; the filing stays queued for a later run.
+                image_fails += 1
+                cs["image_failures"] = cs.get("image_failures", 0) + 1
+                if image_fails >= 3:
+                    log.warning("%s: document images failing (%s); leaving the rest queued", cname, ad.last_error)
+                    stats["errors"][f"{cname} images"] = str(ad.last_error)[:200]
+                    break
+                continue
+            image_fails = 0
             # Older filings were history before tracking began: on the map, but not new alerts.
             old = (g.get("recorded") or "") < (today - timedelta(days=30)).isoformat()
             rec.update({"first_seen": ts, "baseline": int(baseline or old)})
