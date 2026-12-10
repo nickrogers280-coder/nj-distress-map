@@ -45,6 +45,30 @@ with sync_playwright() as pw:
                 print("FRAME", f.name, f.url[:120], links)
             except Exception as e:
                 print("frame err", e)
+        dyn = p.frame(name="dynSearchFrame"); crit = p.frame(name="criteriaframe")
+        try:
+            print("TREE", dyn.evaluate("""() => { check('none'); const t = $('#instTree');
+                const roots = t.tree('getRoots'); const out = [];
+                const walk = (n, d) => { out.push('  '.repeat(d) + n.text.replace(/<[^>]+>/g,'')); (t.tree('getChildren', n.target) || []).forEach(c => {}); };
+                roots.forEach(r => walk(r, 0));
+                const lp = t.tree('find', null) ; return out; }"""))
+            print("CHECK", dyn.evaluate("""() => { const t = $('#instTree'); let hit = null;
+                const all = t.tree('getChildren'); for (const n of all) { if (n.text.replace(/<[^>]+>/g,'').trim() === 'Lis Pendens') hit = n; }
+                if (hit) { t.tree('check', hit.target); t.tree('expand', hit.target); }
+                return [hit ? 'checked' : 'missing', (t.tree('getChildren', hit && hit.target) || []).map(c => c.text.replace(/<[^>]+>/g,'') + '=' + c.id)]; }"""))
+            print("DATES", crit.evaluate("""() => { $('#FROMDATE').datebox('setValue', '11/01/2026'); $('#TODATE').datebox('setValue', '11/30/2026');
+                return [document.querySelector('input[name=FROMDATE]').value, document.querySelector('input[name=TODATE]').value]; }"""))
+            crit.evaluate("() => executeSearch()")
+            p.wait_for_timeout(12000)
+            dump(p, "c_results")
+            for f in p.frames:
+                if f.name in ("resultFrame", "resultListFrame", "resnavframe", "documentFrame") or "result" in f.url.lower():
+                    try:
+                        print("RES", f.name, f.url[:120], f.inner_text("body")[:1500].replace("\n", " | "))
+                    except Exception as e:
+                        print("RES err", f.name, e)
+        except Exception as e:
+            print("SEARCH ERR", repr(e)[:500])
         # one level deeper: nested frames inside the body frame
         for f in p.frames:
             for c in f.child_frames:
