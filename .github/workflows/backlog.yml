@@ -66,6 +66,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp site/index.html _site/index.html
+          cp site/coverage.html site/coverage.json _site/
           if [ -f data/map.json ]; then cp data/map.json _site/data/map.json; fi
           if [ -f data/leads.csv ]; then cp data/leads.csv _site/data/leads.csv; fi
           if [ -f data/contacts.json ]; then cp data/contacts.json _site/data/contacts.json; fi

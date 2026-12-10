@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["site/**"]     # republish the map when the page itself changes
+    paths: ["site/**", ".github/workflows/backlog.yml"]     # republish when the site (or the other publisher) changes
 
 permissions:
   contents: write
