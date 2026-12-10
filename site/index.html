@@ -108,6 +108,7 @@ a { color: var(--pin); }
 .list { flex: 1; overflow-y: auto; min-height: 0; }
 .item { display: grid; gap: 3px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 11px 14px; cursor: pointer; }
 .item:hover, .item[aria-current="true"] { background: var(--panel-2); }
+a.court { font-size: 12px; white-space: nowrap; margin-left: 4px; }
 .list-tools { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
 .list-tools .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .list-tools .seg button { background: none; border: 0; color: var(--ink-2); font: inherit; padding: 4px 9px; cursor: pointer; }
@@ -802,6 +803,11 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   }
 
   // ---------------------------------------------------------------- property file
+  // NJ Courts' public case lookup needs a "not a robot" check on each search, so it's a link, not an automated read:
+  // copy the docket, open the lookup, choose General Equity → Foreclosure (F) and paste it.
+  function courtLink() {
+    return `<a class="court" href="https://portal.njcourts.gov/webcivilcj/CIVILCaseJacketWeb/pages/publicAccessDisclaimer.faces" target="_blank" rel="noopener" title="Opens NJ Courts' public case lookup: choose General Equity, Foreclosure (F), and paste the docket number to see judgments, motions and the writ">Court case ↗</a>`;
+  }
   function copyBtn(text) { return `<button class="copy" data-copy="${esc(text)}" aria-label="Copy ${esc(text)}">Copy</button>`; }
 
   function renderDetail(p) {
@@ -847,7 +853,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
         ${ratio != null ? `<div class="meter"><div>Debt is <b>${ratio}%</b> of assessed value</div><div class="bar"><i style="width:${Math.min(ratio, 100)}%;--fill:${ratio >= 90 ? "var(--alert)" : ratio >= 70 ? "var(--pin-possible)" : "var(--ok)"}"></i></div></div>` : ""}
         ${isPre(p) ? `<div class="sec"><h3>Foreclosure filing</h3><dl class="kv">
           <dt>Lis pendens</dt><dd>${fmtDate(p.recorded)} · <span class="mono">Inst. ${esc(p.instrument)}</span>${copyBtn(p.instrument)}</dd>
-          ${p.docket ? `<dt>Docket</dt><dd class="mono">${esc(p.docket)}</dd>` : ""}
+          ${p.docket ? `<dt>Docket</dt><dd><span class="mono">${esc(p.docket)}</span>${copyBtn(p.docket)} ${courtLink()}</dd>` : ""}
           ${p.complaint_filed ? `<dt>Complaint filed</dt><dd>${fmtDate(p.complaint_filed)}</dd>` : ""}
           ${p.mortgage_ref ? `<dt>Mortgage</dt><dd>${short$(p.mortgage_amount)}${p.mortgage_date ? " · " + fmtDate(p.mortgage_date) : ""}<div class="note">${esc(p.mortgage_ref)}</div></dd>` : ""}
           ${p.attorney_firm || p.attorney ? `<dt>Lender's attorney</dt><dd><b>${esc(p.attorney || "")}</b>${p.attorney_firm ? `<div>${esc(titleCase(p.attorney_firm))}</div>` : ""}${p.attorney_phone ? `<div class="mono">${esc(p.attorney_phone)}${copyBtn(p.attorney_phone)}</div>` : ""}${p.attorney_email ? `<div class="mono">${esc(p.attorney_email)}${copyBtn(p.attorney_email)}</div>` : ""}</dd>` : ""}
@@ -855,7 +861,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
         <div class="sec"${isPre(p) ? " hidden" : ""}><h3>Sheriff sale</h3><dl class="kv">
           <dt>Sale date</dt><dd>${fmtDate(isReo(p) ? p.outcome_date || p.sale_date : p.sale_date)}${isReo(p) ? "" : when}</dd>
           <dt>Status</dt><dd>${esc(p.latest_status || "—")}</dd>
-          <dt>Docket</dt><dd><span class="mono">${esc(p.court_case || "—")}</span>${p.court_case ? copyBtn(p.court_case) : ""}</dd>
+          <dt>Docket</dt><dd><span class="mono">${esc(p.court_case || "—")}</span>${p.court_case ? copyBtn(p.court_case) + " " + courtLink() : ""}</dd>
           <dt>Sheriff #</dt><dd class="mono">${esc(p.sheriff_number || "—")}</dd>
         </dl></div>
         <div class="sec"><h3>Parties</h3><dl class="kv">
