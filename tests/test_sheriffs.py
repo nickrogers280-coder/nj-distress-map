@@ -50,3 +50,13 @@ def test_cover_page_block_lot():
          "Mailing Address of Grantee:\n633 Harper Drive, Glassboro, NJ 08028\n")
     info = parse_lis_pendens(t)
     assert (info["block"], info["lot"]) == ("411.30", "17")
+
+
+def test_countyfusion_result_rows():
+    from tracker.clerks import parse_countyfusion_rows
+    rows = parse_countyfusion_rows((FIX / "countyfusion_results.html").read_text())
+    assert len(rows) == 3
+    r = rows[1]
+    assert r["instrument"] == "751435" and r["inst_id"] == "2609423" and r["recorded"] == "11/25/2026"
+    assert r["party1"].split("\n") == ["LAWRENCE VENUS W", "MIDLAND FUNDING LLC"]
+    assert rows[2]["doc_type"] == "LIS PENDENS/FORECLOSURE"

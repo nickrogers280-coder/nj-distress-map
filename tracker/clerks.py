@@ -723,39 +723,58 @@ class CountyFusionAdapter(Adapter):
             crit.evaluate("""([a, b]) => { $('#FROMDATE').datebox('setValue', a); $('#TODATE').datebox('setValue', b); }""",
                           [a.strftime("%m/%d/%Y"), b.strftime("%m/%d/%Y")])
             crit.evaluate("() => executeSearch()")
-            rl = None
-            for _ in range(45):                         # results, or the site's "no records" notice
-                self.page.wait_for_timeout(1000)
-                rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
-                if rl or self._frame("() => /No (records|documents|results)|0 Items|Displaying 0/i.test(document.body.innerText)"):
-                    break
-            if rl is None:
-                log.info("%s: no %s results %s..%s", self.county, codes, a, b)
+            seen_pages = set()
             for _ in range(200):
-                rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
-                if rl is None:
-                    break                               # no results for this window
-                for _ in range(20):                     # the grid is drawn by script after the frame loads
-                    if rl.evaluate("() => document.querySelectorAll(\"tr.datagrid-row a[id^='inst']\").length"):
-                        break
-                    self.page.wait_for_timeout(750)
-                got = rl.evaluate("""() => [...document.querySelectorAll('tr.datagrid-row')].map(tr => {
-                    const cb = tr.querySelector('input[name=navCB]'); const a = tr.querySelector("a[id^='inst']");
-                    const cell = f => { const td = tr.querySelector(`td[field='${f}']`); return td ? td.innerText.replace(/\\s+\\n/g,'\\n').trim() : ''; };
-                    return cb && a ? {inst_id: cb.value, instrument: a.innerText.trim(), row: a.id.replace('inst',''),
-                        doc_type: cell(3), book: cell(4), page: cell(5), party1: cell(7), party2: cell(9), recorded: cell(10)} : null;
-                }).filter(Boolean)""")
-                if not got:
-                    log.warning("%s: result grid unreadable: %s", self.county,
-                                rl.evaluate("() => document.body.innerHTML.slice(0, 400)"))
-                out += got
+                html = self._result_html()
+                if html is None:
+                    log.info("%s: no %s results %s..%s", self.county, codes, a, b)
+                    break
+                rows, (pg, total) = parse_countyfusion_rows(html), self._page_of()
+                out += rows
+                if not pg or pg >= total or pg in seen_pages:
+                    break
+                seen_pages.add(pg)
                 nav = self._frame("() => !!document.querySelector(\"[onclick*=\\\"navigateResults('next')\\\"]\")")
-                more = self._frame("() => /Page (\\d+) of (\\d+)/.test(document.body.innerText) && (m => +m[1] < +m[2])(document.body.innerText.match(/Page (\\d+) of (\\d+)/))")
-                if not (nav and more):
+                if not nav:
                     break
                 nav.evaluate("() => parent.navigateResults('next')")
-                self.page.wait_for_timeout(4000)
+                self._wait_page(pg + 1)
         return out
+
+    def _result_html(self) -> str | None:
+        """The result list's HTML once its grid has rows; None when the search found nothing."""
+        for _ in range(60):
+            self.page.wait_for_timeout(1000)
+            f = self.page.frame(name="resultListFrame")
+            if f:
+                try:
+                    html = f.content()
+                except Exception:  # noqa: BLE001 - frame reloading
+                    continue
+                if "name=\"navCB\"" in html and "id=\"inst" in html:
+                    return html
+            r = self.page.frame(name="resultFrame")
+            try:
+                if r and re.search(r"Displaying 0|No (records|documents)|0 Items", r.inner_text("body"), re.I):
+                    return None
+            except Exception:  # noqa: BLE001
+                pass
+        return None
+
+    def _page_of(self) -> tuple[int, int]:
+        r = self.page.frame(name="resultFrame")
+        try:
+            m = re.search(r"Page (\d+) of (\d+)", r.inner_text("body"))
+            return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        except Exception:  # noqa: BLE001
+            return 0, 0
+
+    def _wait_page(self, n: int) -> None:
+        for _ in range(40):
+            self.page.wait_for_timeout(750)
+            if self._page_of()[0] == n:
+                self.page.wait_for_timeout(1500)
+                return
 
     def _group(self, rows) -> list[dict]:
         out = {}
@@ -799,12 +818,12 @@ class CountyFusionAdapter(Adapter):
         rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
         if not any(r["instrument"] == g["instrument"] for r in rows):
             raise LookupError(f"document {g['instrument']} not found on {d}")
-        rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
+        rl = self.page.frame(name="resultListFrame")
         # the search above leaves the grid on its last page; go back to the row's page if needed
         hit = rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"])
         if not hit:
             rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
-            rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
+            rl = self.page.frame(name="resultListFrame")
             if not rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"]):
                 raise LookupError(f"document {g['instrument']} not on the first result page")
         self.page.wait_for_timeout(7000)
@@ -839,6 +858,29 @@ class CountyFusionAdapter(Adapter):
             self.ctx.close()
         except Exception:  # noqa: BLE001
             pass
+
+
+def parse_countyfusion_rows(html: str) -> list[dict]:
+    """Rows of a CountyFusion result list (docs_SearchResultList.jsp)."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "lxml")
+    out = []
+    for tr in soup.select("tr.datagrid-row"):
+        cb, a = tr.find("input", attrs={"name": "navCB"}), tr.find("a", id=re.compile(r"^inst\d+"))
+        if not cb or not a:
+            continue
+
+        def cell(f):
+            td = tr.find("td", attrs={"field": str(f)})
+            if not td:
+                return ""
+            for br in td.find_all("br"):
+                br.replace_with("\n")
+            return "\n".join(x.strip() for x in td.get_text().split("\n") if x.strip())
+        out.append({"inst_id": cb.get("value"), "instrument": a.get_text(strip=True), "row": a["id"][4:],
+                    "doc_type": cell(3), "book": cell(4), "page": cell(5), "party1": cell(7), "party2": cell(9),
+                    "recorded": cell(10)})
+    return out
 
 
 def requests_join(base: str, rel: str) -> str:
