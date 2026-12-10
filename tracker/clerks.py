@@ -497,10 +497,20 @@ class AvenuAdapter(Adapter):
         if p.eval_on_selector(sel, "s => s.value") != "Recorded Land Name Search":
             p.select_option(sel, "Recorded Land Name Search")
             self._settle()
-        p.fill("input[name$='ACSTextBox_LastName1']", name)
-        p.evaluate("""() => { const el = document.querySelector("input[name$='ACSTextBox_DateFrom']"); if (el) el.value = '1/1/1990'; }""")
+        from .parcels import looks_like_entity
+        last, first = name, ""
+        if not looks_like_entity(name) and len(name.split()) >= 2:      # people are indexed LAST FIRST
+            last, first = name.split()[0], name.split()[1]
+        p.fill("input[name$='ACSTextBox_LastName1']", last)
+        p.fill("input[name$='ACSTextBox_FirstName1']", first)
+        p.evaluate("""() => { const el = document.querySelector("input[name$='ACSTextBox_DateFrom']"); if (el) el.value = '1/1/2000'; }""")
         p.click("input[name$='btnSearch']")
         self._settle(2000)
+        ok = p.query_selector("input[value='Ok'], button:has-text('Ok')")
+        if ok and ok.is_visible():                 # "search reached the configured timeout": too broad a name
+            ok.click()
+            log.info("%s: name search for %r too broad for the site", self.county, name)
+            return []
         out, seen = [], set()
         for _ in range(25):
             got = p.evaluate("""() => {
@@ -857,8 +867,9 @@ class CountyFusionAdapter(Adapter):
     def name_rows(self, name: str) -> list[dict]:
         """Owner-name search over all document types since 1990."""
         tree, crit = self._search_page()
+        crit = self._frame("() => !!document.querySelector('input[name=allNames]') && typeof executeSearch === 'function'") or crit
         tree.evaluate("""() => { const t = $('#instTree'); for (const n of t.tree('getRoots')) t.tree('check', n.target); }""")
-        crit.evaluate("""([n, a, b]) => { document.querySelector("input[name=allNames]").value = n;
+        crit.evaluate("""([n, a, b]) => { const el = document.querySelector("input[name=allNames]"); if (el) el.value = n;
             const box = $("input[name=allNames]"); try { box.textbox('setValue', n); } catch (e) {}
             $('#FROMDATE').datebox('setValue', a); $('#TODATE').datebox('setValue', b); }""",
                       [name, "01/01/1990", date.today().strftime("%m/%d/%Y")])

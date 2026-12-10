@@ -146,6 +146,11 @@ def classify_filing(doc_type: str) -> str:
 
 def enrich_one(rec: dict, client: PressClient | None, bank_lookup=None, max_docs: int = 2) -> dict:
     owner = rec.get("defendant") or ""
+    # For a commercial property the owning company is the useful search, even when a guarantor is named first.
+    parts = [x.strip() for x in re.split(r";|\bA/K/A\b|\bET\.?\s*ALS?\b", owner) if x.strip()]
+    entity = next((x for x in parts if looks_like_entity(x) and not re.search(r"STATE OF|UNITED STATES|TOWNSHIP|CITY OF|BOROUGH|BANK|MORTGAGE|FUNDING|LENDING|CAPITAL ONE|TRUST CO", x, re.I)), None)
+    if entity and parts and entity != parts[0]:
+        owner = entity + "; " + owner
     out = {"property_id": rec["property_id"], "generated_at": now_iso(), "county": rec.get("county"),
            "owner": {"name": None, "people": [], "signers": [], "filings": [], "mailing": None},
            "lender": lender_side(rec), "documents": [], "source": None, "notes": []}

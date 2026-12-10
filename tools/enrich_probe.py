@@ -19,7 +19,7 @@ for county in want:
     else:
         client = enrich.OTHER_CLERKS[county]()
         ad = client.ad
-        rows_ = client.search_name("PROVIDENT")
+        rows_ = client.search_name("WAWA INC")
         import os; os.makedirs("probe_out", exist_ok=True)
         try:
             ad.page.screenshot(path=f"probe_out/en_{county}.png", full_page=True)

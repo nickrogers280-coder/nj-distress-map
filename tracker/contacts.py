@@ -56,7 +56,7 @@ def search_terms(name: str) -> list[str]:
     if short and short != base:
         terms.append(short)
     if not looks_like_entity(base):
-        parts = base.split()
+        parts = [w for w in base.split() if w not in ("JR", "SR", "II", "III", "IV", "ESQ") and len(w) > 1]
         if len(parts) >= 2:                      # index lists people as LAST FIRST
             terms.insert(0, f"{parts[-1]} {parts[0]}")
     return terms
