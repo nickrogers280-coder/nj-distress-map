@@ -9,4 +9,5 @@ with sync_playwright() as pw:
     print("STATUS", r and r.status, "URL", p.url, "TITLE", p.title())
     print("FIELDS", p.evaluate("() => [...document.querySelectorAll('input,select')].map(e => e.name).filter(Boolean).slice(0,60)"))
     print("TEXT", p.inner_text("body")[:1500])
+    print("LINKS", p.evaluate("() => [...document.querySelectorAll('a[href],iframe[src]')].map(a => a.href || a.src).slice(0,80)"))
     b.close()
