@@ -837,32 +837,31 @@ class CountyFusionAdapter(Adapter):
         return [_to_png(b) for b in pages[:max_pages]]
 
     def _pages(self, g, max_pages):
-        if g.get("inst_id"):
-            if not self._logged_in:
-                self._login()
-            got = self._direct_pages(g["inst_id"], max_pages)
-            if got:
-                return got
         d = datetime.fromisoformat(g["recorded"]).date() if g.get("recorded") else date.today()
         rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
         if not any(r["instrument"] == g["instrument"] for r in rows):
             raise LookupError(f"document {g['instrument']} not found on {d}")
-        # The search reads every result page, so the document's id is known even when its row isn't on
-        # the page now showing: fetch its pages by id.
-        found = next(r["inst_id"] for r in rows if r["instrument"] == g["instrument"])
-        g["inst_id"] = found
-        got = self._direct_pages(found, max_pages)
-        if got:
-            return got
+        g["inst_id"] = next(r["inst_id"] for r in rows if r["instrument"] == g["instrument"])
         rl = self.page.frame(name="resultListFrame")
         # the search above leaves the grid on its last page; go back to the row's page if needed
         hit = rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"])
-        if not hit:
-            rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
+        for _ in range(30):                     # the search ends on its last result page: step back to the row
+            if hit:
+                break
+            pg, _total = self._page_of()
+            nav = self._frame("() => !!document.querySelector(\"[onclick*=\\\"navigateResults('prev\"]\")")
+            if not nav or pg <= 1:
+                break
+            nav.evaluate("() => { const a = document.querySelector(\"[onclick*=\\\"navigateResults('prev\"]\"); a.click(); }")
+            self._wait_page(pg - 1)
             rl = self.page.frame(name="resultListFrame")
-            if not rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"]):
-                raise LookupError(f"document {g['instrument']} not on the first result page")
+            hit = rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"])
+        if not hit:
+            raise LookupError(f"document {g['instrument']} not found in the result pages")
         self.page.wait_for_timeout(7000)
+        if self._frame("() => /^\\s*Server Error/.test(document.body.innerText)"):
+            self._logged_in = False
+            raise RuntimeError("the records site returned a server error for this document")
         info = self._frame("() => /Instrument Number:/.test(document.body.innerText) && /Municipality:/.test(document.body.innerText)")
         if info:
             m = re.search(r"Municipality:\s*([^\n\t]+)", info.evaluate("() => document.body.innerText"))
