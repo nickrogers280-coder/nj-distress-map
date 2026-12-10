@@ -179,6 +179,27 @@ class NewVisionAdapter(Adapter):
             rows += got if isinstance(got, list) else []
         return rows
 
+    def name_rows(self, name: str) -> list[dict]:
+        """Every indexed document naming this party (the site's own party-name search)."""
+        got = self._post("api/search", {"Party": name, "MaxRows": 0, "RowsPerPage": 0, "StartRow": 0})
+        got = got if isinstance(got, list) else []
+        if got and not getattr(self, "_logged_keys", False):
+            log.info("%s name search row keys: %s", self.county, sorted(got[0].keys()))
+            self._logged_keys = True
+        names = {d["value"]: d["name"] for d in self.doc_types()}
+        out = []
+        for r in got[:500]:
+            party, cross = (r.get("party_name") or "").strip(), (r.get("cross_party_name") or "").strip()
+            # '*' marks the searched name as the 'from' party (grantor / mortgagor)
+            from_side = str(r.get("party_type") or r.get("party_code") or r.get("direction") or "").strip() in ("1", "D", "F", "*", "From", "GR") \
+                or str(r.get("from_party") or r.get("is_from") or "").lower() in ("true", "1", "*")
+            out.append({"instrument": str(r.get("file_num") or r.get("doc_id")), "doc_id": r.get("doc_id"),
+                        "doc_type": names.get(r.get("doc_type"), r.get("doc_type") or ""),
+                        "recorded": _iso(r.get("rec_date")), "town": self.town_name(r.get("town")),
+                        "block": (r.get("block") or "").strip(), "lot": (r.get("lot") or "").strip(),
+                        "direct": party if from_side else cross, "indirect": cross if from_side else party})
+        return out
+
     def _group(self, rows) -> list[dict]:
         names = {d["value"]: d["name"] for d in self.doc_types()}
         out: dict[str, dict] = {}
