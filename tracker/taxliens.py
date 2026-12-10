@@ -90,7 +90,7 @@ def priority(g: dict) -> int:
 def _store(db: DB, cid: int, groups: list[dict], ts: str) -> int:
     n = 0
     for g in groups:
-        extra = {k: g[k] for k in ("doc_id", "viewer") if g.get(k)}
+        extra = {k: g[k] for k in ("doc_id", "viewer", "inst_id") if g.get(k)}
         n += db.conn.execute(
             """INSERT OR IGNORE INTO tsc_index (county_id, instrument, doc_type, recorded, defendants, plaintiffs, town,
                block, lot, street, extra, priority, seen) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",

@@ -532,6 +532,10 @@ class AvenuAdapter(Adapter):
                 self._open(g, want_images=False)
             except Exception as e:  # noqa: BLE001
                 log.warning("%s: discharge %s details failed: %s", self.county, g["instrument"], e)
+                try:
+                    self.page.goto(self.base, wait_until="networkidle", timeout=90000)
+                except Exception:  # noqa: BLE001
+                    pass
         return groups
 
     def doc_groups(self, label_re, start, end):
@@ -813,11 +817,43 @@ class CountyFusionAdapter(Adapter):
                 self._logged_in = False
         return []
 
+    def _direct_pages(self, inst_id: str, max_pages: int) -> list[bytes]:
+        """Page images by the document's id, without opening it in the search screen (busy days span many
+        result pages). Stops at the first page the server won't give."""
+        out = []
+        for i in range(1, max_pages + 2):
+            sel = self.ctx.request.get(f"{self.ROOT}imageViewer/getPage.do?addWatermarks=false&isPreview=false"
+                                       f"&instnum={inst_id}&pageNumber={i}", timeout=90000)
+            r = self.ctx.request.get(f"{self.ROOT}viewImagePNG.do?ver={int(time.time() * 1000)}{i}&instnum={inst_id}"
+                                     f"&isPreview=false", timeout=90000)
+            body = r.body() if r.ok else b""
+            if not (sel.ok and (r.headers.get("content-type") or "").startswith("image") and len(body) > 20000):
+                break
+            if out and body == out[-1][1]:
+                break                                   # past the last page, the server repeats it
+            out.append((i, body))
+        # page 1 is the clerk's recording cover sheet: drop it when there are more
+        pages = [b for i, b in out if i > 1] if len(out) > 1 else [b for _, b in out]
+        return [_to_png(b) for b in pages[:max_pages]]
+
     def _pages(self, g, max_pages):
+        if g.get("inst_id"):
+            if not self._logged_in:
+                self._login()
+            got = self._direct_pages(g["inst_id"], max_pages)
+            if got:
+                return got
         d = datetime.fromisoformat(g["recorded"]).date() if g.get("recorded") else date.today()
         rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
         if not any(r["instrument"] == g["instrument"] for r in rows):
             raise LookupError(f"document {g['instrument']} not found on {d}")
+        # The search reads every result page, so the document's id is known even when its row isn't on
+        # the page now showing: fetch its pages by id.
+        found = next(r["inst_id"] for r in rows if r["instrument"] == g["instrument"])
+        g["inst_id"] = found
+        got = self._direct_pages(found, max_pages)
+        if got:
+            return got
         rl = self.page.frame(name="resultListFrame")
         # the search above leaves the grid on its last page; go back to the row's page if needed
         hit = rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"])
