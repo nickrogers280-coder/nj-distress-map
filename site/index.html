@@ -505,7 +505,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     }
     for (const a of DATA.alerts) {
       const p = byId.get(a.property_id);
-      if (!p || isReo(p) || !visibleBase(p) || a.kind === "new" || a.kind === "lis_pendens" || a.kind === "reo" || a.kind === "lp_closed") continue;
+      if (!p || isReo(p) || !visibleBase(p) || a.kind === "new" || a.kind === "lis_pendens" || a.kind === "reo" || a.kind === "lp_closed" || a.kind === "bankruptcy" || a.kind === "tax_lien") continue;
       out.push({ date: String(a.ts).slice(0, 10), kind: a.kind, a, p });
     }
     return out.sort((x, y) => y.date.localeCompare(x.date) || (x.kind === "listed" ? -1 : 1));
@@ -547,7 +547,8 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       line = `Certificate from ${fmtDate(p.recorded)} paid off`;
     } else if (e.kind === "bankruptcy") {
       tag = `<span class="tag" style="--t:var(--alert)">Owner bankruptcy</span>`;
-      line = `${esc(e.b.case_name)} · ${esc(e.b.docket_number || "")}${e.b.chapter ? " · Ch. " + esc(e.b.chapter) : ""}`;
+      const b = e.b || {};
+      line = `${esc(b.case_name || p.owner || "Owner")}${b.docket_number ? " · " + esc(b.docket_number) : ""}${b.chapter ? " · Ch. " + esc(b.chapter) : ""}`;
     } else if (e.kind === "lp_closed") {
       tag = `<span class="tag" style="--t:var(--pin-closed)">Lis pendens closed out</span>`;
       line = `${esc(p.lp_closed_label || "Closed out")} · filed ${fmtDate(p.recorded)} by ${esc(titleCase(firstDefendant(p.plaintiff)) || "the lender")}`;
