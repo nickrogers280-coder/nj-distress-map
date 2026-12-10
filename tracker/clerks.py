@@ -481,16 +481,12 @@ class AvenuAdapter(Adapter):
                 const el = document.querySelector(`input[name$='ACSTextBox_${k}']`); if (el) el.value = v; }
         }""", [ids, a.strftime("%m/%d/%Y"), b.strftime("%m/%d/%Y")])
         p.click("input[name$='btnSearch']")
-        self._settle()
-        big = p.query_selector("a:text-is('100')")
-        if big:
-            big.click()
-            self._settle()
+        self._settle()      # (the page-size links re-run the search with the form's default criteria: don't use them)
 
     def _grid_rows(self) -> list[dict]:
         return self.page.evaluate("""() => {
             const t = document.getElementById('DocList1_GridView_Document'); if (!t) return [];
-            return [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))
+            return [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()))
                 .filter(c => c.length >= 5 && /\d+\/\d+\/\d{4}/.test(c[1]))
                 .map(c => ({recorded: c[1], book_page: c[2], doc_type: c[3], instrument: c[4]}));
         }""")
@@ -584,7 +580,7 @@ class AvenuAdapter(Adapter):
         seen = set(g["defendants"]) | set(g["plaintiffs"])
         for page_no in range(1, 6):
             rows = p.evaluate("""() => { const t = document.getElementById('DocDetails1_GridView_GrantorGrantee');
-                return t ? [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))
+                return t ? [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()))
                     .filter(c => c.length === 2 && /Grant/.test(c[1])) : []; }""")
             for name, role in rows:
                 if name and name not in seen:

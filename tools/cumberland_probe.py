@@ -24,13 +24,14 @@ with sync_playwright() as pw:
     dump(p, "c_login")
     print("FIELDS", p.evaluate("() => [...document.querySelectorAll('input,select,button')].map(e => e.tagName + ':' + (e.name||e.id) + ':' + e.type)"))
     if user and pw_:
-        p.fill("input[name='userId'], input#userId, input[type='text']", user)
-        p.fill("input[type='password']", pw_)
-        btn = p.query_selector("input[type='submit'], button[type='submit'], input[value*='Login' i], a:has-text('Login')")
-        if btn:
-            btn.click()
+        p.fill("input[name='username']", user)
+        p.fill("input[name='password']", pw_)
+        print("LOGIN BUTTONS", p.evaluate("() => [...document.querySelectorAll('button')].map(b => b.innerText.trim() + ' visible=' + (b.offsetParent !== null) + ' onclick=' + (b.getAttribute('onclick')||'').slice(0,80))"))
+        vis = [b for b in p.query_selector_all("button") if b.is_visible() and "login" in (b.inner_text() or "").lower()]
+        if vis:
+            vis[0].click()
         else:
-            p.keyboard.press("Enter")
+            p.press("input[name='password']", "Enter")
         p.wait_for_load_state("networkidle", timeout=90000); p.wait_for_timeout(5000)
         dump(p, "c_after")
         for f in p.frames:
