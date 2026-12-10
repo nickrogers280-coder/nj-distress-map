@@ -176,7 +176,7 @@ def process(cfg: dict, ad, parcels: ParcelClient, cid: int, cname: str, g: dict,
     rec.update({k: info[k] for k in ("amount", "cert_number") if k in info})
     rec["sale_date"] = info.get("sale_date_text")
     block = g.get("block") or info.get("block")
-    lot = (g.get("lot") or info.get("lot") or "").split()[0] or None     # '2 QFARM' -> '2' (qualifier)
+    lot = next(iter((g.get("lot") or info.get("lot") or "").split()), None)   # '2 QFARM' -> '2' (qualifier)
     rec["street"] = rec["street"] or info.get("street")
     rec["parcel_text"] = f"Block {block} Lot {lot}" if block and lot else None
     _enrich(rec, parcels, cname)
