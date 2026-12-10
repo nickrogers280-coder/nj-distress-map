@@ -501,6 +501,7 @@ class AvenuAdapter(Adapter):
         last, first = name, ""
         if not looks_like_entity(name) and len(name.split()) >= 2:      # people are indexed LAST FIRST
             last, first = name.split()[0], name.split()[1]
+        last, first = last.replace("'", "").replace("&", " "), first.replace("'", "")
         p.fill("input[name$='ACSTextBox_LastName1']", last)
         p.fill("input[name$='ACSTextBox_FirstName1']", first)
         p.evaluate("""() => { const el = document.querySelector("input[name$='ACSTextBox_DateFrom']"); if (el) el.value = '1/1/2000'; }""")
@@ -527,29 +528,21 @@ class AvenuAdapter(Adapter):
                 if r["inst"] in seen:
                     continue
                 seen.add(r["inst"])
-                c, head = r["cells"], r["head"]
-                def col(*keys, default=None):
-                    for k in keys:
-                        for i, h in enumerate(head):
-                            if k in h and i < len(c):
-                                return c[i]
-                    return default
-                rec = col("date", default=c[1] if len(c) > 1 else "")
-                dtype = col("doc. type", "type", default=c[3] if len(c) > 3 else "")
-                role = (col("party", "role", default="") or "").lower()
-                other = col("cross", "other", default="") or ""
-                direct = name if ("grantor" in role or role.startswith("1")) else other
-                indirect = other if direct == name else name
-                out.append({"instrument": r["inst"], "doc_type": dtype, "recorded": _iso(rec), "direct": direct,
-                            "indirect": indirect, "town": "", "block": "", "lot": ""})
+                c = r["cells"]
+                # name-search grid: [box, book, NAME, ., ., DOC TYPE, RECORDED, GR|GT, ...]
+                if len(c) < 8:
+                    continue
+                role = c[7].strip().upper()
+                party = c[2].strip().upper()
+                out.append({"instrument": r["inst"], "doc_type": c[5].strip().upper(), "recorded": _iso(c[6]),
+                            "direct": party if role.startswith("GR") else "",
+                            "indirect": party if not role.startswith("GR") else "",
+                            "town": "", "block": "", "lot": ""})
             nxt = p.query_selector("a[href*='DocList1$GridView_Document'][href*='Page$Next'], a:text-is('Next')")
             if not nxt or len(out) >= 400:
                 break
             nxt.click()
             self._settle(800)
-        if out and not getattr(self, "_logged_head", False):
-            log.info("%s name search columns: %s", self.county, got[0]["head"] if got else None)
-            self._logged_head = True
         return out
 
     def _ids(self, label_re, exclude=None) -> list[str]:
