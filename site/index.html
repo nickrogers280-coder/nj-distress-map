@@ -272,7 +272,6 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     { key: "4A", label: "Commercial", c: "var(--pin)" },
     { key: "4B", label: "Industrial", c: "var(--pin)" },
     { key: "4C", label: "Apartments", c: "var(--pin)" },
-    { key: "1", label: "Vacant land", c: "var(--pin-land)" },
   ];
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -955,6 +954,11 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
 
   async function start() {
     DATA = await load();
+    // Commercial only (4A/4B/4C): vacant land and anything else unclassified stays off the map.
+    const keep = (p) => p.category === "target" || (p.category === "possible" && !p.prop_class);
+    DATA.properties = DATA.properties.filter(keep);
+    const kept = new Set(DATA.properties.map((p) => p.property_id));
+    DATA.alerts = (DATA.alerts || []).filter((a) => kept.has(a.property_id));
     NOW = new Date(DATA.generated_at || Date.now());
     DATA.alerts.sort((a, b) => (b.ts > a.ts ? 1 : b.ts < a.ts ? -1 : b.id - a.id));
     LAST_VISIT = DATA.sample ? null : store.get("njdm:lastVisit");
