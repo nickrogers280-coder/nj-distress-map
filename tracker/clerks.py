@@ -822,9 +822,9 @@ class CountyFusionAdapter(Adapter):
                 self._wait_page(pg + 1)
         return out
 
-    def _result_html(self) -> str | None:
+    def _result_html(self, wait_s: int = 60) -> str | None:
         """The result list's HTML once its grid has rows; None when the search found nothing."""
-        for _ in range(60):
+        for _ in range(wait_s):
             self.page.wait_for_timeout(1000)
             f = self.page.frame(name="resultListFrame")
             if f:
@@ -861,15 +861,19 @@ class CountyFusionAdapter(Adapter):
         """Owner-name search over all document types since 1990."""
         tree, crit = self._search_page()
         crit = self._frame("() => !!document.querySelector('input[name=allNames]') && typeof executeSearch === 'function'") or crit
-        tree.evaluate("""() => { const t = $('#instTree'); for (const n of t.tree('getRoots')) t.tree('check', n.target); }""")
+        codes = [c for c, n in self._types if re.search(r"MORTGAGE|^DEED|LIS PENDENS|NOTICE OF SETTLEMENT|ASSIGN", n, re.I)
+                 and not re.search(r"DISCHARGE|RELEASE|CANCEL", n, re.I)]
+        tree.evaluate("""(codes) => { const t = $('#instTree');
+            for (const n of t.tree('getChildren')) t.tree('uncheck', n.target);
+            for (const n of t.tree('getChildren')) if (codes.includes(n.id)) t.tree('check', n.target); }""", codes)
         crit.evaluate("""([n, a, b]) => { const el = document.querySelector("input[name=allNames]"); if (el) el.value = n;
             const box = $("input[name=allNames]"); try { box.textbox('setValue', n); } catch (e) {}
             $('#FROMDATE').datebox('setValue', a); $('#TODATE').datebox('setValue', b); }""",
-                      [name, "01/01/1990", date.today().strftime("%m/%d/%Y")])
+                      [name, "01/01/2005", date.today().strftime("%m/%d/%Y")])
         crit.evaluate("() => executeSearch()")
         out, seen_pages = [], set()
         for _ in range(30):
-            html = self._result_html()
+            html = self._result_html(wait_s=150)
             if html is None:
                 break
             for r in parse_countyfusion_rows(html):
