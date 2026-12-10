@@ -637,6 +637,195 @@ class AvenuAdapter(Adapter):
             pass
 
 
+# ---------------------------------------------------------------------------- Kofile CountyFusion (Cumberland)
+class CountyFusionAdapter(Adapter):
+    """Kofile CountyFusion with a user login (Cumberland). The login comes from the CUMBERLAND_USER /
+    CUMBERLAND_PASSWORD environment variables (GitHub secrets) and is never logged. Search is a framed
+    EasyUI page: tick document types in the type tree, set the recorded-date range, run the search and read
+    the result grid. Page images come from viewImagePNG.do once a document is open."""
+    system = "Kofile CountyFusion"
+    ROOT = "https://countyfusion1.kofiletech.us/countyweb/"
+
+    def __init__(self, county_id: int, county: str, county_code: str, browser, user: str, password: str):
+        self.county_id, self.county, self.code = county_id, county, county_code
+        self._user, self._pw = user, password
+        self.ctx = browser.new_context(viewport={"width": 1400, "height": 1000})
+        self.page = self.ctx.new_page()
+        self.page.on("dialog", lambda d: d.accept())
+        self._types: list[tuple[str, str]] | None = None
+        self._logged_in = False
+        self.last_error = None
+
+    # -- session
+    def _frame(self, test_js: str):
+        for f in self.page.frames:
+            try:
+                if f.evaluate(test_js):
+                    return f
+            except Exception:  # noqa: BLE001
+                continue
+        return None
+
+    def _login(self):
+        p = self.page
+        p.goto(f"{self.ROOT}loginDisplay.action?countyname={self.code}", wait_until="networkidle", timeout=90000)
+        p.fill("input[name='username']", self._user)
+        p.fill("input[name='password']", self._pw)
+        btns = [b for b in p.query_selector_all("button") if b.is_visible() and "login" in (b.inner_text() or "").lower()]
+        (btns[0].click() if btns else p.press("input[name='password']", "Enter"))
+        p.wait_for_load_state("networkidle", timeout=90000)
+        p.wait_for_timeout(3000)
+        body = p.frame(name="bodyframe")
+        if body and "disclaimer" in body.url:
+            body.click("text=Accept")
+            p.wait_for_load_state("networkidle", timeout=90000)
+        p.wait_for_timeout(6000)
+        if not self._frame("() => !!document.getElementById('instTree')"):
+            raise RuntimeError(f"{self.county}: login did not reach the search page (check the saved login)")
+        self._logged_in = True
+
+    def _search_page(self):
+        if not self._logged_in or not self._frame("() => !!document.getElementById('instTree')"):
+            if self._logged_in:
+                body = self.page.frame(name="bodyframe")
+                try:
+                    body.goto(f"{self.ROOT}search/searchMain.do?defaultType=Public", wait_until="networkidle", timeout=90000)
+                    self.page.wait_for_timeout(5000)
+                except Exception:  # noqa: BLE001
+                    pass
+            if not self._frame("() => !!document.getElementById('instTree')"):
+                self._login()
+        tree = self._frame("() => !!document.getElementById('instTree')")
+        crit = self._frame("() => typeof executeSearch === 'function' && !!document.getElementById('FROMDATE')")
+        if self._types is None:
+            self._types = tree.evaluate("""() => { const t = $('#instTree'); const out = [];
+                for (const top of t.tree('getChildren')) { t.tree('expand', top.target); }
+                for (const n of t.tree('getChildren')) { if (t.tree('isLeaf', n.target)) out.push([n.id, n.text.replace(/<[^>]+>/g,'').trim()]); }
+                return out; }""")
+        return tree, crit
+
+    def doc_types(self) -> list[str]:
+        self._search_page()
+        return [n for _, n in self._types]
+
+    # -- search
+    def _search(self, label_re, start, end, exclude=None) -> list[dict]:
+        tree, _ = self._search_page()
+        codes = [c for c, n in self._types if label_re.search(n) and not (exclude and exclude.search(n))]
+        if not codes:
+            return []
+        out = []
+        for a, b in _windows(start, end, 31):
+            tree, crit = self._search_page()
+            tree.evaluate("""(codes) => { const t = $('#instTree');
+                for (const n of t.tree('getChildren')) t.tree('uncheck', n.target);
+                for (const n of t.tree('getChildren')) if (codes.includes(n.id)) t.tree('check', n.target); }""", codes)
+            crit.evaluate("""([a, b]) => { $('#FROMDATE').datebox('setValue', a); $('#TODATE').datebox('setValue', b); }""",
+                          [a.strftime("%m/%d/%Y"), b.strftime("%m/%d/%Y")])
+            crit.evaluate("() => executeSearch()")
+            self.page.wait_for_timeout(6000)
+            for _ in range(200):
+                rl = self._frame("() => typeof documentRowInfo !== 'undefined' || !!document.querySelector(\"input[name=navCB]\")")
+                if rl is None:
+                    break                               # no results for this window
+                out += rl.evaluate("""() => [...document.querySelectorAll('tr.datagrid-row')].map(tr => {
+                    const cb = tr.querySelector('input[name=navCB]'); const a = tr.querySelector("a[id^='inst']");
+                    const cell = f => { const td = tr.querySelector(`td[field='${f}']`); return td ? td.innerText.replace(/\\s+\\n/g,'\\n').trim() : ''; };
+                    return cb && a ? {inst_id: cb.value, instrument: a.innerText.trim(), row: a.id.replace('inst',''),
+                        doc_type: cell(3), book: cell(4), page: cell(5), party1: cell(7), party2: cell(9), recorded: cell(10)} : null;
+                }).filter(Boolean)""")
+                nav = self._frame("() => !!document.querySelector(\"[onclick*=\\\"navigateResults('next')\\\"]\")")
+                more = self._frame("() => /Page (\\d+) of (\\d+)/.test(document.body.innerText) && (m => +m[1] < +m[2])(document.body.innerText.match(/Page (\\d+) of (\\d+)/))")
+                if not (nav and more):
+                    break
+                nav.evaluate("() => parent.navigateResults('next')")
+                self.page.wait_for_timeout(4000)
+        return out
+
+    def _group(self, rows) -> list[dict]:
+        out = {}
+        for r in rows:
+            g = out.setdefault(r["instrument"], {"instrument": r["instrument"], "inst_id": r["inst_id"], "doc_type": r["doc_type"],
+                                                 "recorded": _iso(r["recorded"]), "defendants": [], "plaintiffs": [],
+                                                 "town": "", "block": None, "lot": None, "street": None})
+            for name in (r.get("party1") or "").split("\n"):
+                name = name.strip()
+                if name and name not in g["defendants"]:
+                    g["defendants"].append(name)
+            for name in (r.get("party2") or "").split("\n"):
+                name = name.strip()
+                if name and name not in g["plaintiffs"]:
+                    g["plaintiffs"].append(name)
+        return list(out.values())
+
+    def lp_groups(self, start, end, fore_re, plain_re, in_rem_re):
+        return self._group(self._search(re.compile(r"^LIS PENDENS", re.I), start, end, re.compile(r"DISCH|^DIS ", re.I)))
+
+    def discharge_groups(self, start, end, discharge_re):
+        return self._group(self._search(re.compile(r"DISCH\w* OF LIS PENDENS|^DIS LP", re.I), start, end))
+
+    def doc_groups(self, label_re, start, end):
+        return self._group(self._search(label_re, start, end))
+
+    # -- one document
+    def pages(self, g, max_pages=8):
+        self.last_error = None
+        for attempt in (1, 2):
+            try:
+                return self._pages(g, max_pages)
+            except Exception as e:  # noqa: BLE001
+                self.last_error = f"document image ({e.__class__.__name__})"
+                log.warning("%s: document %s failed (try %d): %s", self.county, g.get("instrument"), attempt, e)
+                self._logged_in = False
+        return []
+
+    def _pages(self, g, max_pages):
+        d = datetime.fromisoformat(g["recorded"]).date() if g.get("recorded") else date.today()
+        rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
+        if not any(r["instrument"] == g["instrument"] for r in rows):
+            raise LookupError(f"document {g['instrument']} not found on {d}")
+        rl = self._frame("() => typeof documentRowInfo !== 'undefined'")
+        # the search above leaves the grid on its last page; go back to the row's page if needed
+        hit = rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"])
+        if not hit:
+            rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
+            rl = self._frame("() => typeof documentRowInfo !== 'undefined'")
+            if not rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"]):
+                raise LookupError(f"document {g['instrument']} not on the first result page")
+        self.page.wait_for_timeout(7000)
+        info = self._frame("() => /Instrument Number:/.test(document.body.innerText) && /Municipality:/.test(document.body.innerText)")
+        if info:
+            m = re.search(r"Municipality:\s*([^\n\t]+)", info.evaluate("() => document.body.innerText"))
+            if m and m.group(1).strip():
+                g["town"] = m.group(1).strip().title()
+        viewer = self._frame("() => typeof getNumPages === 'function'")
+        n = 1
+        if viewer:
+            for _ in range(10):
+                try:
+                    n = int(viewer.evaluate("() => getNumPages()") or 0)
+                except Exception:  # noqa: BLE001
+                    n = 0
+                if n:
+                    break
+                self.page.wait_for_timeout(1000)
+        out = []
+        inst_id = g.get("inst_id") or next((r["inst_id"] for r in rows if r["instrument"] == g["instrument"]), "")
+        for i in range(1, min(max(n, 1), max_pages) + 1):
+            r = self.ctx.request.get(f"{self.ROOT}viewImagePNG.do?isPreview=false&page={i}&instnum={inst_id}", timeout=90000)
+            if r.ok and (r.headers.get("content-type") or "").startswith("image"):
+                out.append(_to_png(r.body()))
+            elif i == 1:
+                raise RuntimeError(f"page image refused ({r.status})")
+        return out
+
+    def close(self):
+        try:
+            self.ctx.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def requests_join(base: str, rel: str) -> str:
     from urllib.parse import urljoin
     return urljoin(base, rel)
@@ -661,6 +850,7 @@ NEWVISION_SITES = {
 UNION_ID = 15
 HUDSON_ID = 10
 AVENU_SITES = {19: ("Gloucester", "https://i2e.uslandrecords.com/NJ/Gloucester/D/Default.aspx")}
+CUMBERLAND_ID = 6
 
 
 def build_adapters(cfg: dict, browser, include_press: bool = True) -> list[Adapter]:
@@ -678,6 +868,13 @@ def build_adapters(cfg: dict, browser, include_press: bool = True) -> list[Adapt
     for cid, (name, base) in AVENU_SITES.items():
         if not want or cid in want:
             out.append(AvenuAdapter(cid, name, base, browser))
+    if not want or CUMBERLAND_ID in want:
+        import os
+        user, pw = os.environ.get("CUMBERLAND_USER"), os.environ.get("CUMBERLAND_PASSWORD")
+        if user and pw:
+            out.append(CountyFusionAdapter(CUMBERLAND_ID, "Cumberland", "CumberlandNJ", browser, user, pw))
+        else:
+            log.info("Cumberland: no CUMBERLAND_USER/CUMBERLAND_PASSWORD set; skipping")
     if not want or HUDSON_ID in want:
         out.append(AcclaimAdapter(HUDSON_ID, "Hudson", "https://acclaim.hcnj.us/AcclaimWeb/", HUDSON_MUNIS))
     return out
