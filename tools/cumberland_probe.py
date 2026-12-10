@@ -45,9 +45,19 @@ with sync_playwright() as pw:
                 print("FRAME", f.name, f.url[:120], links)
             except Exception as e:
                 print("frame err", e)
-        dyn = p.frame(name="dynSearchFrame"); crit = p.frame(name="criteriaframe")
+        p.wait_for_timeout(6000)
+        dyn = crit = None
+        for f in p.frames:
+            try:
+                has = f.evaluate("() => [typeof check === 'function', !!document.getElementById('instTree'), typeof executeSearch === 'function', !!document.getElementById('FROMDATE')]")
+                print("HAS", f.name, has)
+                if has[1] and not dyn: dyn = f
+                if has[2] and has[3] and not crit: crit = f
+            except Exception as e:
+                pass
+        print("USING", dyn and dyn.name, crit and crit.name)
         try:
-            print("TREE", dyn.evaluate("""() => { check('none'); const t = $('#instTree');
+            print("TREE", dyn.evaluate("""() => { const t = $('#instTree'); t.tree('getChildren').forEach(n => t.tree('uncheck', n.target));
                 const roots = t.tree('getRoots'); const out = [];
                 const walk = (n, d) => { out.push('  '.repeat(d) + n.text.replace(/<[^>]+>/g,'')); (t.tree('getChildren', n.target) || []).forEach(c => {}); };
                 roots.forEach(r => walk(r, 0));
