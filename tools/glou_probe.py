@@ -30,14 +30,23 @@ with sync_playwright() as pw:
     dump(p, "g_results")
     links = p.evaluate("() => [...document.querySelectorAll('a')].map(a => (a.innerText||'').trim().slice(0,40) + ' | ' + (a.getAttribute('href')||'').slice(0,120)).filter(s => s.includes('DocList') || s.includes('doPostBack'))")
     print("LINKS", json.dumps(links[:40]))
-    first = p.query_selector("a[href*='DocList1$GridView_Document']") or p.query_selector("#DocList1_GridView_Document a")
-    if first:
-        first.click(); p.wait_for_load_state("networkidle"); p.wait_for_timeout(5000)
-        dump(p, "g_doc")
-        imgs = p.evaluate("() => [...document.querySelectorAll('img,iframe')].map(e => e.src).filter(s=>s && !s.includes('.gif'))")
-        print("IMGS", imgs[:20])
-    for name, url in (("cm_index", "https://press.capemaycountynj.gov/PRODPRESS/index.aspx"),
-                      ("cm_clerk", "https://press.capemaycountynj.gov/PRODPRESS/clerk/ClerkHome.aspx?op=basic")):
+    reqs = []
+    p.on("response", lambda r: reqs.append(f"{r.status} {r.headers.get('content-type','')} {r.url[:200]}"))
+    p.click("a[id='DocList1_GridView_Document_ctl02_ButtonRow_Doc. #_0']")
+    p.wait_for_load_state("networkidle"); p.wait_for_timeout(4000)
+    dump(p, "g_doc")
+    print("DETAIL", p.inner_text("body")[p.inner_text("body").find("Doc. #"):][:100])
+    reqs.clear()
+    p.click("#DocList1_GridView_Document_ctl02_ImgBut")
+    p.wait_for_load_state("networkidle"); p.wait_for_timeout(8000)
+    dump(p, "g_img")
+    for pg in ctx.pages[1:]:
+        try:
+            pg.wait_for_load_state("networkidle"); print("POPUP", pg.url); dump(pg, "g_popup")
+        except Exception as e:
+            print("POPUP ERR", e)
+    print("REQS", json.dumps([r for r in reqs if "image" in r or "pdf" in r or "Image" in r or "aspx" in r][:40]))
+    for name, url in (("cm_lr", "https://clerk.capemaycountynj.gov/landrecords/"),):
         q = ctx.new_page()
         try:
             r = q.goto(url, wait_until="domcontentloaded", timeout=60000); q.wait_for_timeout(3000)
