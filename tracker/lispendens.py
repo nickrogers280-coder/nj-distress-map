@@ -299,10 +299,6 @@ def process_instrument(cfg: dict, client, parcels: ParcelClient, cid: int, cname
            "instrument": g["instrument"], "doc_type": g["doc_type"],
            "kind": "in_rem" if LP_IN_REM.search(g["doc_type"]) else "foreclosure",
            "recorded": g["recorded"], "status": "pending"}
-    defs = _owner_first(g["defendants"])
-    rec["defendant"] = "; ".join(defs)
-    rec["plaintiff"] = "; ".join(g["plaintiffs"])
-    rec["parties"] = json.dumps({"defendants": g["defendants"], "plaintiffs": g["plaintiffs"]})
     if hasattr(client, "pages"):
         pngs = client.pages(g, max_pages)
     else:                                   # a bare PressClient (tests, older callers)
@@ -311,6 +307,10 @@ def process_instrument(cfg: dict, client, parcels: ParcelClient, cid: int, cname
             from .enrich import save_debug
             save_debug(client, f"lp-{cname}-{g['instrument']}")
         pngs = [x for x in (client.page_image(doc[0], i) for i in range(min(doc[1], max_pages))) if x] if doc else []
+    defs = _owner_first(g["defendants"])     # after reading: some sites give the parties with the document
+    rec["defendant"] = "; ".join(defs)
+    rec["plaintiff"] = "; ".join(g["plaintiffs"])
+    rec["parties"] = json.dumps({"defendants": g["defendants"], "plaintiffs": g["plaintiffs"]})
     texts = [ocr_png(png) for png in pngs]
     rec["pages_read"] = len(texts)
     if not (LP_FORECLOSURE.search(g["doc_type"]) or LP_IN_REM.search(g["doc_type"])):

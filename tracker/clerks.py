@@ -430,6 +430,210 @@ class AcclaimAdapter(Adapter):
         return self._group(self._search(ids, start, end)) if ids else []
 
 
+# ---------------------------------------------------------------------------- Avenu i2e (Gloucester)
+class AvenuAdapter(Adapter):
+    """Avenu Insights 'i2e' land records (uslandrecords.com), e.g. Gloucester. An ASP.NET page driven with
+    a headless browser: Recorded Date Search by document type, then the document's parties and page images.
+    The index has no block/lot, so each filing's pages are read (the clerk's cover page names them)."""
+    system = "Avenu i2e"
+
+    def __init__(self, county_id: int, county: str, base: str, browser):
+        from .press import BROWSER_UA
+        self.county_id, self.county, self.base = county_id, county, base
+        self.ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000},
+                                       ignore_https_errors=True)
+        self.page = self.ctx.new_page()
+        self.page.on("dialog", lambda d: d.dismiss())
+        self._types: list[tuple[str, str]] | None = None
+        self.last_error = None
+
+    # -- search
+    def _settle(self, ms: int = 1500):
+        self.page.wait_for_load_state("networkidle", timeout=90000)
+        self.page.wait_for_timeout(ms)
+
+    def _start(self):
+        p = self.page
+        if "uslandrecords" not in (p.url or ""):
+            p.goto(self.base, wait_until="networkidle", timeout=90000)
+        sel = "select[name='SearchCriteriaName1$DDL_SearchName']"
+        if p.eval_on_selector(sel, "s => s.value") != "Recorded Land Recorded Date Search":
+            p.select_option(sel, "Recorded Land Recorded Date Search")
+            self._settle()
+        if self._types is None:
+            self._types = p.eval_on_selector("select[name$='DocumentType']",
+                                             "s => [...s.options].map(o => [o.value, o.text.trim()])")
+
+    def doc_types(self) -> list[str]:
+        self._start()
+        return [n for _, n in self._types]
+
+    def _ids(self, label_re, exclude=None) -> list[str]:
+        self._start()
+        return [i for i, n in self._types if i != "-2" and label_re.search(n) and not (exclude and exclude.search(n))]
+
+    def _run_search(self, ids: list[str], a: date, b: date) -> None:
+        p = self.page
+        p.evaluate("""([ids, a, b]) => {
+            const s = document.querySelector("select[name$='DocumentType']");
+            for (const o of s.options) o.selected = ids.includes(o.value);
+            for (const [k, v] of [['DateFrom', a], ['DateTo', b]]) {
+                const el = document.querySelector(`input[name$='ACSTextBox_${k}']`); if (el) el.value = v; }
+        }""", [ids, a.strftime("%m/%d/%Y"), b.strftime("%m/%d/%Y")])
+        p.click("input[name$='btnSearch']")
+        self._settle()
+        big = p.query_selector("a:text-is('100')")
+        if big:
+            big.click()
+            self._settle()
+
+    def _grid_rows(self) -> list[dict]:
+        return self.page.evaluate("""() => {
+            const t = document.getElementById('DocList1_GridView_Document'); if (!t) return [];
+            return [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))
+                .filter(c => c.length >= 5 && /\d+\/\d+\/\d{4}/.test(c[1]))
+                .map(c => ({recorded: c[1], book_page: c[2], doc_type: c[3], instrument: c[4]}));
+        }""")
+
+    def _search(self, ids, start, end) -> list[dict]:
+        out = []
+        for a, b in _windows(start, end, 31):
+            self._run_search(ids, a, b)
+            for _ in range(60):
+                out += self._grid_rows()
+                nxt = self.page.query_selector("#DocList1_GridView_Document a:text-is('Next'), a:text-is('Next')")
+                if not nxt:
+                    break
+                nxt.click()
+                self._settle(800)
+        return out
+
+    def _group(self, rows) -> list[dict]:
+        out = {}
+        for r in rows:
+            key = r["instrument"]
+            if key and key not in out:
+                out[key] = {"instrument": key, "doc_type": r["doc_type"], "recorded": _iso(r["recorded"]),
+                            "defendants": [], "plaintiffs": [], "town": "", "block": None, "lot": None, "street": None}
+        return list(out.values())
+
+    def lp_groups(self, start, end, fore_re, plain_re, in_rem_re):
+        ids = self._ids(re.compile(r"LIS PENDENS", re.I), re.compile(r"DISCH", re.I))
+        return self._group(self._search(ids, start, end)) if ids else []
+
+    def discharge_groups(self, start, end, discharge_re):
+        ids = self._ids(re.compile(r"DISCH\w*/LIS|LIS PEND.*DISCH", re.I))
+        groups = self._group(self._search(ids, start, end)) if ids else []
+        for g in groups:          # discharges are matched by party names, so read them from the details
+            try:
+                self._open(g, want_images=False)
+            except Exception as e:  # noqa: BLE001
+                log.warning("%s: discharge %s details failed: %s", self.county, g["instrument"], e)
+        return groups
+
+    def doc_groups(self, label_re, start, end):
+        ids = self._ids(label_re)
+        return self._group(self._search(ids, start, end)) if ids else []
+
+    # -- one document
+    def _open(self, g: dict, want_images: bool = True) -> list[bytes]:
+        p = self.page
+        d = datetime.fromisoformat(g["recorded"]).date() if g.get("recorded") else date.today()
+        ids = self._ids(re.compile("^" + re.escape(g.get("doc_type") or "") + "$")) or ["-2"]
+        self._run_search(ids, d, d)
+        link = None
+        for _ in range(20):
+            link = p.query_selector(f"#DocList1_GridView_Document a:text-is('{g['instrument']}')")
+            nxt = p.query_selector("a:text-is('Next')")
+            if link or not nxt:
+                break
+            nxt.click()
+            self._settle(800)
+        if not link:
+            raise LookupError(f"document {g['instrument']} not found on {d}")
+        row_id = link.get_attribute("id") or ""
+        link.click()
+        self._settle()
+        self._parties(g)
+        if not want_images:
+            return []
+        img_btn = row_id.split("_ButtonRow_")[0] + "_ImgBut"
+        with self.ctx.expect_page(timeout=60000) as pop:
+            p.click(f"[id='{img_btn}']")
+        v = pop.value
+        v.wait_for_load_state("networkidle", timeout=90000)
+        out = []
+        for i in range(8):
+            v.wait_for_selector("#ImageViewer1_docImage", timeout=60000)
+            src = v.get_attribute("#ImageViewer1_docImage", "src") or ""
+            src = re.sub(r"CNTWIDTH=\d+", "CNTWIDTH=1700", re.sub(r"CNTHEIGHT=\d+", "CNTHEIGHT=2200", src))
+            r = v.request.get(requests_join(v.url, src), timeout=90000)
+            if r.ok and (r.headers.get("content-type") or "").startswith("image"):
+                out.append(_to_png(r.body()))
+            nxt = v.query_selector("#ImageViewer1_BtnNext")
+            if not nxt or len(out) >= g.get("_max_pages", 8):
+                break
+            nxt.click()
+            v.wait_for_load_state("networkidle", timeout=90000)
+            v.wait_for_timeout(800)
+        v.close()
+        return out
+
+    def _parties(self, g: dict) -> None:
+        p = self.page
+        seen = set(g["defendants"]) | set(g["plaintiffs"])
+        for page_no in range(1, 6):
+            rows = p.evaluate("""() => { const t = document.getElementById('DocDetails1_GridView_GrantorGrantee');
+                return t ? [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim()))
+                    .filter(c => c.length === 2 && /Grant/.test(c[1])) : []; }""")
+            for name, role in rows:
+                if name and name not in seen:
+                    seen.add(name)
+                    # Grantor = the owner side; Grantee = the filer (lender) on a lis pendens.
+                    (g["plaintiffs"] if role.lower().startswith("grantee") else g["defendants"]).append(name)
+            more = p.query_selector(f"#DocDetails1_GridView_GrantorGrantee a:text-is('{page_no + 1}')")
+            if not more:
+                break
+            more.click()
+            self._settle(800)
+
+    def pages(self, g, max_pages=8):
+        self.last_error = None
+        g["_max_pages"] = max_pages
+        try:
+            return self._open(g)
+        except Exception as e:  # noqa: BLE001
+            self.last_error = f"document image ({e.__class__.__name__})"
+            log.warning("%s: document %s failed: %s", self.county, g.get("instrument"), e)
+            try:
+                self.page.goto(self.base, wait_until="networkidle", timeout=90000)
+            except Exception:  # noqa: BLE001
+                pass
+            return []
+
+    def close(self):
+        try:
+            self.ctx.close()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def requests_join(base: str, rel: str) -> str:
+    from urllib.parse import urljoin
+    return urljoin(base, rel)
+
+
+def _to_png(data: bytes) -> bytes:
+    """The viewer serves JPEG or GIF; OCR takes PNG."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return data
+    import io
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.open(io.BytesIO(data)).convert("L").save(buf, "PNG")
+    return buf.getvalue()
+
+
 # ---------------------------------------------------------------------------- registry
 NEWVISION_SITES = {
     1100: ("Mercer", "https://records.mercercounty.org/publicsearch/"),
@@ -437,6 +641,7 @@ NEWVISION_SITES = {
 }
 UNION_ID = 15
 HUDSON_ID = 10
+AVENU_SITES = {19: ("Gloucester", "https://i2e.uslandrecords.com/NJ/Gloucester/D/Default.aspx")}
 
 
 def build_adapters(cfg: dict, browser, include_press: bool = True) -> list[Adapter]:
@@ -451,6 +656,9 @@ def build_adapters(cfg: dict, browser, include_press: bool = True) -> list[Adapt
             out.append(NewVisionAdapter(cid, name, base))
     if not want or UNION_ID in want:
         out.append(UnionAdapter(UNION_ID, "Union", browser))
+    for cid, (name, base) in AVENU_SITES.items():
+        if not want or cid in want:
+            out.append(AvenuAdapter(cid, name, base, browser))
     if not want or HUDSON_ID in want:
         out.append(AcclaimAdapter(HUDSON_ID, "Hudson", "https://acclaim.hcnj.us/AcclaimWeb/", HUDSON_MUNIS))
     return out
