@@ -562,9 +562,18 @@ class AvenuAdapter(Adapter):
             return []
         self.last_error = None
         img_btn = row_id.split("_ButtonRow_")[0] + "_ImgBut"
-        with self.ctx.expect_page(timeout=60000) as pop:
-            p.click(f"[id='{img_btn}']")
-        v = pop.value
+        before = set(self.ctx.pages)
+        p.click(f"[id='{img_btn}']")
+        self._settle(2500)
+        new = [x for x in self.ctx.pages if x not in before]
+        if new:
+            v = new[0]
+        else:
+            # After the first document the site reuses its viewer window instead of opening one; the viewer
+            # page shows whichever document was last chosen, so open it directly.
+            from urllib.parse import urljoin
+            v = self.ctx.new_page()
+            v.goto(urljoin(self.base, "ImageViewerEx.aspx"), wait_until="domcontentloaded", timeout=90000)
         v.wait_for_load_state("networkidle", timeout=90000)
         out = []
         for i in range(8):

@@ -120,6 +120,10 @@ def parse_lis_pendens(text: str) -> dict:
             if m.group(3):
                 out["zip"] = m.group(3)
     block, lot, qual = parse_block_lot(region[:1500], t)
+    # A clerk's recording cover page (Gloucester): "Block:  Lot:" labels over a line of values.
+    cover = re.search(r"Block:?\s*\|?\s*Lot:?\s*\n+\s*([0-9][0-9A-Z.\-]*)\s+([0-9][0-9A-Z.\-]*)", t)
+    if cover:
+        block, lot = cover.group(1), cover.group(2)
     out.update({"block": block, "lot": lot, "qual": qual})
     m = _MUNI.search(region) or _MUNI.search(t)
     if m:

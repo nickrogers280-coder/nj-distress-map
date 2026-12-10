@@ -42,3 +42,11 @@ def test_warren_dataset():
     assert outcome_from_history([(warren_status("SOLD $363,600"), None)])[0] == "third_party"
     assert outcome_from_history([(warren_status("CANCELLED"), None)])[0] == "cancelled"
     assert warren_status("BANKRUPTCY") == "Bankruptcy Hold" and warren_status("") == "Open"
+
+
+def test_cover_page_block_lot():
+    from tracker.lispendens import parse_lis_pendens
+    t = ("THE FOLLOWING SECTION IS REQUIRED FOR DEEDS ONLY\n\nBlock: Lot:\n411.30 17\nMunicipality:\n\nGlassboro Boro\n\n"
+         "Mailing Address of Grantee:\n633 Harper Drive, Glassboro, NJ 08028\n")
+    info = parse_lis_pendens(t)
+    assert (info["block"], info["lot"]) == ("411.30", "17")
