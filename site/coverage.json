@@ -77,13 +77,13 @@
     "Sheriff sales": "Live",
     "Bank-owned (REO)": "Live",
     "Parcel pins": "Live",
-    "Lis pendens": "Built, not yet live",
-    "Tax liens": "Built, not yet live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
     "Contacts": "Ready to build"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
    "clerk": "Kofile CountyFusion — signs in with the team account",
-   "next": "First scan Dec 10; backlog to 2020 fills over a few days"
+   "next": "Live Dec 10; backlog to 2020 fills in over the next few days, newest first"
   },
   {
    "county": "Essex",
@@ -105,13 +105,13 @@
     "Sheriff sales": "Live",
     "Bank-owned (REO)": "Live",
     "Parcel pins": "Live",
-    "Lis pendens": "Built, not yet live",
-    "Tax liens": "Built, not yet live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
     "Contacts": "Ready to build"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
    "clerk": "Avenu i2e — open; lis pendens, discharges, tax sale certificates, page images",
-   "next": "First scan Dec 10; backlog to 2020 fills over a few days"
+   "next": "Live Dec 10; backlog to 2020 fills in over the next few days, newest first"
   },
   {
    "county": "Hudson",
