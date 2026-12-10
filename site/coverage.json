@@ -79,7 +79,7 @@
     "Parcel pins": "Live",
     "Lis pendens": "Live",
     "Tax liens": "Live",
-    "Contacts": "Ready to build"
+    "Contacts": "In progress"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
    "clerk": "Kofile CountyFusion — signs in with the team account",
@@ -107,7 +107,7 @@
     "Parcel pins": "Live",
     "Lis pendens": "Live",
     "Tax liens": "Live",
-    "Contacts": "Ready to build"
+    "Contacts": "Live"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
    "clerk": "Avenu i2e — open; lis pendens, discharges, tax sale certificates, page images",
@@ -121,7 +121,7 @@
     "Parcel pins": "Live",
     "Lis pendens": "Live",
     "Tax liens": "Live",
-    "Contacts": "Ready to build"
+    "Contacts": "In progress"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
    "clerk": "Acclaim — index gives block, lot, town and address",
@@ -275,7 +275,7 @@
     "Parcel pins": "Live",
     "Lis pendens": "Live",
     "Tax liens": "None",
-    "Contacts": "Ready to build"
+    "Contacts": "In progress"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
    "clerk": "Union County UCPA — open, free PDF images",
@@ -385,7 +385,7 @@
    "name": "Contact enrichment",
    "status": "Live",
    "priority": "High",
-   "where": "Essex, Passaic, Burlington, Monmouth, Mercer, Salem (more counties in progress)",
+   "where": "Essex, Passaic, Burlington, Monmouth, Mercer, Salem, Gloucester; Cumberland, Union, Hudson in progress",
    "what": "Owner's signer, people named on filings, loan amount, preparer, lender and servicer."
   },
   {

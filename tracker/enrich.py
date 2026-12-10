@@ -321,8 +321,8 @@ def _cumberland():
     return AdapterClient(CountyFusionAdapter(CUMBERLAND_ID, "Cumberland", "CumberlandNJ", _browser(), u, p))
 
 
-OTHER_CLERKS = {"Mercer": _newvision("Mercer"), "Salem": _newvision("Salem"),
-                "Gloucester": _gloucester, "Cumberland": _cumberland}
+OTHER_CLERKS = {"Mercer": _newvision("Mercer"), "Salem": _newvision("Salem"), "Gloucester": _gloucester}
+# Cumberland (_cumberland) is left out until its name search returns results.
 
 
 def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
