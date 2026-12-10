@@ -7,7 +7,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from .civilview import CivilViewClient
+from .sheriffs import SheriffRouter
 from .db import DB
 from .parcels import parse_block_lot
 
@@ -45,6 +45,7 @@ PRESS_HOME = {2: "https://press.essexregister.com/prodpress/clerk/ClerkHome.aspx
               17: "https://records.passaiccountynj.org/press/clerk/ClerkHome.aspx?op=basic",
               3: "https://press.co.burlington.nj.us/press/clerk/ClerkHome.aspx?op=basic",
               8: "https://oprs.co.monmouth.nj.us/Oprs/clerk/ClerkHome.aspx?op=basic",
+              52: "https://press.capemaycountynj.gov/PRODPRESS/clerk/ClerkHome.aspx?op=basic",
               1100: "https://records.mercercounty.org/publicsearch/",
               20: "https://clerkrecordsng.salemcountynj.gov/publicsearch/",
               15: "https://clerk.ucnj.org/UCPA/DocIndex"}
@@ -335,7 +336,7 @@ def build_map_data(db: DB, now: datetime | None = None, alert_days: int = 3650, 
             p["status_history"] = json.loads(r.get("status_history") or "[]")
         except json.JSONDecodeError:
             p["status_history"] = []
-        p["detail_url"] = CivilViewClient.listing_url(r)
+        p["detail_url"] = SheriffRouter.listing_url(r)
         for k in ("parcel_pins", "lots"):
             try:
                 p[k] = json.loads(r.get(k) or "null")

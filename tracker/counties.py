@@ -28,4 +28,13 @@ CIVILVIEW_NJ = {
 
 DEFAULT_ENABLED = [cid for cid in CIVILVIEW_NJ if cid != 85]
 
-NOT_ON_CIVILVIEW = ["Mercer", "Ocean (current list)", "Somerset", "Sussex", "Warren"]
+NOT_ON_CIVILVIEW = ["Mercer", "Somerset"]   # their sites block automated readers
+
+# Counties read from their own sheriff sites (tracker/sheriffs.py); IDs are ours, above 100.
+OWN_SITES = {102: "Ocean", 104: "Sussex", 105: "Warren"}
+ALL_COUNTIES = {**CIVILVIEW_NJ, **OWN_SITES}
+DEFAULT_ENABLED = DEFAULT_ENABLED + list(OWN_SITES)
+
+
+def county_name(cid: int) -> str:
+    return ALL_COUNTIES.get(cid, f"County {cid}")

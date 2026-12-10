@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from .civilview import CivilViewClient, ListingRow, SaleDetail, outcome_from_history
-from .counties import CIVILVIEW_NJ
+from .counties import CIVILVIEW_NJ, county_name
 from .db import DB, norm_address
 from .parcels import ParcelClient, looks_like_entity, lot_named, parse_block_lot, parse_lot_list, stated_block_lot
 
@@ -339,7 +339,7 @@ def run(cfg: dict, cv: CivilViewClient, parcels: ParcelClient, db: DB, ts: str |
              "new": 0, "new_tracked": 0, "details_fetched": 0, "changes": 0, "closed": 0}
 
     for cid in counties:
-        cname = CIVILVIEW_NJ.get(cid, f"County {cid}")
+        cname = county_name(cid)
         try:
             rows: list[ListingRow] = cv.list_open(cid)
         except Exception as e:  # noqa: BLE001
@@ -468,7 +468,8 @@ def run_reo(cfg: dict, cv: CivilViewClient, parcels: ParcelClient, db: DB, ts: s
          "reo_tracked": 0, "reo_errors": {}, "reo_capped": False}
 
     for cid in counties:
-        cname = CIVILVIEW_NJ.get(cid, f"County {cid}")
+        cname = county_name(cid)
+        county_baseline = baseline or db.get_meta(f"reo_baseline_{cid}") != "1" and cid > 100
         try:
             rows = cv.list_sold(cid)
         except Exception as e:  # noqa: BLE001
@@ -519,9 +520,11 @@ def run_reo(cfg: dict, cv: CivilViewClient, parcels: ParcelClient, db: DB, ts: s
                     s["reo_found"] += 1
                     if rec.get("category") in TRACKED:
                         s["reo_tracked"] += 1
-                        db.add_event(pid, ts, "reo", None, ostatus, baseline=baseline)
+                        db.add_event(pid, ts, "reo", None, ostatus, baseline=county_baseline)
             except Exception as e:  # noqa: BLE001
                 log.exception("%s: failed on sold property %s: %s", cname, pid, e)
+        if cid > 100 and rows and not s["reo_capped"]:
+            db.set_meta(f"reo_baseline_{cid}", "1")
         db.commit()
         log.info("%s: %d sold/cancelled rows; %d REO so far", cname, len(rows), s["reo_found"])
         if s["reo_capped"]:

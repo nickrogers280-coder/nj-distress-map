@@ -1,0 +1,87 @@
+                                          OCEAN COUNTY                    UPSET
+PAGE    1                       REAL ESTATE LISTING FOR 12/15/2026       AMOUNT                             S
+ CH    778683
+                      PLAINTIFF LAKEVIEW LOAN SERVICING, LLC            $237,004.59                         2
+  F00868119           DEFENDANT JOSIE J. MARCINCZYK, ETC., ET ALS
+                      ATTORNEY MCCALLA RAYMER LEIBERT PIERCE, LLP     732-902-5399
+                                19-03710          KRISTEN BLEIWEIS
+       SEQ      001    168 ATTISON AVE                                                TOMS RIVER NJ 08753
+                       Lot: 8                                  Block: 20.31
+
+
+ CH    778965
+                      PLAINTIFF US BANK TRUST N.A., NOT IN IT INDIV $305,586.26                             2
+  F01882019           DEFENDANT ROBERT J. DI BELLA, ETC, ET ALS
+                      ATTORNEY STERN & EISENBERG, PC               609-397-9200
+                                NJ202000000421    LUCAS M. ANDERSON, ESQ.
+       SEQ      001    1008 HALLIARD AVENUE                                           BEACHWOOD NJ 08722
+                       Lot: 10                                 Block: 5.26
+
+
+ CH    779963
+                      PLAINTIFF LEGACY MORTGAGE ASSET TRUST 2021-GS $275,560.32                             2
+  F00861623           DEFENDANT ANGELA L. KROLICZAK, ET VIR, ET AL
+                      ATTORNEY MCCABE, WEISBERG & CONWAY, LLC      856-858-7080
+                                23-200025         BERNADETTE FOLENO, LEGAL
+       SEQ      001    59 NEWELL AVENUE                                               WEST CREEK NJ 08092
+                       Lot: 10                                 Block: 142
+
+
+ CH    780049
+                      PLAINTIFF NATIONSTAR MORTGAGE LLC               $243,668.95                           2
+  F00941623           DEFENDANT LINDA STOUT, ETC., ET ALS
+                      ATTORNEY STERN, LAVINTHAL & FRANKENBERG, LLC. 973-797-1100
+                                202300428         KARA VININSKI, PARALEGAL
+       SEQ      001    531 ALFRED LANE                                                TOMS RIVER NJ 08753
+                       Lot: 26                                 Block: 1084.05
+
+
+ CH    780216
+                      PLAINTIFF CARRINGTON MORTGAGE SERVICES, LLC     $516,786.73                           2
+  F00668623           DEFENDANT WAILANE MILLER, ET ALS
+                      ATTORNEY HILL WALLACK LLP                    609-924-0808
+                                17511-4303/KLD    MICHAEL KAHME, ESQ.
+       SEQ      001    266 HAWTHORNE LANE                                             BARNEGAT NJ 08005
+                       Lot: 39                                 Block: 144.06
+
+
+ CH    780272
+                      PLAINTIFF PINGORA LOAN SERVICING, LLC             $244,535.74                         1
+  F00438224           DEFENDANT NICOLE GENCARELLI, ET ALS
+                      ATTORNEY KML LAW GROUP, P.C.                   215-627-1322
+
+
+       SEQ      001    125 SOUTH COMMODORE DRIVE                                      LITTLE EGG HARB NJ 08087
+                       Lot: 13                                 Block: 325.44
+                                          OCEAN COUNTY                   UPSET
+PAGE    2                       REAL ESTATE LISTING FOR 12/15/2026      AMOUNT                              S
+ CH    780496
+                      PLAINTIFF CRESTWOOD VILLAGE FIVE COMMUNITY AS   $22,085.56                          1
+  F01215423           DEFENDANT DEBRA MURRAY
+                      ATTORNEY THE CATELLI LAW FIRM               732-554-1800
+                                                 JAMIAN RONCA SPADAVECCHIA
+       SEQ      001    11B SUNSET ROAD                                              WHITING NJ 08759
+                       Lot: 14                                 Block: 75.106
+
+
+ CH    780558
+                      PLAINTIFF TUCKERTON MEADOWS TOWNHOUSE ASSOCIA    $26,705.79                         2
+  F01244124           DEFENDANT TARRAH L. BUSLEY, ET AL
+                      ATTORNEY MCGOVERN LEGAL SERVICES, LLC.       732-246-1221
+                                                  WILLIAM H. BROSHA, ESQ.
+       SEQ      001    312 BEACH PLUM COURT                                         TUCKERTON NJ 08087
+                       Lot: 312                                Block: 63
+
+
+       SEQ      001    373 E MILLSTREAM RD                                          CREAM RIDGE NJ 08514
+                       Lot: 21                                 Block: 60
+
+
+ CH    780826
+                      PLAINTIFF U.S. BANK TRUST NATIONAL ASSOCIATIO $543,417.38      CANCELLATION
+  F00067726           DEFENDANT VICTOR PEREZ, ET ALS
+                      ATTORNEY FRIEDMAN VARTOLO LLP                212-471-5100
+                                251779-3          CATHERINE APONTE, ESQ.
+       SEQ      001    857 LINDEN AVENUE                                            BRICK NJ 08723
+                       Lot: 37,38,39,40,41                     Block: 476
+

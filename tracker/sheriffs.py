@@ -1,81 +1,351 @@
 """Sheriff sale lists for the counties that don't publish on CivilView.
 
 Each county's own sheriff site is read into the same ListingRow / SaleDetail shapes the
-CivilView reader produces, so the pipeline treats every county alike. These sites only
-show the open sale list (no sold/cancelled history), so REO outcomes for them come from
-state deed records (reo_history) rather than the sheriff.
+CivilView reader produces, so the pipeline treats every county alike.
 
 County IDs here are our own (CivilView has none for these sites) and sit above 100 so they
 never collide with CivilView's.
 """
 from __future__ import annotations
 
-import hashlib
+import json
 import logging
 import re
+import shutil
+import subprocess
+import tempfile
+from datetime import datetime
 
-from .civilview import CivilViewClient, ListingRow, SaleDetail
+import requests
+from bs4 import BeautifulSoup
+
+from .civilview import CivilViewClient, ListingRow, SaleDetail, clean, parse_date, parse_money
 
 log = logging.getLogger(__name__)
 
-OWN_SITES = {
-    101: "Mercer",
-    102: "Ocean",
-    103: "Somerset",
-    104: "Sussex",
-    105: "Warren",
-}
+UA = "Mozilla/5.0 (compatible; NJ-Distress-Tracker/1.0)"
+
+from .counties import OWN_SITES  # noqa: E402,F401
 
 
-def synthetic_id(cid: int, *parts: str) -> str:
-    """Stable row id for sites without their own listing ids."""
-    h = hashlib.sha1("|".join(p or "" for p in parts).encode()).hexdigest()[:12]
-    return f"{cid}-{h}"
+# ---------------------------------------------------------------- fetching
 
+class Fetcher:
+    """requests for plain pages and PDFs; a headless browser for pages built by script."""
+
+    def __init__(self, timeout: int = 60):
+        self.s = requests.Session()
+        self.s.headers["User-Agent"] = UA
+        self.timeout = timeout
+
+    def get(self, url: str) -> requests.Response:
+        r = self.s.get(url, timeout=self.timeout)
+        r.raise_for_status()
+        return r
+
+    def rendered(self, url: str, wait_ms: int = 5000) -> str:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(headless=True)
+            try:
+                p = b.new_page(user_agent=UA)
+                p.goto(url, wait_until="domcontentloaded", timeout=90000)
+                p.wait_for_timeout(wait_ms)
+                return p.content()
+            finally:
+                b.close()
+
+    def pdf_text(self, url: str) -> str:
+        data = self.get(url).content
+        return pdf_bytes_text(data)
+
+
+def pdf_bytes_text(data: bytes) -> str:
+    if not shutil.which("pdftotext"):
+        raise RuntimeError("pdftotext (poppler-utils) is not installed")
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(data)
+        f.flush()
+        out = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, timeout=120)
+    return out.stdout.decode("utf-8", "replace")
+
+
+# ---------------------------------------------------------------- Sussex (Wix table)
+
+SUSSEX_URL = "https://www.sussexcountysheriff.com/foreclosure-listings"
+SUSSEX_COLS = ["case", "docket", "sale_date", "plaintiff", "defendant", "attorney", "attorney_phone",
+               "judgment", "address", "city", "status", "buyer", "price", "upset"]
+SUSSEX_OPEN = re.compile(r"^(open|bankruptcy hold|adjourn\w*|)$", re.I)
+
+
+def parse_sussex(html: str, cid: int = 104) -> list[tuple[ListingRow, SaleDetail]]:
+    soup = BeautifulSoup(html, "lxml")
+    out = []
+    for tr in soup.select("tr"):
+        tds = tr.find_all("td")
+        if len(tds) < len(SUSSEX_COLS):
+            continue
+        c = dict(zip(SUSSEX_COLS, (clean(td.get_text(" ", strip=True)) for td in tds)))
+        if not c["case"] or not re.match(r"^\d{6,}$", c["case"]):
+            continue
+        a = tds[0].find("a", href=True)
+        status = c["status"] or "Open"
+        if c["buyer"] and "plaintiff" not in status.lower():
+            status_line = f"{status}: {c['buyer']}" + (f" for {c['price']}" if c["price"] else "")
+        else:
+            status_line = status
+        sale_date = parse_date(c["sale_date"])
+        det = SaleDetail(
+            property_id=f"{cid}-{c['case']}", county="Sussex", sheriff_number=c["case"],
+            court_case=c["docket"], sale_date=sale_date, plaintiff=c["plaintiff"], defendant=c["defendant"],
+            address=f"{c['address']}, {c['city']}".strip(", "), street=c["address"], city=c["city"].upper(),
+            judgment=parse_money(c["judgment"]), upset=parse_money(c["upset"]),
+            attorney=c["attorney"], attorney_phone=c["attorney_phone"],
+            status_history=[(status_line, sale_date)],
+            extra={k: v for k, v in {"buyer": c["buyer"], "price": c["price"],
+                                     "source_url": SUSSEX_URL, "ad_url": a["href"] if a else ""}.items() if v},
+        )
+        row = ListingRow(property_id=det.property_id, county_id=cid, sheriff_number=c["case"],
+                         sale_date=sale_date, status=status, address=c["address"],
+                         plaintiff=c["plaintiff"], defendant=c["defendant"])
+        out.append((row, det))
+    return out
+
+
+class SussexReader:
+    cid = 104
+    url = SUSSEX_URL
+
+    def __init__(self, fetch: Fetcher):
+        self.f = fetch
+        self._rows: list | None = None
+
+    def _all(self):
+        if self._rows is None:
+            html = self.f.get(self.url).text
+            rows = parse_sussex(html, self.cid)
+            if len(rows) < 20:        # table built by script on this load: render it
+                rows = parse_sussex(self.f.rendered(self.url), self.cid)
+            self._rows = rows
+        return self._rows
+
+    def open(self):
+        return [(r, d) for r, d in self._all() if SUSSEX_OPEN.match(r.status or "")]
+
+    def sold(self):
+        return [(r, d) for r, d in self._all() if not SUSSEX_OPEN.match(r.status or "")]
+
+    def enrich(self, det: SaleDetail) -> SaleDetail:
+        """Add the published ad's text (it gives block and lot)."""
+        url = det.extra.get("ad_url")
+        if url and not det.description:
+            try:
+                det.description = clean(self.f.pdf_text(url))[:4000]
+            except Exception as e:  # noqa: BLE001
+                log.warning("Sussex: ad %s unreadable: %s", det.sheriff_number, e)
+        return det
+
+
+# ---------------------------------------------------------------- Warren (Wix dataset)
+
+WARREN_URL = "https://www.wcsheriffnj.gov/foreclosuresv2"
+
+
+def warren_status(raw: str) -> str:
+    """'SOLD $100' -> 'Sold to Plaintiff for $100' (the plaintiff's opening bid); a higher price is
+    an outside buyer. Anything not sold or cancelled is still pending."""
+    s = clean(raw)
+    m = re.match(r"^SOLD\b[\s\-]*(\$?[\d,]+(?:\.\d\d)?)?", s, re.I)
+    if m:
+        price = parse_money(m.group(1) or "")
+        if price is not None and price <= 1000:
+            return f"Sold to Plaintiff for ${price:,.2f}"
+        return f"Sold to 3rd Party Purchaser for ${price:,.2f}" if price else "Sold"
+    if re.match(r"^CANCEL", s, re.I):
+        return "Cancelled"
+    if re.match(r"^BANKRUPT", s, re.I):
+        return "Bankruptcy Hold"
+    return "Open"     # blank, or a note such as 'Subject to Prior Mtg $160,000.00'
+
+
+
+def parse_warren(html: str, cid: int = 105) -> list[tuple[ListingRow, SaleDetail]]:
+    key = '"recordsByCollectionId":'
+    i = html.find(key)
+    if i < 0:
+        return []
+    obj, _ = json.JSONDecoder().raw_decode(html[i + len(key):])
+    out = []
+    for coll in obj.values():
+        for r in coll.values():
+            sn = clean(r.get("sheriffsNo"))
+            if not sn:
+                continue
+            status = warren_status(r.get("status") or "")
+            sale_date = parse_date(r.get("saleDate1"))
+            block, lot = clean(r.get("block")), clean(r.get("lot"))
+            muni = clean(r.get("municipality"))
+            parcel = f"Block {block} Lot {lot}" if block and lot else ""
+            det = SaleDetail(
+                property_id=f"{cid}-{sn}", county="Warren", sheriff_number=sn,
+                court_case=clean(r.get("docketNo")), sale_date=sale_date,
+                plaintiff=clean(r.get("plaintiff")), defendant=clean(r.get("defendant")),
+                address=f"{clean(r.get('streetAddress3'))}, {muni}".strip(", "),
+                street=clean(r.get("streetAddress3")), city=muni.upper(),
+                upset=parse_money(r.get("upsetAmount3")), attorney=clean(r.get("attorneyName")),
+                attorney_phone=clean(r.get("attorneyPhone")), parcel_text=parcel,
+                status_history=[(status, sale_date)], extra={"source_url": WARREN_URL},
+            )
+            row = ListingRow(property_id=det.property_id, county_id=cid, sheriff_number=sn, sale_date=sale_date,
+                             status=status, address=det.street, plaintiff=det.plaintiff, defendant=det.defendant)
+            out.append((row, det))
+    return out
+
+
+class WarrenReader:
+    cid = 105
+    url = WARREN_URL
+
+    def __init__(self, fetch: Fetcher):
+        self.f = fetch
+        self._rows: list | None = None
+
+    def _all(self):
+        if self._rows is None:
+            rows = parse_warren(self.f.get(self.url).text, self.cid)
+            if not rows:
+                rows = parse_warren(self.f.rendered(self.url), self.cid)
+            self._rows = rows
+        return self._rows
+
+    def open(self):
+        return [(r, d) for r, d in self._all() if SUSSEX_OPEN.match(r.status or "")]
+
+    def sold(self):
+        return [(r, d) for r, d in self._all() if not SUSSEX_OPEN.match(r.status or "")]
+
+
+# ---------------------------------------------------------------- Ocean (PDF list for the next sale)
+
+OCEAN_PAGE = "https://sheriff.co.ocean.nj.us/frmForeclosures"
+_OCEAN_DOCKET = re.compile(r"^F(\d{6})(\d{2})$")
+
+
+def ocean_docket(raw: str) -> str:
+    m = _OCEAN_DOCKET.match(raw or "")
+    return f"F-{m.group(1)}-{m.group(2)}" if m else (raw or "")
+
+
+def parse_ocean(text: str, cid: int = 102, source_url: str = OCEAN_PAGE) -> list[tuple[ListingRow, SaleDetail]]:
+    """Ocean's 'Foreclosure Listing' PDF (pdftotext -layout): one block per sale, starting 'CH 778683'."""
+    m = re.search(r"LISTING FOR (\d{1,2}/\d{1,2}/\d{4})", text)
+    sale_date = parse_date(m.group(1)) if m else None
+    blocks = re.split(r"(?m)^\s*CH\s+(?=\d{5,})", text)[1:]
+    out = []
+    for b in blocks:
+        lines = b.splitlines()
+        sn = lines[0].strip().split()[0]
+        pl = re.search(r"PLAINTIFF\s+(.+?)\s{2,}\$?([\d,]+\.\d\d)(.*)$", b, re.M) or \
+            re.search(r"PLAINTIFF\s+(.+?)\s*\$([\d,]+\.\d\d)(.*)$", b, re.M)
+        de = re.search(r"^\s*(F\d{8})?\s+DEFENDANT\s+(.+?)\s*$", b, re.M)
+        at = re.search(r"ATTORNEY\s+(.+?)\s+(\d{3}-\d{3}-\d{4})", b)
+        ad = re.search(r"SEQ\s+\d+\s+(.+?)\s{2,}(.+?)\s+NJ\s+(\d{5})", b)
+        lb = re.findall(r"Lot:\s*(\S[^\n]*?)\s{2,}Block:\s*(\S+)", b)
+        tail = clean(pl.group(3)) if pl else ""
+        status = "Cancelled" if re.search(r"CANCEL", tail, re.I) else ("Bankruptcy Hold" if re.search(r"BANKR", tail, re.I) else "Open")
+        street, city, zipc = (clean(ad.group(1)), clean(ad.group(2)).upper(), ad.group(3)) if ad else ("", "", "")
+        parcel = "; ".join(f"Block {blk} Lot {lot.strip()}" for lot, blk in lb)
+        docket = ocean_docket(de.group(1) if de and de.group(1) else "")
+        det = SaleDetail(
+            property_id=f"{cid}-{sn}", county="Ocean", sheriff_number=sn, court_case=docket, sale_date=sale_date,
+            plaintiff=clean(pl.group(1)) if pl else "", defendant=clean(de.group(2)) if de else "",
+            address=f"{street}, {city} NJ {zipc}".strip(", "), street=street, city=city, zip=zipc,
+            upset=parse_money(pl.group(2)) if pl else None,
+            attorney=clean(at.group(1)) if at else "", attorney_phone=at.group(2) if at else "",
+            parcel_text=parcel, description=clean(b)[:2000],
+            status_history=[(status, sale_date)], extra={"source_url": source_url},
+        )
+        row = ListingRow(property_id=det.property_id, county_id=cid, sheriff_number=sn, sale_date=sale_date,
+                         status=status, address=street, plaintiff=det.plaintiff, defendant=det.defendant)
+        out.append((row, det))
+    return out
+
+
+class OceanReader:
+    cid = 102
+    url = OCEAN_PAGE
+
+    def __init__(self, fetch: Fetcher):
+        self.f = fetch
+        self._rows: list | None = None
+
+    def pdf_url(self) -> str:
+        soup = BeautifulSoup(self.f.get(self.url).text, "lxml")
+        for a in soup.find_all("a", href=True):
+            if re.search(r"foreclosure\s+listing", a.get_text(" ", strip=True), re.I):
+                return requests.compat.urljoin(self.url, a["href"].replace("//WebContentFiles//", "/WebContentFiles/"))
+        raise LookupError("Ocean: no 'Foreclosure Listing' link on the sheriff's page")
+
+    def _all(self):
+        if self._rows is None:
+            url = self.pdf_url()
+            self._rows = parse_ocean(self.f.pdf_text(url), self.cid, url)
+        return self._rows
+
+    def open(self):
+        return [(r, d) for r, d in self._all() if r.status != "Cancelled"]
+
+    def sold(self):
+        return []
+
+
+# ---------------------------------------------------------------- router
 
 class SheriffRouter:
     """CivilView for CivilView counties, the county's own site for the rest."""
 
     def __init__(self, cv: CivilViewClient, readers: dict | None = None):
         self.cv = cv
-        self.readers = readers if readers is not None else default_readers(cv)
-        self._details: dict[str, SaleDetail] = {}
-
-    def _reader(self, cid: int):
-        return self.readers.get(cid)
+        self.readers = readers if readers is not None else default_readers()
+        self._details: dict[str, tuple[object, SaleDetail]] = {}
 
     def list_open(self, cid: int) -> list[ListingRow]:
-        r = self._reader(cid)
+        r = self.readers.get(cid)
         if r is None:
             return self.cv.list_open(cid)
-        pairs = r.fetch()
-        for row, det in pairs:
-            self._details[row.property_id] = det
-        return [row for row, _ in pairs]
+        if hasattr(r, "sold"):
+            self._keep(r, r.sold())     # so a sale that just left the open list resolves to its outcome
+        return self._keep(r, r.open())
 
     def list_sold(self, cid: int) -> list[ListingRow]:
-        if self._reader(cid) is not None:
-            return []
-        return self.cv.list_sold(cid)
+        r = self.readers.get(cid)
+        if r is None:
+            return self.cv.list_sold(cid)
+        return self._keep(r, r.sold()) if hasattr(r, "sold") else []
+
+    def _keep(self, reader, pairs):
+        for row, det in pairs:
+            self._details[row.property_id] = (reader, det)
+        return [row for row, _ in pairs]
 
     def detail(self, property_id: str) -> SaleDetail:
         pid = str(property_id)
         if pid in self._details:
-            return self._details[pid]
+            reader, det = self._details[pid]
+            return reader.enrich(det) if hasattr(reader, "enrich") else det
         if re.match(r"^1\d\d-", pid):
             raise LookupError("own-site listing is no longer on the county's list")
         return self.cv.detail(pid)
 
     @staticmethod
     def listing_url(rec: dict) -> str:
-        r = READER_URLS.get(rec.get("county_id"))
-        if r:
-            return rec.get("source_url") or r
-        return CivilViewClient.listing_url(rec)
+        url = READER_URLS.get(rec.get("county_id"))
+        return url or CivilViewClient.listing_url(rec)
 
 
-READER_URLS: dict[int, str] = {}
+READER_URLS: dict[int, str] = {102: OCEAN_PAGE, 104: SUSSEX_URL, 105: WARREN_URL}
 
 
-def default_readers(cv: CivilViewClient) -> dict:
-    return {}
+def default_readers() -> dict:
+    f = Fetcher()
+    return {102: OceanReader(f), 104: SussexReader(f), 105: WarrenReader(f)}

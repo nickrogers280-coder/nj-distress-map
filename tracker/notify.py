@@ -14,7 +14,7 @@ from urllib.parse import quote_plus
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from .civilview import CivilViewClient
+from .sheriffs import SheriffRouter
 from .db import DB
 
 log = logging.getLogger(__name__)
@@ -74,7 +74,7 @@ def card(l: dict) -> dict:
         "block_lot": block_lot,
         "debt_to_value": ratio,
         "maps_url": maps,
-        "detail_url": CivilViewClient.listing_url(l),
+        "detail_url": SheriffRouter.listing_url(l),
         "history_tail": [{"status": h[0], "date": nice_date(h[1] if len(h) > 1 else None)} for h in hist[-4:]][::-1],
     }
 

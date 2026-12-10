@@ -17,6 +17,7 @@ import yaml
 
 from tracker import notify, pipeline
 from tracker.civilview import CivilViewClient
+from tracker.sheriffs import SheriffRouter
 from tracker.counties import DEFAULT_ENABLED
 from tracker.db import DB
 from tracker.export import export_all
@@ -76,7 +77,7 @@ def main(argv=None) -> int:
 
     contact = os.environ.get("CONTACT_EMAIL") or cfg.get("contact_email")
     ua = "NJ-Distress-Tracker/1.0" + (f" (contact: {contact})" if contact else "")
-    cv = CivilViewClient(delay=cfg.get("request_delay_seconds", 1.0), user_agent=ua)
+    cv = SheriffRouter(CivilViewClient(delay=cfg.get("request_delay_seconds", 1.0), user_agent=ua))
     parcels = ParcelClient()
     db = DB(args.db)
 
