@@ -51,7 +51,7 @@ email:
 
 # Municipal tax sale certificates (liens) on 4A/4B/4C lots, from the clerks that index them
 # (Union's site has no tax sale certificate type).
-tax_liens_counties: [2, 17, 3, 8, 1100, 20, 10]
+tax_liens_counties: [17, 3, 8, 1100, 20, 10]   # Essex (2) indexes no tax sale certificate type
 tax_liens_since: 2020-01-01
 tax_liens_backfill_days_per_run: 120
 max_tax_liens_per_county: 25
