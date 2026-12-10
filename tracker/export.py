@@ -47,7 +47,8 @@ PRESS_HOME = {2: "https://press.essexregister.com/prodpress/clerk/ClerkHome.aspx
               8: "https://oprs.co.monmouth.nj.us/Oprs/clerk/ClerkHome.aspx?op=basic",
               1100: "https://records.mercercounty.org/publicsearch/",
               20: "https://clerkrecordsng.salemcountynj.gov/publicsearch/",
-              15: "https://clerk.ucnj.org/UCPA/DocIndex"}
+              15: "https://clerk.ucnj.org/UCPA/DocIndex",
+              19: "https://i2e.uslandrecords.com/NJ/Gloucester/D/Default.aspx"}
 
 
 LP_CLOSED = {"discharged": "Lis pendens discharged", "sheriff_sale": "Went to a sheriff sale",
