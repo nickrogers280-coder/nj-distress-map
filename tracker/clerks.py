@@ -484,11 +484,18 @@ class AvenuAdapter(Adapter):
         self._settle()      # (the page-size links re-run the search with the form's default criteria: don't use them)
 
     def _grid_rows(self) -> list[dict]:
+        # The page copies the grid's rows into a separate scrolling table, so find rows by their Doc # links.
         return self.page.evaluate("""() => {
-            const t = document.getElementById('DocList1_GridView_Document'); if (!t) return [];
-            return [...t.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()))
-                .filter(c => c.length >= 5 && /\d+\/\d+\/\d{4}/.test(c[1]))
-                .map(c => ({recorded: c[1], book_page: c[2], doc_type: c[3], instrument: c[4]}));
+            const seen = new Set(), out = [];
+            for (const a of document.querySelectorAll("a[id^='DocList1_GridView_Document_ctl'][id*='ButtonRow_Doc']")) {
+                const tr = a.closest('tr'); if (!tr) continue;
+                const c = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
+                const inst = a.textContent.trim();
+                if (!inst || seen.has(inst) || c.length < 5) continue;
+                seen.add(inst);
+                out.push({recorded: c[1], book_page: c[2], doc_type: c[3], instrument: inst});
+            }
+            return out;
         }""")
 
     def _search(self, ids, start, end) -> list[dict]:
@@ -497,7 +504,7 @@ class AvenuAdapter(Adapter):
             self._run_search(ids, a, b)
             for _ in range(60):
                 out += self._grid_rows()
-                nxt = self.page.query_selector("#DocList1_GridView_Document a:text-is('Next'), a:text-is('Next')")
+                nxt = self.page.query_selector("a[href*='DocList1$GridView_Document'][href*='Page$Next'], a:text-is('Next')")
                 if not nxt:
                     break
                 nxt.click()
@@ -539,7 +546,7 @@ class AvenuAdapter(Adapter):
         self._run_search(ids, d, d)
         link = None
         for _ in range(20):
-            link = p.query_selector(f"#DocList1_GridView_Document a:text-is('{g['instrument']}')")
+            link = p.query_selector(f"a[id*='ButtonRow_Doc']:text-is('{g['instrument']}')")
             nxt = p.query_selector("a:text-is('Next')")
             if link or not nxt:
                 break

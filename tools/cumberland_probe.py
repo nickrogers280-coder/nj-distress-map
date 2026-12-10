@@ -34,10 +34,19 @@ with sync_playwright() as pw:
             p.press("input[name='password']", "Enter")
         p.wait_for_load_state("networkidle", timeout=90000); p.wait_for_timeout(5000)
         dump(p, "c_after")
+        body = p.frame(name="bodyframe")
+        if body and "disclaimer" in body.url:
+            body.click("text=Accept")
+            p.wait_for_load_state("networkidle"); p.wait_for_timeout(6000)
+        dump(p, "c_home")
         for f in p.frames:
             try:
                 links = f.evaluate("() => [...document.querySelectorAll('a,input[type=button],input[type=submit],img[onclick]')].map(a => (a.innerText||a.value||a.alt||'').trim().slice(0,50) + ' | ' + (a.getAttribute('href')||a.getAttribute('onclick')||'').slice(0,150)).filter(s => s.length > 4).slice(0,60)")
                 print("FRAME", f.name, f.url[:120], links)
             except Exception as e:
                 print("frame err", e)
+        # one level deeper: nested frames inside the body frame
+        for f in p.frames:
+            for c in f.child_frames:
+                print("CHILD", f.name, "->", c.name, c.url[:150])
     b.close()
