@@ -34,6 +34,9 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr poppler-utils > /dev/null
           python -m playwright install --with-deps chromium > /dev/null
       - name: Read queued lis pendens
+        env:
+          CUMBERLAND_USER: ${{ secrets.CUMBERLAND_USER }}
+          CUMBERLAND_PASSWORD: ${{ secrets.CUMBERLAND_PASSWORD }}
         continue-on-error: true
         timeout-minutes: 215
         run: python preforeclosures.py --cap 150 --minutes 160 --tax-lien-minutes 40

@@ -56,6 +56,9 @@ jobs:
         run: python run.py
 
       - name: Pre-foreclosures (lis pendens) and contact enrichment from county records
+        env:
+          CUMBERLAND_USER: ${{ secrets.CUMBERLAND_USER }}
+          CUMBERLAND_PASSWORD: ${{ secrets.CUMBERLAND_PASSWORD }}
         continue-on-error: true      # never let this hold back the map update
         timeout-minutes: 170
         run: |
