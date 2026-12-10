@@ -12,9 +12,27 @@ PAGES = {
     "gloucester_clerk": "https://i2e.uslandrecords.com/NJ/Gloucester/D/Default.aspx",
     "camden_clerk": "https://www.camdencounty.com/service/county-clerk/online-property-records/",
     "capemay_clerk": "https://capemaycountynj.gov/1263/Land-Records-Public-Search",
+    "warren_v2": "https://www.wcsheriffnj.gov/foreclosuresv2",
+    "warren_ipower": "https://wcsheriffnjus.ipower.com/salesListing/",
+    "warren_fc": "https://www.wcsheriffnj.gov/foreclosures",
+    "capemay_lr": "http://clerk.capemaycountynj.gov/landrecords/",
+    "gloucester_search": "https://i2e.uslandrecords.com/NJ/Gloucester/D/Default.aspx",
+}
+PDFS = {
+    "ocean_list": "http://www.co.ocean.nj.us//WebContentFiles//3ec14ac4-25a1-41cd-8c8b-d9996a9d686c.pdf",
+    "sussex_ad": "https://www.sussexcountysheriff.com/_files/ugd/32faa5_4f06f6da8fc140839de03c86aad35471.pdf",
 }
 os.makedirs("probe_out", exist_ok=True)
 only = [a for a in sys.argv[1:] if a in PAGES or a.startswith("http")] or list(PAGES)
+import requests, subprocess
+for name, url in PDFS.items():
+    try:
+        r = requests.get(url, timeout=60, headers={"User-Agent": "NJ-Distress-Tracker/1.0"})
+        open(f"probe_out/{name}.pdf", "wb").write(r.content)
+        subprocess.run(["pdftotext", "-layout", f"probe_out/{name}.pdf", f"probe_out/{name}.txt"])
+        print(name, r.status_code, len(r.content))
+    except Exception as e:
+        print(name, "FAILED", e)
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)
     ctx = b.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
