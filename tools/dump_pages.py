@@ -14,7 +14,7 @@ PAGES = {
     "capemay_clerk": "https://capemaycountynj.gov/1263/Land-Records-Public-Search",
 }
 os.makedirs("probe_out", exist_ok=True)
-only = sys.argv[1:] or list(PAGES)
+only = [a for a in sys.argv[1:] if a in PAGES or a.startswith("http")] or list(PAGES)
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)
     ctx = b.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
