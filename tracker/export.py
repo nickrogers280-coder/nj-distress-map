@@ -413,6 +413,12 @@ def export_all(db: DB, out_dir: Path, reo_days: int = 3300) -> None:
         w.writerows(db.open_leads())
     from .enrich import export_contacts, export_history
     contacts = export_contacts(db)
+    # Loan size for ranking deals: the latest mortgage read from the county record, where there is one.
+    for p in map_data["properties"]:
+        loan = ((contacts.get(p["property_id"]) or {}).get("lender") or {}).get("loan") or {}
+        if loan.get("amount"):
+            p["loan_amount"], p["loan_date"] = loan["amount"], loan.get("date")
+    (out_dir / "map.json").write_text(json.dumps(map_data, separators=(",", ":"), default=str))
     (out_dir / "contacts.json").write_text(json.dumps(contacts, separators=(",", ":"), default=str))
     records = export_history(db)
     add_state_deeds(db, records, map_data["properties"])

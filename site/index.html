@@ -78,8 +78,9 @@ a { color: var(--pin); }
 .row select { flex: 1 1 120px; min-width: 0; background: var(--ground); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; }
 .check { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
 
-.tabs { display: flex; border-bottom: 1px solid var(--line); }
-.tabs button { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 0; font-family: var(--font-head); font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); cursor: pointer; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 1 0 auto; white-space: nowrap; padding-inline: 9px !important; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 0; font-family: var(--font-head); font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); cursor: pointer; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--pin); }
 .stages { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; counter-reset: st; }
 .stages li { position: relative; padding: 8px 6px 6px; border-top: 3px solid var(--line); font-size: 11px; color: var(--ink-3); min-width: 0; }
@@ -107,6 +108,21 @@ a { color: var(--pin); }
 .list { flex: 1; overflow-y: auto; min-height: 0; }
 .item { display: grid; gap: 3px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 11px 14px; cursor: pointer; }
 .item:hover, .item[aria-current="true"] { background: var(--panel-2); }
+.list-tools { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+.list-tools .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.list-tools .seg button { background: none; border: 0; color: var(--ink-2); font: inherit; padding: 4px 9px; cursor: pointer; }
+.list-tools .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--ink); }
+.list-tools select { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: inherit; padding: 3px 6px; }
+.deal .rank { font-family: var(--font-data); color: var(--ink-3); font-size: 12px; min-width: 2.2em; }
+.deal .figs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }
+.deal .figs b { font-family: var(--font-data); font-weight: 500; color: var(--ink); }
+.lender { border-bottom: 1px solid var(--line); }
+.lender > summary { list-style: none; cursor: pointer; padding: 11px 14px; display: grid; gap: 3px; }
+.lender > summary::-webkit-details-marker { display: none; }
+.lender > summary:hover, .lender[open] > summary { background: var(--panel-2); }
+.lender .lname { font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+.lender .lname .n { margin-left: auto; font-family: var(--font-data); font-weight: 400; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.lender .item { padding-left: 26px; background: color-mix(in srgb, var(--panel-2) 45%, transparent); }
 .item .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .item .addr { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .item .meta { font-size: 12px; color: var(--ink-2); }
@@ -252,6 +268,8 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       </div>
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-alerts" aria-selected="true">Timeline<span class="count" id="n-alerts"></span></button>
+        <button role="tab" id="tab-deals" aria-selected="false">Top deals<span class="count" id="n-deals"></span></button>
+        <button role="tab" id="tab-lenders" aria-selected="false">Lenders<span class="count" id="n-lenders"></span></button>
         <button role="tab" id="tab-reo" aria-selected="false">Bank-owned<span class="count" id="n-reo"></span></button>
         <button role="tab" id="tab-props" aria-selected="false">Properties<span class="count" id="n-props"></span></button>
       </div>
@@ -462,14 +480,14 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     let t; $("#q").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); refresh(); }, 120); };
     const setTab = (name) => {
       tab = name;
-      $("#tab-alerts").setAttribute("aria-selected", name === "alerts");
-      $("#tab-reo").setAttribute("aria-selected", name === "reo");
-      $("#tab-props").setAttribute("aria-selected", name === "props");
+      for (const t of ["alerts", "deals", "lenders", "reo", "props"]) $("#tab-" + t).setAttribute("aria-selected", name === t);
       $("#list").scrollTop = 0;
       renderList();
     };
     $("#tab-alerts").onclick = () => setTab("alerts");
     $("#tab-reo").onclick = () => setTab("reo");
+    $("#tab-deals").onclick = () => setTab("deals");
+    $("#tab-lenders").onclick = () => setTab("lenders");
     $("#list").addEventListener("scroll", () => {
       const l = $("#list");
       if (l.scrollTop + l.clientHeight > l.scrollHeight - 400) moreRows();
@@ -515,6 +533,131 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   function reoEntries() {
     return DATA.properties.filter((p) => isReo(p) && visibleBase(p))
       .sort((a, b) => String(b.outcome_date || "").localeCompare(String(a.outcome_date || "")));
+  }
+
+  // ---------------------------------------------------------------- top deals and lenders
+  const DEAL = { sort: "value", min: 0 };
+  const LEND = { mode: "lenders" };
+  const isActive = (p) => (isTsc(p) ? p.tsc_status === "open" : isPre(p) ? p.lp_status === "pending"
+    : isReo(p) ? !p.resale_date : p.stage === "sale_hist" ? false : !!p.is_open);
+  const stageName = (p) => (isTsc(p) ? "Tax lien" : isPre(p) ? "Pre-foreclosure" : isReo(p) ? "Bank-owned" : "Sheriff sale");
+  const stageColor = (p) => (isTsc(p) ? "var(--pin-tsc)" : isPre(p) ? "var(--pin-pre)" : isReo(p) ? "var(--pin-reo)" : "var(--alert)");
+  const STAGE_RANK = { "Sheriff sale": 0, "Pre-foreclosure": 1, "Bank-owned": 2, "Tax lien": 3 };
+  // The best debt figure on file: the recorded mortgage, then the judgment or upset price, then the lien.
+  function debtOf(p) {
+    if (p.loan_amount) return [+p.loan_amount, "mortgage"];
+    if (p.mortgage_amount) return [+p.mortgage_amount, "mortgage"];
+    if (p.judgment) return [+p.judgment, "judgment"];
+    if (p.upset) return [+p.upset, "upset"];
+    if (isTsc(p) && p.amount) return [+p.amount, "tax lien"];
+    return [null, ""];
+  }
+  function dealEntries() {
+    const byLot = new Map();
+    for (const p of DATA.properties) {
+      if (!isActive(p) || !visibleBase(p)) continue;
+      const key = p.pams_pin || p.property_id;
+      const g = byLot.get(key) || { lead: p, all: [] };
+      g.all.push(p);
+      if (STAGE_RANK[stageName(p)] < STAGE_RANK[stageName(g.lead)]) g.lead = p;
+      byLot.set(key, g);
+    }
+    const out = [...byLot.values()].map((g) => {
+      const value = +(g.lead.net_value_total || g.lead.net_value || 0);
+      const debts = g.all.map(debtOf).filter((d) => d[0]);
+      const debt = debts.sort((a, b) => b[0] - a[0])[0] || [null, ""];
+      return { p: g.lead, all: g.all, value, debt: debt[0], debtKind: debt[1],
+               stages: [...new Set(g.all.map(stageName))].sort((a, b) => STAGE_RANK[a] - STAGE_RANK[b]) };
+    }).filter((d) => (DEAL.sort === "debt" ? (d.debt || 0) : d.value) >= DEAL.min);
+    const k = DEAL.sort === "debt" ? (d) => d.debt || 0 : (d) => d.value;
+    out.sort((a, b) => k(b) - k(a));
+    out.forEach((d, i) => (d.rank = i + 1));
+    return out;
+  }
+  function dealTools() {
+    const opt = (v, l) => `<option value="${v}"${DEAL.min === v ? " selected" : ""}>${l}</option>`;
+    return `<div class="list-tools">Rank by <span class="seg">
+      <button data-sort="value" aria-pressed="${DEAL.sort === "value"}">Assessed value</button>
+      <button data-sort="debt" aria-pressed="${DEAL.sort === "debt"}">Debt</button></span>
+      <select id="deal-min" aria-label="Minimum size">${opt(0, "Any size")}${opt(1e6, "$1M+")}${opt(2e6, "$2M+")}${opt(5e6, "$5M+")}${opt(1e7, "$10M+")}${opt(2.5e7, "$25M+")}</select>
+      <span>Active distress only · one row per lot</span></div>`;
+  }
+  function dealRow(d) {
+    const p = d.p;
+    const ratio = d.debt && d.value ? Math.round((100 * d.debt) / d.value) : null;
+    const sv = servicerOf(p.plaintiff);
+    const lender = isTsc(p) ? (p.holder ? "Lien holder " + titleCase(lenderName(p.holder)) : "")
+      : p.plaintiff ? titleCase(lenderName(p.plaintiff)) + (sv ? " · servicer " + sv : "") : "";
+    return `<button class="item deal" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
+      <div class="top"><span class="rank">#${d.rank}</span><span class="addr">${esc(titleCase(p.street) || "Address not listed")}</span>
+        <span class="when">${p.sale_date && !isPre(p) && !isTsc(p) && !isReo(p) ? "Sale " + fmtDate(p.sale_date) : fmtDate(p.recorded || p.outcome_date || p.listed)}</span></div>
+      <div class="meta">${d.stages.map((st) => `<span class="tag" style="--t:${stageColor(d.all.find((x) => stageName(x) === st))}">${esc(st)}</span>`).join(" ")} ${esc(placeLine(p))} · ${esc(p.class_label || "")}</div>
+      <div class="figs"><span>Assessed <b>${short$(d.value || null)}</b></span>${d.debt ? `<span>${esc(d.debtKind[0].toUpperCase() + d.debtKind.slice(1))} <b>${short$(d.debt)}</b></span>` : ""}${ratio ? `<span>${ratio}% of assessed</span>` : ""}${p.last_sale_price > 100 ? `<span>Last sale <b>${short$(p.last_sale_price)}</b>${p.last_sale_date ? " (" + String(p.last_sale_date).slice(0, 4) + ")" : ""}</span>` : ""}</div>
+      ${lender ? `<div class="change">${esc(lender)}</div>` : ""}
+    </button>`;
+  }
+
+  // Lenders: who is foreclosing, grouped across their trusts and servicers.
+  const LENDER_CUT = /,?\s+(?:AS\s+(?:SUCCESSOR\s+)?(?:TRUSTEE|INDENTURE TRUSTEE|SERVICER|ATTORNEY|AGENT|CUSTODIAN|OWNER TRUSTEE)|IN ITS CAPACITY|NOT IN ITS INDIVIDUAL|SOLELY AS|SUCCESSOR BY MERGER|SUCCESSOR IN INTEREST|F\/K\/A|D\/B\/A|BY AND THROUGH|ON BEHALF OF|FOR THE BENEFIT OF|AS ASSIGNEE)\b.*$/i;
+  function lenderName(raw) {
+    let s = firstDefendant(raw).replace(LENDER_CUT, "").replace(/[,.\s]+$/, "").trim();
+    return s;
+  }
+  function lenderKey(name) {
+    return name.toUpperCase().replace(/&/g, " AND ").replace(/[^A-Z0-9 ]/g, " ")
+      .replace(/\b(THE|N A|NA|NATIONAL ASSOCIATION|NATL ASSN|LLC|L L C|INC|CORP|CORPORATION|COMPANY|CO|FSB|F S B|LP|L P|LTD|TRUST COMPANY)\b/g, " ")
+      .replace(/\s+/g, " ").replace(/\s+(TR|TRS|TRUSTEE)$/, "").trim();
+  }
+  // Public agencies, contractors and associations file lis pendens too (condemnations, liens): not lenders.
+  const NOT_LENDER = /\b(TRANSIT|AUTHORITY|DEPARTMENT|STATE OF|COUNTY OF|TOWNSHIP|CITY OF|BOROUGH|BOARD OF|CONTRACT\w*|CONSTRUCT\w*|BUILDERS?|ELECTRIC\w*|PLUMB\w*|ROOFING|MECHANICAL|CONDOMINIUM|CONDO|HOMEOWNERS|INSURANCE|INS CO|PC|P C|LLP|ESQ\w*|LAW|ATTORNEYS?|COUNSEL|FISHEL|MANDELBAUM)\b/;
+  function servicerOf(raw) {
+    const m = String(raw || "").match(/SERVICER,?\s+([^,;]+?(?:LLC|INC|L\.?P\.?|CORP\w*|COMPANY)?)(?:,|;|$)/i);
+    return m ? titleCase(m[1].trim()) : "";
+  }
+  let HOLDER_KEYS = null;
+  function lenderGroups() {
+    const holders = LEND.mode === "holders";
+    // Tax lien investors also foreclose (in rem / tax lien foreclosures): they belong with the lien holders.
+    HOLDER_KEYS ||= new Set(DATA.properties.filter((p) => isTsc(p) && p.holder).map((p) => lenderKey(lenderName(p.holder))));
+    const groups = new Map();
+    for (const p of DATA.properties) {
+      if (!visibleBase(p)) continue;
+      let raw = null;
+      if (isTsc(p)) raw = holders ? p.holder : null;
+      else if (p.stage !== "reo_hist" && p.stage !== "sale_hist" && p.plaintiff) {
+        const k = lenderKey(lenderName(p.plaintiff));
+        const taxSide = p.kind === "in_rem" || HOLDER_KEYS.has(k);
+        raw = taxSide === holders ? p.plaintiff : null;
+      }
+      if (!raw) continue;
+      const name = lenderName(raw);
+      const key = lenderKey(name);
+      if (!key || (!holders && NOT_LENDER.test(key))) continue;
+      const g = groups.get(key) || { name: titleCase(name), props: [], active: 0, value: 0, counties: new Map(), servicers: new Set() };
+      g.props.push(p);
+      if (isActive(p)) { g.active++; g.value += +(p.net_value || 0); }
+      g.counties.set(p.county, (g.counties.get(p.county) || 0) + 1);
+      const sv = servicerOf(raw); if (sv) g.servicers.add(sv);
+      groups.set(key, g);
+    }
+    return [...groups.values()].sort((a, b) => b.active - a.active || b.value - a.value || b.props.length - a.props.length);
+  }
+  function lenderTools() {
+    return `<div class="list-tools"><span class="seg">
+      <button data-lmode="lenders" aria-pressed="${LEND.mode === "lenders"}">Foreclosing lenders</button>
+      <button data-lmode="holders" aria-pressed="${LEND.mode === "holders"}">Tax lien holders</button></span>
+      <span>Most active first · tap one to see its properties</span></div>`;
+  }
+  function lenderBlock(g) {
+    const counties = [...g.counties.entries()].sort((a, b) => b[1] - a[1]).map((c) => c[0]);
+    const props = g.props.slice().sort((a, b) => (isActive(b) - isActive(a)) || (+(b.net_value || 0) - +(a.net_value || 0)));
+    return `<details class="lender"><summary>
+      <div class="lname"><span>${esc(g.name)}</span><span class="n">${g.active} active · ${g.props.length} total</span></div>
+      <div class="meta">${g.active ? `Active assessed value ${short$(g.value)} · ` : ""}${esc(counties.slice(0, 4).join(", "))}${counties.length > 4 ? ` +${counties.length - 4}` : ""}</div>
+      ${g.servicers.size ? `<div class="meta">Servicer: ${esc([...g.servicers].slice(0, 2).join(", "))}</div>` : ""}
+    </summary>${props.map((p) => `<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
+      <div class="top"><span class="tag" style="--t:${isActive(p) ? stageColor(p) : "var(--pin-closed)"}">${esc(isActive(p) ? stageName(p) : "Closed")}</span><span class="addr">${esc(titleCase(p.street) || "Address not listed")}</span><span class="when">${fmtDate(p.recorded || p.sale_date || p.outcome_date)}</span></div>
+      <div class="meta">${esc(placeLine(p))} · ${esc(p.class_label || "")}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}</div></button>`).join("")}</details>`;
   }
 
   const PAGE = 60;
@@ -593,10 +736,28 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       return String(a.sale_date || "9").localeCompare(String(b.sale_date || "9"));
     });
     const tl = timelineEntries(), reos = reoEntries();
+    const deals = dealEntries(), lenders = lenderGroups();
+    $("#n-deals").textContent = deals.length;
+    $("#n-lenders").textContent = lenders.length;
     $("#n-alerts").textContent = tl.length;
     $("#n-reo").textContent = reos.length;
     $("#n-props").textContent = props.length;
     const list = $("#list");
+    if (tab === "deals") {
+      ROWS = deals; ROWFN = dealRow; SHOWN = 0;
+      list.innerHTML = dealTools() + (deals.length ? "" : `<div class="empty">No active distress at this size for the current filters.</div>`);
+      list.querySelectorAll("[data-sort]").forEach((b) => b.onclick = () => { DEAL.sort = b.dataset.sort; renderList(); });
+      list.querySelector("#deal-min").onchange = (e) => { DEAL.min = +e.target.value; renderList(); };
+      moreRows();
+      return;
+    }
+    if (tab === "lenders") {
+      ROWS = []; ROWFN = null;
+      list.innerHTML = lenderTools() + (lenders.length ? lenders.slice(0, 300).map(lenderBlock).join("") : `<div class="empty">Nothing matches these filters.</div>`);
+      list.querySelectorAll("[data-lmode]").forEach((b) => b.onclick = () => { LEND.mode = b.dataset.lmode; renderList(); });
+      list.querySelectorAll(".item").forEach((b) => b.onclick = () => select(b.dataset.id, true));
+      return;
+    }
     if (tab === "alerts" || tab === "reo") {
       ROWS = tab === "alerts" ? tl : reos;
       ROWFN = tab === "alerts" ? timelineRow : reoRow;

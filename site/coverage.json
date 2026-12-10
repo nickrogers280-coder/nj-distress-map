@@ -305,6 +305,20 @@
    "what": "Daily scan of each county's sheriff-sale list; new listings, adjournments, sale-date and upset changes become map alerts."
   },
   {
+   "name": "Top deals (ranked by size)",
+   "status": "Live",
+   "priority": "High",
+   "where": "All tracked counties",
+   "what": "Active distress ranked by assessed value or debt (recorded mortgage, judgment, upset or lien), one row per lot, with a minimum-size filter ($1M+ to $25M+)."
+  },
+  {
+   "name": "Lenders view",
+   "status": "Live",
+   "priority": "High",
+   "where": "All tracked counties",
+   "what": "Foreclosing lenders grouped across trusts and servicers, most active first, with their properties; a second view groups tax lien holders."
+  },
+  {
    "name": "Pre-foreclosures (lis pendens)",
    "status": "Live",
    "priority": "High",
