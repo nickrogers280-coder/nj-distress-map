@@ -149,7 +149,7 @@
     "Parcel pins": "Live",
     "Lis pendens": "Live",
     "Tax liens": "Live",
-    "Contacts": "Ready to build"
+    "Contacts": "Live"
    },
    "sheriff_source": "Sheriff's PDF list — site blocks automated access",
    "clerk": "NewVision public search — open index with block, lot, address",
@@ -233,7 +233,7 @@
     "Parcel pins": "Live",
     "Lis pendens": "Live",
     "Tax liens": "Live",
-    "Contacts": "Ready to build"
+    "Contacts": "Live"
    },
    "sheriff_source": "CivilView (matched by address)",
    "clerk": "NewVision public search — open, free images",
@@ -385,7 +385,7 @@
    "name": "Contact enrichment",
    "status": "Live",
    "priority": "High",
-   "where": "Essex, Passaic, Burlington, Monmouth",
+   "where": "Essex, Passaic, Burlington, Monmouth, Mercer, Salem (more counties in progress)",
    "what": "Owner's signer, people named on filings, loan amount, preparer, lender and servicer."
   },
   {

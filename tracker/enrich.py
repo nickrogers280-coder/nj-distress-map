@@ -278,6 +278,20 @@ def bank_lookup_factory(session=None):
     return lookup
 
 
+def _newvision(name: str):
+    def make():
+        from .clerks import NEWVISION_SITES, NewVisionAdapter
+        from .enrich_clients import AdapterClient
+        cid = next(c for c, (n, _) in NEWVISION_SITES.items() if n == name)
+        return AdapterClient(NewVisionAdapter(cid, name, NEWVISION_SITES[cid][1]))
+    return make
+
+
+# Counties whose clerk records are read through the lis pendens readers (by county name: sheriff listings and
+# lis pendens use different county ids).
+OTHER_CLERKS = {"Mercer": _newvision("Mercer"), "Salem": _newvision("Salem")}
+
+
 def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
     """Enrich up to `limit` properties that haven't been done (or are >30 days old)."""
     ensure_table(db)
@@ -297,11 +311,17 @@ def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
             stats["tried"] += 1
             cid = rec.get("county_id")
             client = None
+            county = rec.get("county")
             if cid in PRESS_SITES and browser is not None:
                 if cid not in clients:
                     ctx = browser.new_context(user_agent=BROWSER_UA, viewport={"width": 1400, "height": 1000}, ignore_https_errors=True)
                     clients[cid] = PressClient(PRESS_SITES[cid], ctx.new_page())
                 client = clients[cid]
+            elif county in OTHER_CLERKS:
+                key = "c:" + county
+                if key not in clients:
+                    clients[key] = OTHER_CLERKS[county]()
+                client = clients[key]
             else:
                 stats["no_source"] += 1
             try:
