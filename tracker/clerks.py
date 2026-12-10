@@ -735,12 +735,20 @@ class CountyFusionAdapter(Adapter):
                 rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
                 if rl is None:
                     break                               # no results for this window
-                out += rl.evaluate("""() => [...document.querySelectorAll('tr.datagrid-row')].map(tr => {
+                for _ in range(20):                     # the grid is drawn by script after the frame loads
+                    if rl.evaluate("() => document.querySelectorAll(\"tr.datagrid-row a[id^='inst']\").length"):
+                        break
+                    self.page.wait_for_timeout(750)
+                got = rl.evaluate("""() => [...document.querySelectorAll('tr.datagrid-row')].map(tr => {
                     const cb = tr.querySelector('input[name=navCB]'); const a = tr.querySelector("a[id^='inst']");
                     const cell = f => { const td = tr.querySelector(`td[field='${f}']`); return td ? td.innerText.replace(/\\s+\\n/g,'\\n').trim() : ''; };
                     return cb && a ? {inst_id: cb.value, instrument: a.innerText.trim(), row: a.id.replace('inst',''),
                         doc_type: cell(3), book: cell(4), page: cell(5), party1: cell(7), party2: cell(9), recorded: cell(10)} : null;
                 }).filter(Boolean)""")
+                if not got:
+                    log.warning("%s: result grid unreadable: %s", self.county,
+                                rl.evaluate("() => document.body.innerHTML.slice(0, 400)"))
+                out += got
                 nav = self._frame("() => !!document.querySelector(\"[onclick*=\\\"navigateResults('next')\\\"]\")")
                 more = self._frame("() => /Page (\\d+) of (\\d+)/.test(document.body.innerText) && (m => +m[1] < +m[2])(document.body.innerText.match(/Page (\\d+) of (\\d+)/))")
                 if not (nav and more):
