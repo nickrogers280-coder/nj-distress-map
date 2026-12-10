@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     t = time.time()
     gs = ad.lp_groups(date(2026, 11, 1), date(2026, 11, 30), LP_FORECLOSURE, LP_PLAIN, LP_IN_REM)
     print("LP GROUPS", len(gs), round(time.time() - t), "s", gs[:2])
-    for g in gs[:2]:
+    for g in gs[:4]:
         t = time.time()
         pngs = ad.pages(g, 4)
         texts = [ocr_png(x) for x in pngs]
@@ -28,7 +28,9 @@ with sync_playwright() as pw:
         print("DOC", g["instrument"], "pages", len(pngs), [len(x) for x in pngs], round(time.time() - t), "s", "err", ad.last_error)
         print("  parties", g["defendants"][:4], "|", g["plaintiffs"][:3])
         print("  parsed", {k: info.get(k) for k in ("block", "lot", "street", "city", "muni_name", "mortgage_amount", "docket", "attorney")})
-        print("  text", re.sub(r"\s+", " ", "\n".join(texts))[:400])
+        j = "\n".join(texts); k = j.find("Block")
+        print("  BLOCKTEXT", repr(j[max(0, k - 200):k + 300]))
+    ad.close(); b.close(); raise SystemExit
     tsc = ad.doc_groups(re.compile(r"TAX SALE CERT", re.I), date(2026, 10, 1), date(2026, 10, 31))
     print("TSC GROUPS", len(tsc), tsc[:2])
     dis = ad.discharge_groups(date(2026, 11, 1), date(2026, 11, 7), None)

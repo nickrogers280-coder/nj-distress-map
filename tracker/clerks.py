@@ -560,6 +560,7 @@ class AvenuAdapter(Adapter):
         self._parties(g)
         if not want_images:
             return []
+        self.last_error = None
         img_btn = row_id.split("_ButtonRow_")[0] + "_ImgBut"
         with self.ctx.expect_page(timeout=60000) as pop:
             p.click(f"[id='{img_btn}']")
@@ -603,16 +604,22 @@ class AvenuAdapter(Adapter):
     def pages(self, g, max_pages=8):
         self.last_error = None
         g["_max_pages"] = max_pages
-        try:
-            return self._open(g)
-        except Exception as e:  # noqa: BLE001
-            self.last_error = f"document image ({e.__class__.__name__})"
-            log.warning("%s: document %s failed: %s", self.county, g.get("instrument"), e)
+        for attempt in (1, 2):
             try:
-                self.page.goto(self.base, wait_until="networkidle", timeout=90000)
-            except Exception:  # noqa: BLE001
-                pass
-            return []
+                return self._open(g)
+            except Exception as e:  # noqa: BLE001
+                self.last_error = f"document image ({e.__class__.__name__})"
+                log.warning("%s: document %s failed (try %d): %s", self.county, g.get("instrument"), attempt, e)
+                for extra in self.ctx.pages[1:]:
+                    try:
+                        extra.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+                try:
+                    self.page.goto(self.base, wait_until="networkidle", timeout=90000)
+                except Exception:  # noqa: BLE001
+                    pass
+        return []
 
     def close(self):
         try:
