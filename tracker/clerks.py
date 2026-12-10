@@ -723,9 +723,16 @@ class CountyFusionAdapter(Adapter):
             crit.evaluate("""([a, b]) => { $('#FROMDATE').datebox('setValue', a); $('#TODATE').datebox('setValue', b); }""",
                           [a.strftime("%m/%d/%Y"), b.strftime("%m/%d/%Y")])
             crit.evaluate("() => executeSearch()")
-            self.page.wait_for_timeout(6000)
+            rl = None
+            for _ in range(45):                         # results, or the site's "no records" notice
+                self.page.wait_for_timeout(1000)
+                rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
+                if rl or self._frame("() => /No (records|documents|results)|0 Items|Displaying 0/i.test(document.body.innerText)"):
+                    break
+            if rl is None:
+                log.info("%s: no %s results %s..%s", self.county, codes, a, b)
             for _ in range(200):
-                rl = self._frame("() => typeof documentRowInfo !== 'undefined' || !!document.querySelector(\"input[name=navCB]\")")
+                rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
                 if rl is None:
                     break                               # no results for this window
                 out += rl.evaluate("""() => [...document.querySelectorAll('tr.datagrid-row')].map(tr => {
@@ -784,12 +791,12 @@ class CountyFusionAdapter(Adapter):
         rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
         if not any(r["instrument"] == g["instrument"] for r in rows):
             raise LookupError(f"document {g['instrument']} not found on {d}")
-        rl = self._frame("() => typeof documentRowInfo !== 'undefined'")
+        rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
         # the search above leaves the grid on its last page; go back to the row's page if needed
         hit = rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"])
         if not hit:
             rows = self._search(re.compile("^" + re.escape(g.get("doc_type") or "") + "$", re.I), d, d)
-            rl = self._frame("() => typeof documentRowInfo !== 'undefined'")
+            rl = self._frame("() => !!document.querySelector(\"input[name=navCB]\")")
             if not rl.evaluate("(inst) => { const a = [...document.querySelectorAll(\"a[id^='inst']\")].find(x => x.innerText.trim() === inst); if (a) { a.click(); return true; } return false; }", g["instrument"]):
                 raise LookupError(f"document {g['instrument']} not on the first result page")
         self.page.wait_for_timeout(7000)

@@ -9,9 +9,15 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)
     ads = clerks.build_adapters({"lis_pendens_counties": [6]}, b, include_press=False)
     ad = ads[0]
+    import logging; logging.basicConfig(level=logging.INFO)
     t = time.time()
     print("TYPES", [n for n in ad.doc_types() if re.search(r"LIS|TAX|CERT|REDEM|LIEN", n)])
+    print("CODES", [c for c, n in ad._types if re.search(r"^LIS PENDENS", n)])
     gs = ad.lp_groups(date(2026, 11, 1), date(2026, 11, 30), LP_FORECLOSURE, LP_PLAIN, LP_IN_REM)
+    import os; os.makedirs("probe_out", exist_ok=True); ad.page.screenshot(path="probe_out/cf_after.png", full_page=True)
+    for f in ad.page.frames:
+        try: print("FR", f.name, f.url[:100], f.evaluate("() => document.body.innerText.slice(0,200)").replace("\n", " | "))
+        except Exception: pass
     print("LP GROUPS", len(gs), round(time.time() - t), "s", gs[:2])
     for g in gs[:3]:
         t = time.time()
