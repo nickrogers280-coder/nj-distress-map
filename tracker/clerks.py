@@ -846,11 +846,16 @@ class CountyFusionAdapter(Adapter):
         out = []
         inst_id = g.get("inst_id") or next((r["inst_id"] for r in rows if r["instrument"] == g["instrument"]), "")
         for i in range(1, min(max(n, 1), max_pages) + 1):
-            r = self.ctx.request.get(f"{self.ROOT}viewImagePNG.do?isPreview=false&page={i}&instnum={inst_id}", timeout=90000)
-            if r.ok and (r.headers.get("content-type") or "").startswith("image"):
+            # The viewer sets the page first (getPage.do), then loads that page at full size; page=N on
+            # viewImagePNG.do itself only returns an 80-pixel thumbnail.
+            sel = self.ctx.request.get(f"{self.ROOT}imageViewer/getPage.do?addWatermarks=false&isPreview=false"
+                                       f"&instnum={inst_id}&pageNumber={i}", timeout=90000)
+            r = self.ctx.request.get(f"{self.ROOT}viewImagePNG.do?ver={int(time.time() * 1000)}{i}&instnum={inst_id}"
+                                     f"&isPreview=false", timeout=90000)
+            if sel.ok and r.ok and (r.headers.get("content-type") or "").startswith("image") and len(r.body()) > 20000:
                 out.append(_to_png(r.body()))
             elif i == 1:
-                raise RuntimeError(f"page image refused ({r.status})")
+                raise RuntimeError(f"page image refused ({sel.status}/{r.status}, {len(r.body())} bytes)")
         return out
 
     def close(self):

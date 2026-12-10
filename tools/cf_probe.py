@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         for i, x in enumerate(pngs[:2]):
             open(f"probe_out/cf_{g['instrument']}_{i}.png", "wb").write(x)
         print("  sizes", [len(x) for x in pngs], "ocr", repr("\n".join(texts)[:300]))
+        print("  parsed", {k: info.get(k) for k in ("block", "lot", "street", "city", "muni_name", "docket")})
         info = parse_lis_pendens("\n".join(texts))
         print("DOC", g["instrument"], g["doc_type"], "pages", len(pngs), round(time.time() - t), "s err", ad.last_error, "town", g["town"])
         print("  parties", g["defendants"][:3], "|", g["plaintiffs"][:2])
