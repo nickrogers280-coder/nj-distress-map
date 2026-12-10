@@ -20,6 +20,11 @@ for county in want:
         client = enrich.OTHER_CLERKS[county]()
         ad = client.ad
         rows_ = client.search_name("PROVIDENT")
+        import os; os.makedirs("probe_out", exist_ok=True)
+        try:
+            ad.page.screenshot(path=f"probe_out/en_{county}.png", full_page=True)
+            open(f"probe_out/en_{county}.txt", "w").write(ad.page.inner_text("body"))
+        except Exception as e: print("shot", e)
         print("NAMEROWS", len(rows_), [(r.instrument, r.doc_type, r.recorded, r.direct[:25], r.indirect[:25]) for r in rows_[:4]])
     client = client if county not in ("Mercer", "Salem") else AdapterClient(ad)
     for rec in recs:

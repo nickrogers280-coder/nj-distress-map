@@ -492,8 +492,7 @@ class AvenuAdapter(Adapter):
     def name_rows(self, name: str) -> list[dict]:
         """Owner-name search (company names go in the last-name box); reads every result page."""
         p = self.page
-        if "uslandrecords" not in (p.url or ""):
-            p.goto(self.base, wait_until="networkidle", timeout=90000)
+        p.goto(self.base, wait_until="networkidle", timeout=90000)   # results hide the form: start fresh
         sel = "select[name='SearchCriteriaName1$DDL_SearchName']"
         if p.eval_on_selector(sel, "s => s.value") != "Recorded Land Name Search":
             p.select_option(sel, "Recorded Land Name Search")
