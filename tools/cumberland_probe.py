@@ -77,6 +77,26 @@ with sync_playwright() as pw:
                         print("RES", f.name, f.url[:120], f.inner_text("body")[:1500].replace("\n", " | "))
                     except Exception as e:
                         print("RES err", f.name, e)
+            rl = [f for f in p.frames if f.name == "resultListFrame"][0]
+            reqs = []
+            p.on("response", lambda r: reqs.append(f"{r.status} {(r.headers.get('content-type') or '')[:30]} {r.url[:180]}"))
+            rl.click("#inst2")
+            p.wait_for_timeout(10000)
+            dump(p, "c_doc")
+            for f in p.frames:
+                try:
+                    t = f.inner_text("body")
+                    if len(t.strip()) > 40 and f.name not in ("resultListFrame", "criteriaframe", "dynSearchFrame"):
+                        print("DOCFRAME", f.name, f.url[:150], t[:1500].replace("\n", " | "))
+                except Exception:
+                    pass
+            print("REQS", [r for r in reqs if "blank.jsp" not in r][:40])
+            for f in p.frames:
+                try:
+                    links = f.evaluate("() => [...document.querySelectorAll('a,img[onclick],input[type=button]')].map(a => (a.innerText||a.title||a.alt||a.value||'').trim().slice(0,40) + ' | ' + (a.getAttribute('onclick')||a.getAttribute('href')||'').slice(0,140)).filter(s => /image|view|page|legal|block|lot/i.test(s)).slice(0,25)")
+                    if links: print("DOCLINKS", f.name, links)
+                except Exception:
+                    pass
         except Exception as e:
             print("SEARCH ERR", repr(e)[:500])
         # one level deeper: nested frames inside the body frame
