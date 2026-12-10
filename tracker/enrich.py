@@ -289,7 +289,35 @@ def _newvision(name: str):
 
 # Counties whose clerk records are read through the lis pendens readers (by county name: sheriff listings and
 # lis pendens use different county ids).
-OTHER_CLERKS = {"Mercer": _newvision("Mercer"), "Salem": _newvision("Salem")}
+_PW = {}
+
+
+def _browser():
+    if "b" not in _PW:
+        from playwright.sync_api import sync_playwright
+        _PW["pw"] = sync_playwright().start()
+        _PW["b"] = _PW["pw"].chromium.launch(headless=True)
+    return _PW["b"]
+
+
+def _gloucester():
+    from .clerks import AVENU_SITES, AvenuAdapter
+    from .enrich_clients import AdapterClient
+    return AdapterClient(AvenuAdapter(19, "Gloucester", AVENU_SITES[19][1], _browser()))
+
+
+def _cumberland():
+    import os
+    from .clerks import CUMBERLAND_ID, CountyFusionAdapter
+    from .enrich_clients import AdapterClient
+    u, p = os.environ.get("CUMBERLAND_USER"), os.environ.get("CUMBERLAND_PASSWORD")
+    if not (u and p):
+        raise RuntimeError("Cumberland login secrets not set")
+    return AdapterClient(CountyFusionAdapter(CUMBERLAND_ID, "Cumberland", "CumberlandNJ", _browser(), u, p))
+
+
+OTHER_CLERKS = {"Mercer": _newvision("Mercer"), "Salem": _newvision("Salem"),
+                "Gloucester": _gloucester, "Cumberland": _cumberland}
 
 
 def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
@@ -320,8 +348,14 @@ def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
             elif county in OTHER_CLERKS:
                 key = "c:" + county
                 if key not in clients:
-                    clients[key] = OTHER_CLERKS[county]()
+                    try:
+                        clients[key] = OTHER_CLERKS[county]()
+                    except Exception as e:  # noqa: BLE001
+                        log.warning("%s: records site not available for contacts: %s", county, e)
+                        clients[key] = None
                 client = clients[key]
+                if client is None:
+                    stats["no_source"] += 1
             else:
                 stats["no_source"] += 1
             try:
@@ -342,6 +376,9 @@ def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
             browser.close()
         if pw:
             pw.stop()
+        if "b" in _PW:
+            _PW.pop("b").close()
+            _PW.pop("pw").stop()
     return stats
 
 

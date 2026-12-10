@@ -16,7 +16,12 @@ for county in want:
         ad = clerks.NewVisionAdapter(cid, county, clerks.NEWVISION_SITES[cid][1])
         raw = ad._post("api/search", {"Party": "PROVIDENT BANK", "MaxRows": 0, "RowsPerPage": 0, "StartRow": 0})
         print("RAW", json.dumps(raw[:2])[:1500] if isinstance(raw, list) else str(raw)[:300])
-    client = AdapterClient(ad)
+    else:
+        client = enrich.OTHER_CLERKS[county]()
+        ad = client.ad
+        rows_ = client.search_name("PROVIDENT")
+        print("NAMEROWS", len(rows_), [(r.instrument, r.doc_type, r.recorded, r.direct[:25], r.indirect[:25]) for r in rows_[:4]])
+    client = client if county not in ("Mercer", "Salem") else AdapterClient(ad)
     for rec in recs:
         out = enrich.enrich_one(rec, client, max_docs=2)
         print("REC", rec["property_id"], rec.get("street"), "| owner", rec.get("defendant", "")[:60])

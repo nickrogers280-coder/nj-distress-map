@@ -489,6 +489,60 @@ class AvenuAdapter(Adapter):
         self._start()
         return [n for _, n in self._types]
 
+    def name_rows(self, name: str) -> list[dict]:
+        """Owner-name search (company names go in the last-name box); reads every result page."""
+        p = self.page
+        if "uslandrecords" not in (p.url or ""):
+            p.goto(self.base, wait_until="networkidle", timeout=90000)
+        sel = "select[name='SearchCriteriaName1$DDL_SearchName']"
+        if p.eval_on_selector(sel, "s => s.value") != "Recorded Land Name Search":
+            p.select_option(sel, "Recorded Land Name Search")
+            self._settle()
+        p.fill("input[name$='ACSTextBox_LastName1']", name)
+        p.evaluate("""() => { const el = document.querySelector("input[name$='ACSTextBox_DateFrom']"); if (el) el.value = '1/1/1990'; }""")
+        p.click("input[name$='btnSearch']")
+        self._settle(2000)
+        out, seen = [], set()
+        for _ in range(25):
+            got = p.evaluate("""() => {
+                const out = [];
+                for (const a of document.querySelectorAll("a[id^='DocList1_GridView_Document_ctl'][id*='ButtonRow_Doc']")) {
+                    const tr = a.closest('tr'); if (!tr) continue;
+                    const table = tr.closest('table');
+                    const head = [...(document.querySelector('#DocList1_GridView_Document tr') || table.querySelector('tr')).querySelectorAll('th,td')].map(x => x.textContent.trim().toLowerCase());
+                    const c = [...tr.querySelectorAll('td')].map(td => td.textContent.trim());
+                    out.push({inst: a.textContent.trim(), cells: c, head});
+                }
+                return out; }""")
+            for r in got:
+                if r["inst"] in seen:
+                    continue
+                seen.add(r["inst"])
+                c, head = r["cells"], r["head"]
+                def col(*keys, default=None):
+                    for k in keys:
+                        for i, h in enumerate(head):
+                            if k in h and i < len(c):
+                                return c[i]
+                    return default
+                rec = col("date", default=c[1] if len(c) > 1 else "")
+                dtype = col("doc. type", "type", default=c[3] if len(c) > 3 else "")
+                role = (col("party", "role", default="") or "").lower()
+                other = col("cross", "other", default="") or ""
+                direct = name if ("grantor" in role or role.startswith("1")) else other
+                indirect = other if direct == name else name
+                out.append({"instrument": r["inst"], "doc_type": dtype, "recorded": _iso(rec), "direct": direct,
+                            "indirect": indirect, "town": "", "block": "", "lot": ""})
+            nxt = p.query_selector("a[href*='DocList1$GridView_Document'][href*='Page$Next'], a:text-is('Next')")
+            if not nxt or len(out) >= 400:
+                break
+            nxt.click()
+            self._settle(800)
+        if out and not getattr(self, "_logged_head", False):
+            log.info("%s name search columns: %s", self.county, got[0]["head"] if got else None)
+            self._logged_head = True
+        return out
+
     def _ids(self, label_re, exclude=None) -> list[str]:
         self._start()
         return [i for i, n in self._types if i != "-2" and label_re.search(n) and not (exclude and exclude.search(n))]
@@ -801,6 +855,38 @@ class CountyFusionAdapter(Adapter):
                 self.page.wait_for_timeout(1500)
                 return
 
+    def name_rows(self, name: str) -> list[dict]:
+        """Owner-name search over all document types since 1990."""
+        tree, crit = self._search_page()
+        tree.evaluate("""() => { const t = $('#instTree'); for (const n of t.tree('getRoots')) t.tree('check', n.target); }""")
+        crit.evaluate("""([n, a, b]) => { document.querySelector("input[name=allNames]").value = n;
+            const box = $("input[name=allNames]"); try { box.textbox('setValue', n); } catch (e) {}
+            $('#FROMDATE').datebox('setValue', a); $('#TODATE').datebox('setValue', b); }""",
+                      [name, "01/01/1990", date.today().strftime("%m/%d/%Y")])
+        crit.evaluate("() => executeSearch()")
+        out, seen_pages = [], set()
+        for _ in range(30):
+            html = self._result_html()
+            if html is None:
+                break
+            for r in parse_countyfusion_rows(html):
+                first_is_from = (r.get("type1") or "1").strip() == "1"
+                out.append({"instrument": r["instrument"], "inst_id": r["inst_id"], "doc_type": r["doc_type"],
+                            "recorded": _iso(r["recorded"]),
+                            "direct": (r["party1"] if first_is_from else r["party2"]).split("\n")[0],
+                            "indirect": (r["party2"] if first_is_from else r["party1"]).split("\n")[0],
+                            "town": "", "block": "", "lot": ""})
+            pg, total = self._page_of()
+            if not pg or pg >= total or pg in seen_pages or len(out) >= 400:
+                break
+            seen_pages.add(pg)
+            nav = self._frame("() => !!document.querySelector(\"[onclick*=\\\"navigateResults('next')\\\"]\")")
+            if not nav:
+                break
+            nav.evaluate("() => parent.navigateResults('next')")
+            self._wait_page(pg + 1)
+        return out
+
     def _group(self, rows) -> list[dict]:
         out = {}
         for r in rows:
@@ -942,7 +1028,7 @@ def parse_countyfusion_rows(html: str) -> list[dict]:
                 br.replace_with("\n")
             return "\n".join(x.strip() for x in td.get_text().split("\n") if x.strip())
         out.append({"inst_id": cb.get("value"), "instrument": a.get_text(strip=True), "row": a["id"][4:],
-                    "doc_type": cell(3), "book": cell(4), "page": cell(5), "party1": cell(7), "party2": cell(9),
+                    "doc_type": cell(3), "book": cell(4), "page": cell(5), "type1": cell(6), "party1": cell(7), "party2": cell(9),
                     "recorded": cell(10)})
     return out
 
