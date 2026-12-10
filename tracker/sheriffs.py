@@ -55,19 +55,30 @@ class Fetcher:
             finally:
                 b.close()
 
-    def pdf_text(self, url: str) -> str:
+    def pdf_text(self, url: str, ocr: bool = False) -> str:
         data = self.get(url).content
-        return pdf_bytes_text(data)
+        return pdf_bytes_text(data, ocr=ocr)
 
 
-def pdf_bytes_text(data: bytes) -> str:
+def pdf_bytes_text(data: bytes, ocr: bool = False, max_pages: int = 3) -> str:
+    """Text of a PDF; with ocr=True a scanned PDF (no text layer) is read with tesseract."""
     if not shutil.which("pdftotext"):
         raise RuntimeError("pdftotext (poppler-utils) is not installed")
-    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
-        f.write(data)
-        f.flush()
-        out = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, timeout=120)
-    return out.stdout.decode("utf-8", "replace")
+    with tempfile.TemporaryDirectory() as d:
+        path = f"{d}/doc.pdf"
+        with open(path, "wb") as f:
+            f.write(data)
+        out = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, timeout=120)
+        text = out.stdout.decode("utf-8", "replace")
+        if text.strip() or not ocr or not shutil.which("tesseract"):
+            return text
+        subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", "-l", str(max_pages), path, f"{d}/p"],
+                       capture_output=True, timeout=180)
+        parts = []
+        for png in sorted(p for p in __import__("os").listdir(d) if p.endswith(".png")):
+            r = subprocess.run(["tesseract", f"{d}/{png}", "-", "--psm", "4"], capture_output=True, timeout=180)
+            parts.append(r.stdout.decode("utf-8", "replace"))
+        return "\n".join(parts)
 
 
 # ---------------------------------------------------------------- Sussex (Wix table)
@@ -138,9 +149,10 @@ class SussexReader:
     def enrich(self, det: SaleDetail) -> SaleDetail:
         """Add the published ad's text (it gives block and lot)."""
         url = det.extra.get("ad_url")
-        if url and not det.description:
+        still_open = SUSSEX_OPEN.match(det.status_history[-1][0] if det.status_history else "")
+        if url and not det.description and still_open:
             try:
-                det.description = clean(self.f.pdf_text(url))[:4000]
+                det.description = clean(self.f.pdf_text(url, ocr=True))[:4000]
             except Exception as e:  # noqa: BLE001
                 log.warning("Sussex: ad %s unreadable: %s", det.sheriff_number, e)
         return det
