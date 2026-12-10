@@ -79,6 +79,8 @@ _DOCKET = re.compile(r"Docket\s+No\.?\s*:?\s*(F\s*-?\s*\d{3,6}\s*-?\s*\d{2})", r
 _PHONE = re.compile(r"\(?\b(\d{3})\)?[\s.\-]+(\d{3})[\s.\-]+(\d{4})\b")
 _EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+\.[\w.\-]+")
 _FIRM = re.compile(r"^([A-Z][A-Za-z,.&' ]{3,60}?(?:LLP|LLC|L\.L\.C\.|P\.C\.|PC|P\.A\.|PA|Law Group|Law Firm|& Associates|Associates))\b", re.M)
+_LETTERHEAD = re.compile(r"\b(LLP|PLLC|L\.?L\.?C\.?|P\.\s?C\.|P\.\s?A\.|Esq\b|Attorneys?\s+(?:at\s+Law|for)|Law\s+(?:Group|Firm|Offices?)|"
+                        r"Record\s+(?:and|&)\s+Return|Return\s+(?:Address|to)|Prepared\s+by|County\s+Clerk)", re.I)
 _ESQ = re.compile(r"^\s*([A-Z][A-Za-z.'\- ]{3,40}?),?\s+Esq(?:uire|\.)?", re.M)
 
 
@@ -103,16 +105,27 @@ def parse_lis_pendens(text: str) -> dict:
     sched = re.search(r"(SCHEDULE\s+A|EXHIBIT\s+A|LEGAL\s+DESCRIPTION)", t, re.I)
     region = t[sched.start():] if sched else t
     for chunk in (region, t):
-        m = _ADDR_LINE.search(chunk)
-        if m:
+        for m in _ADDR_LINE.finditer(chunk):
+            # Skip the law firm's letterhead and the clerk's return address: an address line just below an
+            # attorney/firm name, or one with a suite number, isn't the mortgaged property.
+            before = chunk[max(0, m.start() - 220):m.start()]
+            if _LETTERHEAD.search(before) or re.search(r"\bSuite\b|\bSte\.?\s*\d", m.group(0), re.I):
+                continue
             out["street"] = re.sub(r"\s+", " ", m.group(1)).strip(" ,.")
             rest = m.group(2) or ""
             c = _CITY_LINE.search(rest) or _CITY_LINE.search(chunk[m.end():m.end() + 120])
             if c:
                 out["city"], out["zip"] = c.group(1).strip().title(), c.group(2)
             break
-    if "street" not in out:
-        m = _KNOWN_AS.search(flat)
+        if "street" in out:
+            break
+    known = _KNOWN_AS.search(flat)
+    if known and (not out.get("street") or not sched):
+        out.pop("city", None); out.pop("zip", None)
+        out["street"] = None
+    if not out.get("street"):
+        out.pop("street", None)
+        m = known
         if m:
             out["street"] = m.group(1).strip()
             if m.group(2):
