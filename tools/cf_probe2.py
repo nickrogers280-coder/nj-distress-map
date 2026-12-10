@@ -27,5 +27,15 @@ with sync_playwright() as pw:
             import traceback; traceback.print_exc()
             rl = ad.page.frame(name="resultListFrame")
             print("AFTER LINKS", rl and rl.evaluate("() => [...document.querySelectorAll(\"a[id^='inst']\")].map(a => JSON.stringify(a.innerText)).slice(0,20)"))
+            v = next((f for f in ad.page.frames if f.name == "docImgViewFrame"), None)
+            print("VIEWER", v and v.url[:150], v and v.evaluate("() => [typeof getNumPages === 'function' ? getNumPages() : 'nofn', document.body.innerText.slice(0, 300)]"))
+            di = next((f for f in ad.page.frames if f.name == "documentFrame"), None)
+            print("DOCINFO", di and di.evaluate("() => document.body.innerText.slice(0, 800)"))
+            for wait in (0, 10, 20):
+                ad.page.wait_for_timeout(wait * 1000)
+                for i in (1, 2):
+                    sel = ad.ctx.request.get(f"{ad.ROOT}imageViewer/getPage.do?addWatermarks=false&isPreview=false&instnum={g.get('inst_id') or rows[-1]['inst_id']}&pageNumber={i}")
+                    r = ad.ctx.request.get(f"{ad.ROOT}viewImagePNG.do?ver={int(time.time()*1000)}&instnum={rows[-1]['inst_id']}&isPreview=false")
+                    print("TRY", wait, i, sel.status, sel.text()[:120].replace("\n", " "), r.status, r.headers.get("content-type"), len(r.body()))
             print("FRAMES", [(f.name, f.url[:90]) for f in ad.page.frames if 'blank' not in f.url])
     ad.close(); b.close()
