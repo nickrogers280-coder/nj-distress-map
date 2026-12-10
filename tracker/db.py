@@ -289,7 +289,7 @@ class DB:
     def count_listings(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM listings").fetchone()[0]
 
-    def open_leads(self, categories=("target", "land")) -> list[dict]:
+    def open_leads(self, categories=("target",)) -> list[dict]:
         q = f"SELECT * FROM listings WHERE is_open=1 AND category IN ({','.join('?' * len(categories))}) ORDER BY sale_date"
         return [dict(r) for r in self.conn.execute(q, categories).fetchall()]
 

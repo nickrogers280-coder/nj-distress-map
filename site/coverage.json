@@ -1,0 +1,427 @@
+{
+ "updated": "2026-12-10",
+ "counties": [
+  {
+   "county": "Atlantic",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "NewVision public search — robot check (reCAPTCHA)",
+   "next": "Paid data feed, or a weekly export downloaded by hand"
+  },
+  {
+   "county": "Bergen",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "NewVision BrowserView — robot check (reCAPTCHA)",
+   "next": "Paid data feed, or a weekly export downloaded by hand"
+  },
+  {
+   "county": "Burlington",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
+    "Contacts": "Live"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Sunrise PRESS — open, free document images",
+   "next": "Lis pendens back to Jan 2020; backlog read 4x a day"
+  },
+  {
+   "county": "Camden",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Lis pendens and liens only in a $25/month Windows desktop app",
+   "next": "Paid data feed, or the subscription used by hand"
+  },
+  {
+   "county": "Cape May",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Research needed",
+    "Tax liens": "Research needed",
+    "Contacts": "Research needed"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Land records search with guest login",
+   "next": "Check whether the guest search shows lis pendens"
+  },
+  {
+   "county": "Cumberland",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Built, not yet live",
+    "Tax liens": "Built, not yet live",
+    "Contacts": "Ready to build"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Kofile CountyFusion — signs in with the team account",
+   "next": "First scan Dec 10; backlog to 2020 fills over a few days"
+  },
+  {
+   "county": "Essex",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "None",
+    "Contacts": "Live"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Sunrise PRESS — open, free document images",
+   "next": "Lis pendens back to mid-2020; the clerk has no tax sale certificate type"
+  },
+  {
+   "county": "Gloucester",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Built, not yet live",
+    "Tax liens": "Built, not yet live",
+    "Contacts": "Ready to build"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Avenu i2e — open; lis pendens, discharges, tax sale certificates, page images",
+   "next": "First scan Dec 10; backlog to 2020 fills over a few days"
+  },
+  {
+   "county": "Hudson",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
+    "Contacts": "Ready to build"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Acclaim — index gives block, lot, town and address",
+   "next": "Add its discharge type and contact enrichment"
+  },
+  {
+   "county": "Hunterdon",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "CivilView (matched by address)",
+   "clerk": "Land records aren't online",
+   "next": "Paid data feed, or records requested from the clerk"
+  },
+  {
+   "county": "Mercer",
+   "status": {
+    "Sheriff sales": "Blocked",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
+    "Contacts": "Ready to build"
+   },
+   "sheriff_source": "Sheriff's PDF list — site blocks automated access",
+   "clerk": "NewVision public search — open index with block, lot, address",
+   "next": "Add contact enrichment"
+  },
+  {
+   "county": "Middlesex",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "CivilView (matched by address)",
+   "clerk": "NewVision public search — robot check (reCAPTCHA)",
+   "next": "Paid data feed, or a weekly export downloaded by hand"
+  },
+  {
+   "county": "Monmouth",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
+    "Contacts": "Live"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Sunrise PRESS (OPRS) — open, free document images",
+   "next": "Records site not responding since Dec 9; 115 filings wait for it"
+  },
+  {
+   "county": "Morris",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "NewVision BrowserView — robot check (reCAPTCHA)",
+   "next": "Paid data feed, or a weekly export downloaded by hand"
+  },
+  {
+   "county": "Ocean",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "Ocean County Sheriff's site (PDF list, with block/lot)",
+   "clerk": "NewVision public search — robot check (reCAPTCHA)",
+   "next": "Records need a paid feed or manual export"
+  },
+  {
+   "county": "Passaic",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
+    "Contacts": "Live"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Sunrise PRESS — open, free document images",
+   "next": "Largest backlog, read 4x a day"
+  },
+  {
+   "county": "Salem",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "Live",
+    "Contacts": "Ready to build"
+   },
+   "sheriff_source": "CivilView (matched by address)",
+   "clerk": "NewVision public search — open, free images",
+   "next": "Add contact enrichment"
+  },
+  {
+   "county": "Somerset",
+   "status": {
+    "Sheriff sales": "Blocked",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "Sheriff's web table — site blocks automated access",
+   "clerk": "Acclaim — Cloudflare robot check",
+   "next": "Sheriff list viewable by hand; records need a paid feed"
+  },
+  {
+   "county": "Sussex",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "Sussex County Sheriff's table, with sale history",
+   "clerk": "NewVision BrowserView — robot check (reCAPTCHA)",
+   "next": "Records need a paid feed or manual export"
+  },
+  {
+   "county": "Union",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Live",
+    "Tax liens": "None",
+    "Contacts": "Ready to build"
+   },
+   "sheriff_source": "CivilView (shared sheriff-sale site)",
+   "clerk": "Union County UCPA — open, free PDF images",
+   "next": "No tax sale certificate type on this site; add contact enrichment"
+  },
+  {
+   "county": "Warren",
+   "status": {
+    "Sheriff sales": "Live",
+    "Bank-owned (REO)": "Live",
+    "Parcel pins": "Live",
+    "Lis pendens": "Blocked",
+    "Tax liens": "Blocked",
+    "Contacts": "Blocked"
+   },
+   "sheriff_source": "Warren County Sheriff's table (block/lot, sale results)",
+   "clerk": "SearchIQS — Cloudflare robot check",
+   "next": "Records need a paid feed or manual export"
+  }
+ ],
+ "functions": [
+  {
+   "name": "Sheriff sale tracking",
+   "status": "Live",
+   "priority": "High",
+   "where": "19 of 21 counties",
+   "what": "Daily scan of each county's sheriff-sale list; new listings, adjournments, sale-date and upset changes become map alerts."
+  },
+  {
+   "name": "Pre-foreclosures (lis pendens)",
+   "status": "Live",
+   "priority": "High",
+   "where": "10 counties",
+   "what": "Every lis pendens back to Jan 1, 2020, read most-promising first; houses skipped by tax class. Gloucester and Cumberland added Dec 10."
+  },
+  {
+   "name": "Closed-out lis pendens",
+   "status": "Live",
+   "priority": "High",
+   "where": "Same counties",
+   "what": "A discharge, sheriff's deed, bank take-back or sale on the lot closes a filing; the panel says how and when."
+  },
+  {
+   "name": "Municipal tax sale certificates",
+   "status": "Live",
+   "priority": "Medium",
+   "where": "9 counties",
+   "what": "Recorded tax sale certificates back to 2020 on 4A/4B/4C lots, with holder and amount; a redemption marks it paid off."
+  },
+  {
+   "name": "Bank-owned (REO) tracking",
+   "status": "Live",
+   "priority": "High",
+   "where": "Statewide",
+   "what": "Lender take-backs since 2020 from state deed records, plus sheriff sold lists where posted."
+  },
+  {
+   "name": "Owner bankruptcies",
+   "status": "Live",
+   "priority": "Medium",
+   "where": "Statewide",
+   "what": "NJ bankruptcy court feed read 4x a day; alert when a tracked owner's company files."
+  },
+  {
+   "name": "Commercial filter (4A/4B/4C only)",
+   "status": "Live",
+   "priority": "High",
+   "where": "Statewide",
+   "what": "Only commercial, industrial and 5+ unit apartment lots are tracked. Vacant land, condo units and $0-assessed lots are excluded."
+  },
+  {
+   "name": "Parcel match, pin and lot outlines",
+   "status": "Live",
+   "priority": "High",
+   "where": "Statewide",
+   "what": "Each filing matched to its tax parcel; only the block/lot the filing names is outlined."
+  },
+  {
+   "name": "Multiple distress filings on one lot",
+   "status": "Live",
+   "priority": "High",
+   "where": "Statewide",
+   "what": "One pin per lot with a count badge; the panel lists every sale, lis pendens and take-back on it."
+  },
+  {
+   "name": "Property story timeline",
+   "status": "Live",
+   "priority": "Medium",
+   "where": "Statewide",
+   "what": "Stage tracker, every deed since 2020, and the clerk's recorded documents where connected."
+  },
+  {
+   "name": "Contact enrichment",
+   "status": "Live",
+   "priority": "High",
+   "where": "Essex, Passaic, Burlington, Monmouth",
+   "what": "Owner's signer, people named on filings, loan amount, preparer, lender and servicer."
+  },
+  {
+   "name": "Sheriff-sale readers: Ocean, Sussex, Warren",
+   "status": "Live",
+   "priority": "High",
+   "where": "3 counties",
+   "what": "Read from each county's own sheriff site (Ocean PDF, Sussex and Warren tables) since Dec 10."
+  },
+  {
+   "name": "Sheriff-sale readers: Mercer, Somerset",
+   "status": "Blocked",
+   "priority": "Medium",
+   "where": "2 counties",
+   "what": "Both sites block automated access; viewable by hand."
+  },
+  {
+   "name": "Clerk records: Bergen, Morris, Middlesex, Atlantic, Ocean, Sussex, Somerset, Warren",
+   "status": "Blocked",
+   "priority": "Medium",
+   "where": "8 counties",
+   "what": "Robot checks that won't be bypassed. Options: a paid data feed, or weekly exports downloaded by hand."
+  },
+  {
+   "name": "Map CRM (notes, status, follow-ups)",
+   "status": "Ready to build",
+   "priority": "High",
+   "where": "All",
+   "what": "Per-property notes, deal status, contact log and follow-up dates, shared with the team."
+  },
+  {
+   "name": "Email alerts",
+   "status": "Built, not yet live",
+   "priority": "Medium",
+   "where": "All",
+   "what": "Daily email built; needs an outgoing email account."
+  },
+  {
+   "name": "Owner portfolio",
+   "status": "Ready to build",
+   "priority": "Medium",
+   "where": "Essex, Passaic first",
+   "what": "List a signer's other LLCs and properties."
+  },
+  {
+   "name": "Expand beyond NJ (NY, CT, PA)",
+   "status": "Research needed",
+   "priority": "Low",
+   "where": "Tri-state + PA",
+   "what": "Same layers for neighboring states."
+  }
+ ]
+}

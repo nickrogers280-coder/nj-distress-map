@@ -75,7 +75,7 @@ def test_full_cycle(tmp_path):
 
     # ---- run 1: baseline
     stats = pipeline.run(CFG, cv, parcels, db, ts="2026-11-14T11:45:00+00:00")
-    assert stats["baseline"] and stats["new"] == 3 and stats["new_tracked"] == 2
+    assert stats["baseline"] and stats["new"] == 3 and stats["new_tracked"] == 1   # vacant land is not tracked
     condo = db.get("10:20052781")
     store = db.get("10:20061234")
     harbor = db.get("10:20061999")
@@ -86,10 +86,10 @@ def test_full_cycle(tmp_path):
 
     report = notify.build_report(db, stats, CFG, "2026-11-14T11:45:00+00:00")
     assert [c["property_id"] for c in report["new_target"]] == ["10:20061234"]
-    assert [c["property_id"] for c in report["new_possible"]] == ["10:20061999"]
+    assert [c["property_id"] for c in report["new_possible"]] == []          # vacant land: not tracked
     assert report["new_target"][0]["debt_to_value"] == 79
     html = notify.render(report)
-    assert "455 Tonnelle Avenue" in html and "Vacant land (" in html
+    assert "455 Tonnelle Avenue" in html and "88 Harbor" not in html
     assert "baseline" in notify.subject(report, CFG)
     db.mark_notified(report["event_ids"])
 
@@ -106,7 +106,7 @@ def test_full_cycle(tmp_path):
     assert not stats2["baseline"] and stats2["new"] == 0 and stats2["closed"] == 1
     # Only the tracked property gets its detail re-read (plus the final-status read for Harbor);
     # the residential condo is not re-fetched.
-    assert cv.detail_calls - calls_before == 2
+    assert cv.detail_calls - calls_before == 1     # Harbor is vacant land (untracked): no final-status read
 
     report2 = notify.build_report(db, stats2, CFG, "2026-11-15T11:45:00+00:00")
     assert len(report2["changes"]) == 1
@@ -114,10 +114,10 @@ def test_full_cycle(tmp_path):
     assert lines["Status"]["new"] == "Adjourned - Plaintiff (Jan 7, 2027)"
     assert lines["Sale date"]["new"] == "Jan 7, 2027"
     assert lines["Upset price"]["old"] == "$4,100,000" and lines["Upset price"]["new"] == "$4,250,000"
-    assert report2["closed"][0]["final"] == "Cancelled"
+    assert report2["closed"] == []                 # Harbor (vacant land) closed, but it isn't tracked
     assert db.get("10:20061999")["is_open"] == 0
     subj = notify.subject(report2, CFG)
-    assert "2 updates" in subj
+    assert "1 update" in subj
     db.mark_notified(report2["event_ids"])
 
     # ---- run 3 (a few hours later): nothing due, nothing new
@@ -153,7 +153,7 @@ def test_map_export_excludes_baseline_alerts(tmp_path):
     pipeline.run(CFG, cv, parcels, db, ts="2026-11-15T11:45:00+00:00")
     m = build_map_data(db, now=datetime(2026, 11, 15, 12, tzinfo=timezone.utc))
     ids = {p["property_id"] for p in m["properties"]}
-    assert ids == {"10:20061234", "10:20061999"}          # residential condo excluded
+    assert ids == {"10:20061234"}          # residential condo and vacant land excluded
     store = next(p for p in m["properties"] if p["property_id"] == "10:20061234")
     assert store["lat"] == 40.7451 and store["geo_source"] == "parcel"
     assert store["status_history"][-1] == ["Adjourned - Plaintiff", "2027-01-07"]
@@ -166,7 +166,8 @@ def test_geocoder_fallback_when_parcel_has_no_shape(tmp_path):
         def locate(self, street, city, zip_code):
             return (40.6687, -74.1143) if city == "BAYONNE" else None
     db = DB(tmp_path / "t.db")
-    pipeline.run(CFG, FakeCV(), FakeParcels(), db, ts="2026-11-14T11:45:00+00:00", geocoder=Geo())
+    cfg = {**CFG, "land_classes": []}            # count class 1 as a target here, so it gets located
+    pipeline.run(cfg, FakeCV(), FakeParcels(), db, ts="2026-11-14T11:45:00+00:00", geocoder=Geo())
     h = db.get("10:20061999")
     assert (h["lat"], h["lon"], h["geo_source"]) == (40.6687, -74.1143, "address")
 

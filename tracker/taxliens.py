@@ -183,7 +183,7 @@ def process(cfg: dict, ad, parcels: ParcelClient, cid: int, cname: str, g: dict,
     rec["kind"] = "foreclosure"         # lp_category's own non-foreclosure check doesn't apply here
     rec["category"], rec["category_reason"] = lp_category(rec, cfg)
     rec["category_reason"] = rec["category_reason"].replace("lis pendens are", "tax liens are")
-    if rec["category"] in ("target", "land"):
+    if rec["category"] == "target":
         locate(rec, parcels, geocoder)
     return rec
 

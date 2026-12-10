@@ -361,7 +361,7 @@ def process_instrument(cfg: dict, client, parcels: ParcelClient, cid: int, cname
     else:
         rec["match_method"] = "unmatched"
     rec["category"], rec["category_reason"] = lp_category(rec, cfg)
-    if rec["category"] in ("target", "land"):
+    if rec["category"] == "target":
         locate(rec, parcels, geocoder)
     return rec
 
@@ -659,7 +659,7 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
             db.conn.execute("UPDATE lp_index SET status='read' WHERE county_id=? AND instrument=?", (cid, g["instrument"]))
             stats["processed"] += 1
             cs["processed"] += 1
-            if rec["category"] in ("target", "land"):
+            if rec["category"] == "target":
                 stats["tracked"] += 1
                 cs["tracked"] += 1
                 if rec.get("status") == "pending":

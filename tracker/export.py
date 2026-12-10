@@ -11,7 +11,7 @@ from .sheriffs import SheriffRouter
 from .db import DB
 from .parcels import parse_block_lot
 
-TRACKED = ("target", "land")
+TRACKED = ("target",)   # 4A/4B/4C only; vacant land is not tracked
 
 PROPERTY_FIELDS = [
     "property_id", "category", "category_reason", "is_open", "closed_at", "first_seen", "county",
@@ -104,7 +104,7 @@ def pre_foreclosures(db: DB, closed_cutoff: str, enriched: set) -> list[dict]:
     """Commercial / land properties with a foreclosure lis pendens that hasn't reached a sheriff sale."""
     try:
         rows = db.conn.execute(
-            """SELECT * FROM lis_pendens WHERE category IN ('target','land')
+            """SELECT * FROM lis_pendens WHERE category = 'target'
                ORDER BY recorded DESC""").fetchall()
     except Exception:  # noqa: BLE001 - table not created yet
         return []
@@ -132,7 +132,7 @@ def reo_history_props(db: DB, have_pins: set) -> list[dict]:
     sales), minus parcels already on the map."""
     try:
         rows = db.conn.execute(
-            """SELECT * FROM reo_history WHERE located = 1 AND category IN ('target','land')
+            """SELECT * FROM reo_history WHERE located = 1 AND category = 'target'
                ORDER BY reo_date DESC""").fetchall()
     except Exception:  # noqa: BLE001 - table not created yet
         return []
@@ -319,7 +319,7 @@ def build_map_data(db: DB, now: datetime | None = None, alert_days: int = 3650, 
     c = db.conn
 
     rows = c.execute(
-        f"""SELECT * FROM listings WHERE category IN ('target','land')
+        f"""SELECT * FROM listings WHERE category = 'target'
             AND (is_open=1 OR closed_at >= ? OR (outcome='reo' AND outcome_date >= ?))
             ORDER BY sale_date""", (closed_cutoff, reo_cutoff)).fetchall()
     props = []
@@ -418,7 +418,7 @@ def export_all(db: DB, out_dir: Path, reo_days: int = 3300) -> None:
     add_state_deeds(db, records, map_data["properties"])
     (out_dir / "records.json").write_text(json.dumps(records, separators=(",", ":"), default=str))
     reo = [dict(r) for r in db.conn.execute(
-        "SELECT * FROM listings WHERE outcome='reo' AND category IN ('target','land') ORDER BY outcome_date DESC")]
+        "SELECT * FROM listings WHERE outcome='reo' AND category = 'target' ORDER BY outcome_date DESC")]
     with open(out_dir / "reo.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CSV_COLUMNS, extrasaction="ignore")
         w.writeheader()

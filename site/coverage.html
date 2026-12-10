@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NJ Distress Coverage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground: #121a23; --panel: #18222d; --panel-2: #1f2b38; --line: #2b3a4a;
+  --ink: #e7edf3; --ink-2: #a3b1bf; --ink-3: #74859a; --pin: #47c7ec;
+  --pin-pre: #ffb347; --pin-tsc: #c39bff; --pin-reo: #c58cff; --alert: #ff5c72;
+  --s-live: #5fd39a; --s-built: #47c7ec; --s-prog: #6f9bff; --s-ready: #f0d24a;
+  --s-decide: #f0a63a; --s-blocked: #ff7a6b; --s-research: #8794a3; --s-none: #4a5a6c;
+  --font-head: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.45 var(--font-body); }
+a { color: var(--pin); }
+:focus-visible { outline: 2px solid var(--pin); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between;
+  padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font: 700 19px var(--font-head); }
+header .sub { color: var(--ink-3); font-size: 12px; }
+header nav { display: flex; gap: 16px; font-size: 13px; }
+main { padding-block: 18px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 1400px; margin: 0 auto; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.kpi b { display: block; font: 500 24px var(--font-data); font-variant-numeric: tabular-nums; }
+.kpi b small { font-size: 14px; color: var(--ink-3); }
+.kpi span { color: var(--ink-3); font-size: 12px; }
+h2 { font: 600 15px var(--font-head); letter-spacing: .04em; text-transform: uppercase; margin: 28px 0 10px; color: var(--ink-2); }
+.note { color: var(--ink-3); font-size: 12.5px; margin: -4px 0 12px; max-width: 75ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; }
+.wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; min-width: 980px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font: 600 11px var(--font-head); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); background: var(--panel-2); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.county { font-weight: 600; white-space: nowrap; }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; color: var(--ink-2); }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.n { display: block; font: 500 12px var(--font-data); color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.n:empty { display: none; }
+td.small { font-size: 12px; color: var(--ink-2); min-width: 200px; }
+.fn { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.card h3 { margin: 0 0 6px; font: 600 15px var(--font-head); display: flex; gap: 10px; justify-content: space-between; align-items: baseline; }
+.card p { margin: 6px 0 0; color: var(--ink-2); font-size: 13px; }
+.card .where { font-size: 12px; color: var(--ink-3); }
+.err { color: var(--alert); }
+@media (max-width: 600px) { header h1 { font-size: 17px; } .fn { grid-template-columns: 1fr; } }
+</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+</head>
+<body>
+<header>
+  <div><h1>Coverage &amp; build status</h1><div class="sub" id="sub">What the NJ Distress Map covers, county by county</div></div>
+  <nav><a href="./">← Back to map</a></nav>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Counties</h2>
+  <p class="note">Status of each layer per county. Numbers under a status are commercial (4A/4B/4C) properties on the map right now. Vacant land and houses are not tracked.</p>
+  <div class="legend" id="legend"></div>
+  <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+
+  <h2>Functions</h2>
+  <div class="fn" id="fn"></div>
+</main>
+<script>
+const COLORS = { "Live": "--s-live", "Built, not yet live": "--s-built", "In progress": "--s-prog", "Ready to build": "--s-ready",
+  "Needs decision": "--s-decide", "Blocked": "--s-blocked", "Research needed": "--s-research", "None": "--s-none" };
+const LABEL = { "None": "Not recorded" };
+const LAYERS = ["Sheriff sales", "Bank-owned (REO)", "Parcel pins", "Lis pendens", "Tax liens", "Contacts"];
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const st = (s) => `<span class="st" style="--c:var(${COLORS[s] || "--s-research"})">${esc(LABEL[s] || s)}</span>`;
+
+function liveCounts(props) {
+  const by = {};
+  for (const p of props) {
+    if (p.category !== "target") continue;
+    const c = (by[p.county] ||= { sheriff: 0, reo: 0, pre: 0, tsc: 0, all: 0 });
+    c.all++;
+    if (!p.stage && p.is_open) c.sheriff++;
+    else if (p.stage === "reo_hist" || p.outcome === "reo") c.reo++;
+    else if (p.stage === "pre") c.pre++;
+    else if (p.stage === "tsc") c.tsc++;
+  }
+  return by;
+}
+
+function render(cov, map) {
+  const counts = map ? liveCounts(map.properties || []) : {};
+  const n = cov.counties.length;
+  const live = (layer) => cov.counties.filter((c) => c.status[layer] === "Live").length;
+  const totals = Object.values(counts).reduce((a, c) => { for (const k in c) a[k] = (a[k] || 0) + c[k]; return a; }, {});
+  const k = [
+    [live("Sheriff sales"), n, "counties with sheriff sales"],
+    [live("Lis pendens"), n, "counties with lis pendens"],
+    [live("Tax liens"), n, "counties with tax liens"],
+    [totals.sheriff ?? "–", null, "open sheriff sales on the map"],
+    [totals.pre ?? "–", null, "pre-foreclosures on the map"],
+    [totals.tsc ?? "–", null, "tax liens on the map"],
+  ];
+  document.getElementById("kpis").innerHTML = k.map(([v, of, l]) =>
+    `<div class="kpi"><b>${esc(v)}${of ? ` <small>/ ${of}</small>` : ""}</b><span>${esc(l)}</span></div>`).join("");
+  document.getElementById("legend").innerHTML = Object.keys(COLORS).map((s) =>
+    `<span><i style="--c:var(${COLORS[s]})"></i>${esc(LABEL[s] || s)}</span>`).join("");
+  const thead = `<tr><th>County</th>${LAYERS.map((l) => `<th>${esc(l)}</th>`).join("")}<th>Sheriff source</th><th>Clerk records</th><th>Next step</th></tr>`;
+  const cell = (c, layer) => {
+    const m = counts[c.county] || {};
+    const num = { "Sheriff sales": m.sheriff, "Bank-owned (REO)": m.reo, "Lis pendens": m.pre, "Tax liens": m.tsc }[layer];
+    return `<td>${st(c.status[layer])}<span class="n">${num ? num.toLocaleString() : ""}</span></td>`;
+  };
+  document.querySelector("#tbl thead").innerHTML = thead;
+  document.querySelector("#tbl tbody").innerHTML = cov.counties.map((c) =>
+    `<tr><td class="county">${esc(c.county)}</td>${LAYERS.map((l) => cell(c, l)).join("")}` +
+    `<td class="small">${esc(c.sheriff_source)}</td><td class="small">${esc(c.clerk)}</td><td class="small">${esc(c.next)}</td></tr>`).join("");
+  document.getElementById("fn").innerHTML = cov.functions.map((f) =>
+    `<div class="card"><h3><span>${esc(f.name)}</span>${st(f.status)}</h3><div class="where">${esc(f.where)} · ${esc(f.priority)} priority</div><p>${esc(f.what)}</p></div>`).join("");
+  const when = map && map.generated_at ? new Date(map.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : null;
+  document.getElementById("sub").textContent = `Status updated ${cov.updated}` + (when ? ` · map data from ${when}` : "");
+}
+
+Promise.all([
+  fetch("coverage.json", { cache: "no-store" }).then((r) => r.json()),
+  fetch("data/map.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+]).then(([cov, map]) => render(cov, map)).catch((e) => {
+  document.querySelector("main").innerHTML = `<p class="err">Couldn't load the coverage data (${esc(e.message)}).</p>`;
+});
+</script>
+</body>
+</html>

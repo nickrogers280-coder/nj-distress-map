@@ -60,12 +60,12 @@ def candidates(db: DB, limit: int, refresh_days: int = 30) -> list[dict]:
     cutoff = (datetime.now(timezone.utc) - timedelta(days=refresh_days)).isoformat()
     rows = [dict(r) for r in db.conn.execute(
         """SELECT l.*, e.property_id AS done FROM listings l LEFT JOIN enrichment e ON e.property_id = l.property_id
-           WHERE l.category IN ('target','land') AND (l.is_open = 1 OR l.outcome = 'reo')
+           WHERE l.category = 'target' AND (l.is_open = 1 OR l.outcome = 'reo')
              AND (e.property_id IS NULL OR e.updated_at < ?)""", (cutoff,))]
     try:
         rows += [dict(r) for r in db.conn.execute(
             """SELECT p.*, e.property_id AS done FROM lis_pendens p LEFT JOIN enrichment e ON e.property_id = p.property_id
-               WHERE p.category IN ('target','land') AND p.status = 'pending'
+               WHERE p.category = 'target' AND p.status = 'pending'
                  AND (e.property_id IS NULL OR e.updated_at < ?)""", (cutoff,))]
     except Exception:  # noqa: BLE001 - no pre-foreclosure table yet
         pass

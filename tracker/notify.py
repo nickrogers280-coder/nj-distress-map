@@ -18,7 +18,7 @@ from .sheriffs import SheriffRouter
 from .db import DB
 
 log = logging.getLogger(__name__)
-TRACKED = ("target", "land")
+TRACKED = ("target",)   # 4A/4B/4C only; vacant land is not tracked
 TEMPLATES = Path(__file__).parent / "templates"
 
 KIND_LABEL = {

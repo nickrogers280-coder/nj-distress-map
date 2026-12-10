@@ -145,7 +145,7 @@ def locate_pending(cfg: dict, db: DB, parcels: ParcelClient, cap: int = 400) -> 
         rec = {**r, **upd}
         rec.setdefault("street", r["location"])
         upd["category"], upd["category_reason"] = classify(rec, cfg)
-        s["tracked"] += upd["category"] in ("target", "land")
+        s["tracked"] += upd["category"] == "target"
         sets = ",".join(f"{k}=?" for k in upd)
         db.conn.execute(f"UPDATE reo_history SET {sets} WHERE property_id=?", [*upd.values(), r["property_id"]])
         db.commit()

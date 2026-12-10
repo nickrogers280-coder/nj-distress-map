@@ -9,7 +9,7 @@ counties: all
 # NJ MOD-IV property classes tracked on the map. Condominium units (residential or
 # commercial) are always excluded, as are listings that can't be matched to a tax parcel.
 target_classes: ["4A", "4B", "4C"]   # commercial, industrial, apartments (5+)
-land_classes: ["1"]                  # vacant land, shown as its own category
+land_classes: []                       # vacant land (class 1) is not tracked: 4A/4B/4C only
 
 # Skip target properties assessed below this (0 = no minimum).
 min_assessed_value: 0

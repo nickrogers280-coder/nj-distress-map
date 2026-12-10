@@ -13,7 +13,7 @@ from .parcels import ParcelClient, looks_like_entity, lot_named, parse_block_lot
 
 log = logging.getLogger(__name__)
 
-TRACKED = ("target", "land")
+TRACKED = ("target",)   # 4A/4B/4C only; vacant land is not tracked
 
 _CONDO_ADDR = re.compile(r"\b(UNIT|APT|APARTMENT|SUITE|STE)\b|#\s*\w", re.I)
 _CONDO_TEXT = re.compile(r"CONDO|CNDO", re.I)
@@ -135,7 +135,7 @@ def verify_parcels(cfg: dict, parcels: ParcelClient, db: DB, geocoder=None, tabl
     isn't, look the filing's own block/lot up again and move the pin and outline to it."""
     s = {"checked": 0, "mismatched": 0, "repaired": 0}
     where = "(is_open=1 OR outcome='reo')" if table == "listings" else "status='pending'"
-    rows = db.conn.execute(f"SELECT * FROM {table} WHERE {where} AND category IN ('target','land','possible')").fetchall()
+    rows = db.conn.execute(f"SELECT * FROM {table} WHERE {where} AND category IN ('target','possible')").fetchall()
     for r in rows:
         rec = dict(r)
         s["checked"] += 1
@@ -167,7 +167,7 @@ def parcel_audit(cfg: dict, parcels: ParcelClient, db: DB, geocoder=None) -> dic
     the improved parcel centre point."""
     rows = db.conn.execute(
         "SELECT * FROM listings WHERE (is_open=1 OR outcome='reo') AND "
-        "(match_method IS NULL OR match_method IN ('address','unmatched') OR category IN ('target','land','possible'))"
+        "(match_method IS NULL OR match_method IN ('address','unmatched') OR category IN ('target','possible'))"
     ).fetchall()
     s = {"checked": 0, "rematched": 0, "repinned": 0}
     for r in rows:
