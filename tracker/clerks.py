@@ -845,7 +845,10 @@ class CountyFusionAdapter(Adapter):
                 self.page.wait_for_timeout(1000)
         out = []
         inst_id = g.get("inst_id") or next((r["inst_id"] for r in rows if r["instrument"] == g["instrument"]), "")
-        for i in range(1, min(max(n, 1), max_pages) + 1):
+        # Page 1 is the clerk's "Recording Information Sheet" (the clerk's own address, the return address):
+        # skip it when the filing has more pages, so the property address comes from the notice itself.
+        first = 2 if n > 1 else 1
+        for i in range(first, min(max(n, 1), max_pages + first - 1) + 1):
             # The viewer sets the page first (getPage.do), then loads that page at full size; page=N on
             # viewImagePNG.do itself only returns an 80-pixel thumbnail.
             sel = self.ctx.request.get(f"{self.ROOT}imageViewer/getPage.do?addWatermarks=false&isPreview=false"
@@ -854,7 +857,7 @@ class CountyFusionAdapter(Adapter):
                                      f"&isPreview=false", timeout=90000)
             if sel.ok and r.ok and (r.headers.get("content-type") or "").startswith("image") and len(r.body()) > 20000:
                 out.append(_to_png(r.body()))
-            elif i == 1:
+            elif i == first:
                 raise RuntimeError(f"page image refused ({sel.status}/{r.status}, {len(r.body())} bytes)")
         return out
 
