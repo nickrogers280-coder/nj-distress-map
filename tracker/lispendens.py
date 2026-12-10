@@ -551,8 +551,13 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
     # Counties with the longest unread queue go first, so a time limit cuts the short ones.
     waiting = dict(db.conn.execute("SELECT county_id, COUNT(*) FROM lp_index WHERE status='queued' GROUP BY county_id").fetchall())
     adapters = sorted(adapters, key=lambda a: -waiting.get(a.county_id, 0))
-    for ad in adapters:
+    for n_ad, ad in enumerate(adapters):
         cid, cname = ad.county_id, ad.county
+        # Each county gets a fair share of the time left, so a slow or failing site can't starve the rest
+        # (time a county doesn't use passes on to the ones after it).
+        share = (deadline - _time.time()) / (len(adapters) - n_ad) if deadline else None
+        county_deadline = _time.time() + share if share is not None else None
+        search_failed = False
         cs = {"system": ad.system, "new": 0, "processed": 0, "tracked": 0, "skipped": 0}
         stats["by_county"][cname] = cs
         row = db.conn.execute("SELECT checked_through FROM lp_scan WHERE county_id=?", (cid,)).fetchone()
@@ -590,6 +595,7 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
         except Exception as e:  # noqa: BLE001
             log.exception("%s: lis pendens search failed", cname)
             stats["errors"][cname] = str(e)[:200]
+            search_failed = True
         stats["indexed"] += cs["new"]
         known = {r[0] for r in db.conn.execute("SELECT instrument FROM lis_pendens WHERE county_id=?", (cid,))}
         # Open filings first; then ones already closed out (discharged), so a lot's history shows them too.
@@ -600,9 +606,16 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
         # Hudson's index already has the lot, so nothing is opened or read: many more fit in a run.
         county_cap = cap * 6 if getattr(ad, "system", "") == "Acclaim" else cap
         image_fails = 0
+        if search_failed and isinstance(stats["errors"].get(cname), str) and re.search(
+                r"Timeout|ERR_CONNECTION|ERR_NAME|refused|unreachable|404|502|503", stats["errors"][cname]):
+            log.warning("%s: records site unreachable; its %d queued filings wait for a later run", cname, len(queue))
+            queue = []
         for r in queue:
             if deadline and _time.time() > deadline:
                 stats["out_of_time"] = True
+                break
+            if county_deadline and _time.time() > county_deadline:
+                cs["out_of_time"] = True
                 break
             if cs["processed"] >= county_cap:
                 stats["capped"] = True
@@ -622,6 +635,10 @@ def run_lis_pendens(cfg: dict, db: DB, browser, parcels: ParcelClient, geocoder=
             except Exception as e:  # noqa: BLE001
                 log.exception("%s: lis pendens %s failed", cname, g["instrument"])
                 stats["errors"][f"{cname} {g['instrument']}"] = str(e)[:200]
+                image_fails += 1
+                if image_fails >= 3:
+                    log.warning("%s: 3 filings in a row failed; leaving the rest queued", cname)
+                    break
                 continue
             if unread(rec, ad):
                 # The clerk's image server failed; the filing stays queued for a later run.
