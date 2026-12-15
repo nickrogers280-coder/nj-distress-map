@@ -965,7 +965,7 @@
   {
    "name": "4. Sheriff sale",
    "what": "Public auction (in person, or online via Bid4Assets / RealForeclose). Sales are often postponed or stayed (bankruptcy). Plaintiff can bid up to its costs ('sold to plaintiff').",
-   "signal": "Live in 27 counties (CivilView, Bid4Assets, CountySuite)."
+   "signal": "Live in 22 counties (CivilView, Bid4Assets, CountySuite); Butler pending its first scan."
   },
   {
    "name": "5. Sheriff deed / REO",
