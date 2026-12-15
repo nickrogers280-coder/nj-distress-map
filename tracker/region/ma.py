@@ -263,7 +263,8 @@ def run(days: int = 14) -> dict:
             # No address in the visible notice text, and statewide owner-name searches time out on MassGIS:
             # list it for review with the borrower and lender; the full notice gives the premises.
             props.append({**base, "state": "MA", "property_id": f"ma:notice:{n['id']}",
-                          "street": f"Borrower: {s['mortgagor']}", "city": "", "muni": "", "county": "",
+                          "street": f"Borrower: {s['mortgagor']}", "city": "", "muni": "",
+                          "county": (re.match(r"(?:the\s+)?([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:County|District)", s.get("registry") or "") or [None, ""])[1],
                           "category_reason": "Business borrower; address is in the full notice (open the notice link)"})
     # Harmon auctions with no notice found in the search window.
     for (st, town), h in by_addr.items():
@@ -279,7 +280,8 @@ def run(days: int = 14) -> dict:
         town = p.get("muni") or ""
         if town not in counties and p.get("lat") is not None:
             counties[town] = county_at(http, p["lat"], p["lon"]) or town
-        p["county"] = counties.get(town, town)
+        if town:
+            p["county"] = counties.get(town, town)
     return {"properties": props, "seen": len(notices) + len(harmon), "errors": errors}
 
 
