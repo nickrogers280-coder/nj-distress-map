@@ -478,6 +478,26 @@
    "parcels": "MassGIS statewide assessor parcels: DOR property type code (3xx commercial, 4xx industrial, 111/112 apartments), owner, assessed value, lot outline",
    "stages": "Notices of mortgagee's sale statewide (~320 every two weeks; business borrowers kept, with lender, newspaper and date) and Harmon auction dates. Addresses come from the notice's first lines when given; otherwise the listing shows the borrower for review.",
    "next": "Full notice text, Land Court (SCRA) filings and Commonwealth Auctions' feed are behind robot checks or refuse automated access; MassGIS owner-name search times out, so address-less notices can't be placed yet. A paid feed or a faster owner index would place them."
+  },
+  {
+   "state": "DE",
+   "name": "Delaware",
+   "area": "All 3 counties",
+   "status": "Live",
+   "source": "County sheriff sale listings on CivilView (New Castle, Kent, Sussex), incl. monition (tax) sales",
+   "parcels": "Each county's own class: New Castle assessment class, Kent property use, Sussex zoning district; FirstMap statewide outlines",
+   "stages": "Sheriff sales after Superior Court judgment",
+   "next": "Superior Court filings sit behind CourtConnect registration; Sussex assessment use codes"
+  },
+  {
+   "state": "MD",
+   "name": "Maryland",
+   "area": "All 23 counties + Baltimore City",
+   "status": "Live",
+   "source": "Trustee foreclosure auction calendars: Tidewater Auctions (every county) and Alex Cooper",
+   "parcels": "SDAT statewide land use code (C, CC, CR, RC, I, M) + commercial/industrial use code, full cash value, outline (MD iMap)",
+   "stages": "Advertised trustee auctions (date, time, deposit)",
+   "next": "Circuit Court Case Search has a captcha; more auctioneers and county tax sales"
   }
  ]
 }

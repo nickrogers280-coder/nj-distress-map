@@ -90,10 +90,10 @@ td.small { font-size: 12px; color: var(--ink-2); min-width: 200px; }
   <div class="fn" id="fn"></div>
 </main>
 <script>
-const COLORS = { "Live": "--s-live", "Built, not yet live": "--s-built", "In progress": "--s-prog", "Ready to build": "--s-ready",
+const COLORS = { "Live": "--s-live", "Built, not yet live": "--s-built", "Partial": "--s-prog", "In progress": "--s-prog", "Ready to build": "--s-ready",
   "Needs decision": "--s-decide", "Blocked": "--s-blocked", "Research needed": "--s-research", "None": "--s-none" };
 const ST = (new URLSearchParams(location.search).get("state") || "pa").toLowerCase().replace(/[^a-z]/g, "");
-const NAMES = { pa: "Pennsylvania", ct: "Connecticut", ny: "New York State", ma: "Massachusetts" };
+const NAMES = { pa: "Pennsylvania", ct: "Connecticut", ny: "New York State", ma: "Massachusetts", de: "Delaware", md: "Maryland" };
 let LAYERS = [];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const st = (s) => `<span class="st" style="--c:var(${COLORS[s] || "--s-research"})">${esc(s)}</span>`;

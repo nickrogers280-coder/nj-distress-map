@@ -95,7 +95,9 @@ class Http:
 
 def arcgis_query(http: Http, url: str, where: str, fields: str = "*", geometry: bool = False, n: int = 50) -> list[dict]:
     params = {"where": where, "outFields": fields, "returnGeometry": "true" if geometry else "false",
-              "f": "geojson" if geometry else "json", "resultRecordCount": n}
+              "f": "geojson" if geometry else "json"}
+    if n:
+        params["resultRecordCount"] = n
     if geometry:
         params["outSR"] = "4326"
     d = http.json(url, params=params)
@@ -138,7 +140,7 @@ def centroid(geom: dict | None) -> tuple[float, float] | None:
 
 
 STATE_BOX = {"MA": (41.2, 42.9, -73.6, -69.9), "CT": (40.9, 42.1, -73.8, -71.7), "PA": (39.7, 42.3, -80.6, -74.6), "NY": (40.4, 45.1, -79.8, -71.8),
-             "NJ": (38.8, 41.4, -75.7, -73.8)}
+             "NJ": (38.8, 41.4, -75.7, -73.8), "DE": (38.4, 39.9, -75.8, -75.0), "MD": (37.8, 39.8, -79.6, -75.0)}
 
 
 def geocode(http: Http, street: str, city: str, state: str, zip_code: str = "") -> tuple[float, float] | None:

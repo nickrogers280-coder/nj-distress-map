@@ -6,7 +6,7 @@ on:
     - cron: "7 13 * * *"
   workflow_dispatch:
     inputs:
-      states: {description: "States to scan (space separated)", default: "CT PA NY MA"}
+      states: {description: "States to scan (space separated)", default: "CT PA NY MA DE MD"}
 
 permissions:
   contents: write
@@ -39,7 +39,7 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
-        run: python run_region.py --states ${{ inputs.states || 'CT PA NY MA' }}
+        run: python run_region.py --states ${{ inputs.states || 'CT PA NY MA DE MD' }}
       - name: Commit updated data
         if: always()
         run: |

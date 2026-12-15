@@ -126,3 +126,79 @@ def test_ma_classes_and_notices():
             'MORTGAGEE’S SALE <em>click \'view\' to open the full text.</em></td>')
     r = parse_results(html)[0]
     assert r["id"] == "939167" and r["published"] == "2026-12-14" and r["publication"] == "Worcester Telegram & Gazette"
+
+
+# ---- Delaware ----
+def test_de_kent_groups():
+    from tracker.region.de import kent_group
+    assert kent_group("Retail") == "Commercial"
+    assert kent_group("Office - General") == "Commercial"
+    assert kent_group("Industrial - Warehousing") == "Industrial"
+    assert kent_group("Apartment (5-19)") == "Apartments"
+    assert kent_group("Retail - Vacant Land") is None
+    assert kent_group("Single Family Dwelling") is None
+    assert kent_group("Agricultural w/ Commercial ") == "Commercial"
+    assert kent_group("Agricultural - Farms - Poultry") is None
+
+
+def test_de_sussex_zones():
+    from tracker.region.de import sussex_group
+    assert sussex_group("C-1") == "Commercial"
+    assert sussex_group("CR-1") == "Commercial"
+    assert sussex_group("B-2") == "Commercial"
+    assert sussex_group("LI-2") == "Industrial"
+    assert sussex_group("C-5") == "Industrial"
+    assert sussex_group("AR-1") is None
+    assert sussex_group("GR") is None
+
+
+def test_de_owner_entity_and_address():
+    from tracker.region.de import first_party_entity, split_de_address
+    assert first_party_entity("GIBSON PROPERTIES LLC AND VERNON FRANCIS")
+    assert not first_party_entity("SHANNON N PHILLIPS; AND UNITED STATES OF AMERICA")
+    assert not first_party_entity("RICKY L. WALTON & GOODLEAP, LLC")
+    assert first_party_entity("THE HORSEY FAMILY, L.L.C. AND DAVID G. HORSEY")
+    assert split_de_address("23335 ZOAR ROAD Georgetown DE 19947") == ("23335 Zoar Road", "GEORGETOWN", "19947")
+    assert split_de_address("*18 THORN COURT NEW CASTLE DE 19720") == ("18 Thorn Court", "NEW CASTLE", "19720")
+
+
+# ---- Maryland ----
+def test_md_groups():
+    from tracker.region.md import md_group
+    assert md_group("C", "30000") == "Commercial"
+    assert md_group("C", "50000") == "Industrial"
+    assert md_group("I", "55000") == "Industrial"
+    assert md_group("M", "01500") == "Apartments"
+    assert md_group("C", "01000") == "Apartments"
+    assert md_group("CR", "00010") is None
+    assert md_group("R", None) is None
+    assert md_group("EC", "80000") is None
+
+
+def test_md_address_and_county():
+    from tracker.region.md import jurs_code, parse_address
+    a = parse_address("HUD SALE: 114 Jackpine Drive, Pasadena, MD 21122  - ALL DEPOSITS MUST BE MADE OUT TO HUD")
+    assert a["num"] == 114 and a["name_key"] == "JACKPINE" and a["city"] == "Pasadena" and a["zip"] == "21122"
+    b = parse_address("1007 North Washington Street, Baltimore, 21205")
+    assert b["num"] == 1007 and b["name_key"] == "WASHINGTON"
+    c = parse_address("7604 North Arbory Way, Unit 102, Laurel, MD 20707")
+    assert c["unit"] == "Unit 102" and c["city"] == "Laurel"
+    assert parse_address("444 Lamont Street NW, Washington, DC 20010") is None
+    assert jurs_code("Baltimore City") == "BACI" and jurs_code("Baltimore County") == "BACO"
+    assert jurs_code("Prince George's County") == "PRIN" and jurs_code("St Marys County") == "STMA"
+    assert jurs_code("District of Columbia") is None
+
+
+def test_md_tidewater_parse():
+    from tracker.region.md import parse_tidewater
+    html = """<div class="us-block"><div class="us-block-header"><span id="x_lblDate_0">12/15/26</span><span id="x_lblName_0">Anne Arundel County</span></div>
+    <div class="us-sales-block"><div class="us-sale-item us-sale-header"><div class="us-sale-address"> Address </div></div>
+    <div class="us-sale-item"><input type="hidden" id="a_hdnCancelled_0" value="0"/><div class="us-sale-time"> 10:00 AM </div>
+    <div class="us-sale-address"><table><tr><td></td><td><span>7410 Osprey Landing Drive, Glen Burnie, MD 21060</span></td></tr></table></div>
+    <div class="us-sale-deposit"> <span>$37,000.00</span></div><div class="us-sale-client"><span>CGD</span></div></div>
+    <div class="us-sale-item"><input type="hidden" id="a_hdnCancelled_1" value="1"/><div class="us-sale-time">10:00 AM</div>
+    <div class="us-sale-address"><span>1 Main St, Annapolis, MD 21401</span></div></div></div></div>"""
+    rows = parse_tidewater(html)
+    assert len(rows) == 2
+    assert rows[0]["sale_date"] == "2026-12-15" and rows[0]["county"] == "Anne Arundel County"
+    assert rows[0]["deposit"] == "$37,000.00" and not rows[0]["cancelled"] and rows[1]["cancelled"]

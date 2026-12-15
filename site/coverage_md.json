@@ -1,0 +1,415 @@
+{
+ "updated": "2026-12-15",
+ "state": "MD",
+ "layers": [
+  "Foreclosure auctions",
+  "Circuit Court filings",
+  "Property class",
+  "Owner match",
+  "Tax sales",
+  "Sale results / REO"
+ ],
+ "source_columns": [
+  "Auction source",
+  "Court source",
+  "Property class source"
+ ],
+ "how": "Most Maryland mortgages hold a power of sale, but the foreclosure still runs through the Circuit Court: substitute trustees docket an Order to Docket, then advertise the sale in a local newspaper for three weeks and a licensed auctioneer sells at the courthouse door. The court ratifies the sale afterwards. Maryland has one statewide assessment system (SDAT), so every county uses the same land use codes.",
+ "counties": [
+  {
+   "county": "Allegany",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Anne Arundel",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Baltimore City",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Baltimore County",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Calvert",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Caroline",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Carroll",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Cecil",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Charles",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Dorchester",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Frederick",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Garrett",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Harford",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Howard",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Kent",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Montgomery",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Prince George's",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Queen Anne's",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Somerset",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "St. Mary's",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Talbot",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Washington",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Wicomico",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar + Alex Cooper foreclosure list",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  },
+  {
+   "county": "Worcester",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Circuit Court filings": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Blocked",
+    "Tax sales": "Research needed",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Tidewater Auctions calendar",
+   "court_source": "Maryland Judiciary Case Search has a captcha",
+   "class_source": "SDAT land use + commercial/industrial use code (MD iMap statewide parcels), value, year built, outline",
+   "next": "More trustee auctioneers (A.J. Billig, Atlantic, Harvey West, Opportunity) and the county's annual tax sale"
+  }
+ ],
+ "stages": [
+  {
+   "name": "1. Notice of intent / Order to Docket",
+   "what": "Residential loans need a notice of intent first; then the trustees file in Circuit Court.",
+   "signal": "Blocked (Case Search captcha; the state's notice-of-intent data is residential only)."
+  },
+  {
+   "name": "2. Advertised trustee sale",
+   "what": "Three weeks in a local newspaper.",
+   "signal": "Live through the auctioneers' calendars."
+  },
+  {
+   "name": "3. Auction at the courthouse",
+   "what": "Licensed auctioneer; deposit set in the ad.",
+   "signal": "Live: Tidewater (all counties) + Alex Cooper."
+  },
+  {
+   "name": "4. Ratification / deed",
+   "what": "Court ratifies; trustee's deed recorded.",
+   "signal": "Research needed."
+  },
+  {
+   "name": "Tax sales (separate track)",
+   "what": "Each county sells tax liens once a year.",
+   "signal": "Research needed."
+  }
+ ],
+ "functions": [
+  {
+   "name": "MD foreclosure auctions",
+   "status": "Live",
+   "where": "Statewide (24 jurisdictions)",
+   "what": "Every auction matched to its SDAT account and kept when SDAT codes it commercial, industrial or apartments."
+  }
+ ]
+}

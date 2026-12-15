@@ -1,0 +1,101 @@
+{
+ "updated": "2026-12-15",
+ "state": "DE",
+ "layers": [
+  "Sheriff sales",
+  "Foreclosure filings (Superior Court)",
+  "Property class",
+  "Owner match",
+  "Monition / tax sales",
+  "Sale results / REO"
+ ],
+ "source_columns": [
+  "Sheriff sale source",
+  "Court source",
+  "Property class source"
+ ],
+ "how": "Delaware forecloses through the Superior Court in each county (judicial foreclosure, by a writ of levari facias for mortgages). After judgment the county sheriff advertises the sale and auctions the property, usually monthly; the sale is confirmed by the court about a month later. Counties also sell tax-delinquent parcels at sheriff sale by monition. Delaware has no statewide property class: each county assesses in its own terms.",
+ "counties": [
+  {
+   "county": "New Castle",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings (Superior Court)": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Live",
+    "Monition / tax sales": "Live",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "New Castle County Sheriff on CivilView (parcel # on every listing)",
+   "court_source": "Superior Court dockets are on CourtConnect (paid/registered access)",
+   "class_source": "New Castle County assessment PROPCLASS (Commercial / Industrial / Apartment) on the county parcel layer, plus owner and outline",
+   "next": "Sale results (sold / stayed) from the sheriff's return list"
+  },
+  {
+   "county": "Kent",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings (Superior Court)": "Blocked",
+    "Property class": "Live",
+    "Owner match": "Live",
+    "Monition / tax sales": "Live",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Kent County Sheriff on CivilView (no listings posted at the moment; reader runs daily)",
+   "court_source": "Superior Court dockets are on CourtConnect (paid/registered access)",
+   "class_source": "Kent County assessment Property Use (Retail, Office, Industrial - Warehousing, Apartment 5-19...) with owner and assessed value",
+   "next": "Confirm the sheriff keeps posting on CivilView; otherwise read the sheriff's PDF list"
+  },
+  {
+   "county": "Sussex",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings (Superior Court)": "Blocked",
+    "Property class": "Partial",
+    "Owner match": "Research needed",
+    "Monition / tax sales": "Live",
+    "Sale results / REO": "Research needed"
+   },
+   "sheriff_source": "Sussex County Sheriff on CivilView (parcel # on the listing detail)",
+   "court_source": "Superior Court dockets are on CourtConnect (paid/registered access)",
+   "class_source": "Sussex publishes no assessment class; the county zoning district at the parcel is used (C/B/CR commercial, LI/HI industrial). Parcels inside towns fall back to owner = business entity for review",
+   "note": "Sussex's 2024 reassessment data isn't in its public GIS yet",
+   "next": "Sussex assessment use codes when the county publishes them"
+  }
+ ],
+ "stages": [
+  {
+   "name": "1. Complaint in Superior Court",
+   "what": "Mortgage foreclosure (scire facias sur mortgage).",
+   "signal": "Blocked (CourtConnect needs registration)."
+  },
+  {
+   "name": "2. Judgment and writ",
+   "what": "Default or summary judgment, then a writ of levari facias to the sheriff.",
+   "signal": "Blocked (same docket system)."
+  },
+  {
+   "name": "3. Sheriff sale",
+   "what": "Advertised weeks ahead; auction monthly at the county building.",
+   "signal": "Live in all 3 counties (CivilView)."
+  },
+  {
+   "name": "4. Confirmation / deed",
+   "what": "Court confirms the sale; sheriff's deed recorded.",
+   "signal": "Research needed (recorder of deeds)."
+  },
+  {
+   "name": "Monition (tax) sales",
+   "what": "County sells tax-delinquent parcels at sheriff sale.",
+   "signal": "Live: shown with type 'Tax / county lien sale'."
+  }
+ ],
+ "functions": [
+  {
+   "name": "DE sheriff sales",
+   "status": "Live",
+   "where": "New Castle, Kent, Sussex",
+   "what": "Every listing classified with its own county's data; commercial, industrial and 5+ unit apartments kept, outlines from FirstMap."
+  }
+ ]
+}

@@ -1,4 +1,5 @@
-"""Out-of-state distressed commercial property: Connecticut, Pennsylvania, New York State (not NYC).
+"""Out-of-state distressed commercial property: Connecticut, Pennsylvania, New York State (not NYC),
+Massachusetts, Delaware and Maryland.
 
     python run_region.py                 # all states
     python run_region.py --states ct     # one state
@@ -18,7 +19,7 @@ from tracker.region.common import Http, geocode
 
 ROOT = Path(__file__).parent
 log = logging.getLogger("region")
-STATE_NAMES = {"CT": "Connecticut", "PA": "Pennsylvania", "NY": "New York", "MA": "Massachusetts"}
+STATE_NAMES = {"CT": "Connecticut", "PA": "Pennsylvania", "NY": "New York", "MA": "Massachusetts", "DE": "Delaware", "MD": "Maryland"}
 SITE = "https://nickrogers280-coder.github.io/nj-distress-map/"
 
 
@@ -30,6 +31,9 @@ def sources():
     from tracker.region import ma, ny
     out["NY"] = [("ny_notices", ny.run)]
     out["MA"] = [("ma_notices", ma.run)]
+    from tracker.region import de, md
+    out["DE"] = [("de_civilview", de.run)]
+    out["MD"] = [("md_auctions", md.run)]
     return out
 
 
@@ -61,14 +65,14 @@ def email_html(alerts: list[dict]) -> str:
 <td style="padding:6px;border-bottom:1px solid #ddd">{H.escape((p.get('plaintiff') or '')[:60])}<br>{change}</td></tr>""")
     if not rows:
         return ""
-    return f"""<div style="font-family:Arial,sans-serif;font-size:13px"><h2 style="margin:0 0 8px">CT / PA / NY / MA distressed commercial: {len(rows)} update{'s' if len(rows) != 1 else ''}</h2>
+    return f"""<div style="font-family:Arial,sans-serif;font-size:13px"><h2 style="margin:0 0 8px">CT / PA / NY / MA / DE / MD distressed commercial: {len(rows)} update{'s' if len(rows) != 1 else ''}</h2>
 <p><a href="{SITE}?state=ct">Open the map</a> (use the state switcher at the top).</p>
 <table style="border-collapse:collapse;width:100%">{''.join(rows)}</table></div>"""
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--states", nargs="*", default=["CT", "PA", "NY", "MA"])
+    ap.add_argument("--states", nargs="*", default=["CT", "PA", "NY", "MA", "DE", "MD"])
     ap.add_argument("--db", default=str(ROOT / "data" / "region.db"))
     ap.add_argument("--no-email", action="store_true")
     args = ap.parse_args(argv)
@@ -98,7 +102,7 @@ def main(argv=None) -> int:
         from tracker import notify
         try:
             n = sum(1 for a in pending if a["kind"] == "new")
-            if notify.send(html, f"Distress tracker (CT/PA/NY/MA): {n} new, {len(pending) - n} updates"):
+            if notify.send(html, f"Distress tracker (CT/PA/NY/MA/DE/MD): {n} new, {len(pending) - n} updates"):
                 db.mark_notified([a["id"] for a in pending])
         except Exception as e:  # noqa: BLE001
             log.error("Email failed: %s", e)
