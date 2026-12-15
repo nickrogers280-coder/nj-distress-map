@@ -21,7 +21,7 @@ BASE = "https://sso.eservices.jud.ct.gov/foreclosures/Public/"
 TOWNS = BASE + "PendPostbyTownList.aspx"
 CAMA = ("https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/ArcGIS/rest/services/"
         "Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0/query")
-CASE_LOOKUP = "https://civilinquiry.jud.ct.gov/CaseDetail/PublicCaseDetail.aspx?DocketNo="
+CASE_LOOKUP = "https://civilinquiry.jud.ct.gov/GetDocket.aspx"   # the case page needs a session; link the docket search
 
 # Docket prefix -> judicial district (Connecticut's foreclosure courts).
 JD = {"AAN": "Ansonia-Milford", "DBD": "Danbury", "FBT": "Fairfield (Bridgeport)", "FST": "Stamford-Norwalk",
@@ -268,7 +268,7 @@ def run(http: Http | None = None, limit_towns: list[str] | None = None) -> dict:
             "attorney_role": "Committee (court-appointed seller)", "filed": n.get("filed"),
             "inspection": n.get("inspection"), "notice_type": r["sale_type"],
             "detail_url": BASE + "PendPostDetailPublic.aspx?PostingId=" + r["posting_id"],
-            "case_url": CASE_LOOKUP + r["docket"], "source": "CT Judicial Branch pending foreclosure sales",
+            "case_url": CASE_LOOKUP, "source": "CT Judicial Branch pending foreclosure sales",
         }
         if cama:
             p.update({k: v for k, v in _cama_props(cama).items() if v not in (None, "")})

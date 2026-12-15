@@ -895,7 +895,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   // NJ Courts' public case lookup needs a "not a robot" check on each search, so it's a link, not an automated read:
   // copy the docket, open the lookup, choose General Equity → Foreclosure (F) and paste it.
   function courtLink(p) {
-    if (ST !== "nj") return p && p.case_url ? `<a class="court" href="${esc(p.case_url)}" target="_blank" rel="noopener" title="Opens the court's public case file">Court case ↗</a>` : "";
+    if (ST !== "nj") return p && p.case_url ? `<a class="court" href="${esc(p.case_url.split("?")[0].replace(/CaseDetail\/PublicCaseDetail\.aspx$/, "GetDocket.aspx"))}" target="_blank" rel="noopener" title="Opens the court's docket search: paste the docket number">Court case ↗</a>` : "";
     return `<a class="court" href="https://portal.njcourts.gov/webcivilcj/CIVILCaseJacketWeb/pages/publicAccessDisclaimer.faces" target="_blank" rel="noopener" title="Opens NJ Courts' public case lookup: choose General Equity, Foreclosure (F), and paste the docket number to see judgments, motions and the writ">Court case ↗</a>`;
   }
   function copyBtn(text) { return `<button class="copy" data-copy="${esc(text)}" aria-label="Copy ${esc(text)}">Copy</button>`; }
