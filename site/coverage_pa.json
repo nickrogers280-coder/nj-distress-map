@@ -131,16 +131,16 @@
   {
    "county": "Butler",
    "status": {
-    "Sheriff sales": "Built, not yet live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Live",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "CountySuite sheriff sale listing portal",
+   "sheriff_source": "CountySuite portal (civil.co.butler.pa.us) refuses outside connections",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Land-use code (PASDA)",
-   "next": "Monitor"
+   "next": "Check again later or use legal-journal ads"
   },
   {
    "county": "Cambria",
@@ -965,7 +965,7 @@
   {
    "name": "4. Sheriff sale",
    "what": "Public auction (in person, or online via Bid4Assets / RealForeclose). Sales are often postponed or stayed (bankruptcy). Plaintiff can bid up to its costs ('sold to plaintiff').",
-   "signal": "Live in 22 counties (CivilView, Bid4Assets, CountySuite); Butler pending its first scan."
+   "signal": "Live in 22 counties (CivilView, Bid4Assets, CountySuite)."
   },
   {
    "name": "5. Sheriff deed / REO",
@@ -982,7 +982,7 @@
   {
    "name": "PA sheriff sales",
    "status": "Live",
-   "where": "Philadelphia, Montgomery, Lehigh (CivilView); 14 Bid4Assets counties; York, Lancaster, Dauphin, Blair, Berks, Butler (CountySuite)",
+   "where": "Philadelphia, Montgomery, Lehigh (CivilView); 14 Bid4Assets counties; York, Lancaster, Dauphin, Blair, Berks (CountySuite)",
    "what": "Upcoming sheriff sales on commercial, industrial and 5+ unit apartment property, with debt, plaintiff, defendant, attorney and status."
   },
   {
