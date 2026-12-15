@@ -327,6 +327,11 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     { key: "4C", label: "Apartments", c: "var(--pin)" },
   ];
   // Outside NJ, listings the court or sheriff calls commercial but the assessor doesn't confirm are shown for review.
+  // Pennsylvania is listed in its own terms (county class + use), filtered by PA's broad assessment groups.
+  if (ST === "pa") TYPES.splice(0, TYPES.length,
+    { key: "Commercial", label: "Commercial", c: "var(--pin)" },
+    { key: "Industrial", label: "Industrial", c: "var(--pin)" },
+    { key: "Apartments", label: "Apartments (5+ units)", c: "var(--pin)" });
   if (ST !== "nj") TYPES.push({ key: "", label: "Needs review", c: "var(--pin-possible)" });
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -390,7 +395,9 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const days = Math.floor((NOW - new Date(ts)) / 864e5);
     return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days + "d ago";
   };
-  const typeKey = (p) => (p.category === "land" ? "1" : p.prop_class || "");
+  const typeKey = (p) => (ST === "pa" ? p.pa_group || "" : p.category === "land" ? "1" : p.prop_class || "");
+  // How the class reads in the list and tags: NJ "Commercial · 4A"; PA "Mixed Use · Store W/Dwelling" (the county's own terms).
+  const classText = (p) => ST === "pa" ? [p.prop_class, p.class_label].filter(Boolean).join(" · ") : p.class_label;
   const firstDefendant = (d) => String(d || "").split(/;|\bET\.?\s*ALS?\b|\bA\/K\/A\b/i)[0].trim();
 
   function visible(p) {
@@ -670,7 +677,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     return `<button class="item deal" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
       <div class="top"><span class="rank">#${d.rank}</span><span class="addr">${esc(titleCase(p.street) || "Address not listed")}</span>
         <span class="when">${p.sale_date && !isPre(p) && !isTsc(p) && !isReo(p) ? "Sale " + fmtDate(p.sale_date) : fmtDate(p.recorded || p.outcome_date || p.listed)}</span></div>
-      <div class="meta">${d.stages.map((st) => `<span class="tag" style="--t:${stageColor(d.all.find((x) => stageName(x) === st))}">${esc(st)}</span>`).join(" ")} ${esc(placeLine(p))} · ${esc(p.class_label || "")}</div>
+      <div class="meta">${d.stages.map((st) => `<span class="tag" style="--t:${stageColor(d.all.find((x) => stageName(x) === st))}">${esc(st)}</span>`).join(" ")} ${esc(placeLine(p))} · ${esc(classText(p) || "")}</div>
       <div class="figs"><span>Assessed <b>${short$(d.value || null)}</b></span>${d.debt ? `<span>${esc(d.debtKind[0].toUpperCase() + d.debtKind.slice(1))} <b>${short$(d.debt)}</b></span>` : ""}${ratio ? `<span>${ratio}% of assessed</span>` : ""}${p.last_sale_price > 100 ? `<span>Last sale <b>${short$(p.last_sale_price)}</b>${p.last_sale_date ? " (" + String(p.last_sale_date).slice(0, 4) + ")" : ""}</span>` : ""}</div>
       ${lender ? `<div class="change">${esc(lender)}</div>` : ""}
     </button>`;
@@ -736,7 +743,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       ${g.servicers.size ? `<div class="meta">Servicer: ${esc([...g.servicers].slice(0, 2).join(", "))}</div>` : ""}
     </summary>${props.map((p) => `<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
       <div class="top"><span class="tag" style="--t:${isActive(p) ? stageColor(p) : "var(--pin-closed)"}">${esc(isActive(p) ? stageName(p) : "Closed")}</span><span class="addr">${esc(titleCase(p.street) || "Address not listed")}</span><span class="when">${fmtDate(p.recorded || p.sale_date || p.outcome_date)}</span></div>
-      <div class="meta">${esc(placeLine(p))} · ${esc(p.class_label || "")}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}</div></button>`).join("")}</details>`;
+      <div class="meta">${esc(placeLine(p))} · ${esc(classText(p) || "")}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}</div></button>`).join("")}</details>`;
   }
 
   const PAGE = 60;
@@ -788,7 +795,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     return `${head}<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
           <div class="top">${unseen ? '<span class="unseen" title="New since your last visit"></span>' : ""}${tag}<span class="when">${e.est ? "est." : ""}</span></div>
           <div class="addr">${esc(titleCase(p.street))}</div>
-          <div class="meta">${esc(placeLine(p))}${p.class_label ? " · " + esc(p.class_label) : ""}</div>
+          <div class="meta">${esc(placeLine(p))}${classText(p) ? " · " + esc(classText(p)) : ""}</div>
           <div class="change">${line}</div>
         </button>`;
   }
@@ -798,7 +805,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const who = p.plaintiff ? titleCase(firstDefendant(p.plaintiff)) : "Lender (not named in state deed data)";
     return `${head}<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
           <div class="top"><span class="addr">${esc(titleCase(p.street))}</span><span class="when">${fmtDate(p.outcome_date)}</span></div>
-          <div class="meta">${esc(placeLine(p))} · ${esc(p.class_label || "")}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}</div>
+          <div class="meta">${esc(placeLine(p))} · ${esc(classText(p) || "")}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}</div>
           <div class="change">${esc(who)}${p.resale_date ? ` · <b>sold on ${fmtDate(p.resale_date)} for ${short$(p.resale_price)}</b>` : ""}</div>
         </button>`;
   }
@@ -853,14 +860,14 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
         return `<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
           <div class="top">${unseen ? '<span class="unseen" title="New since your last visit"></span>' : ""}<span class="tag" style="--t:${t}">${esc(alertLabel(a))}</span><span class="when">${ago(a.ts)}</span></div>
           <div class="addr">${esc(titleCase(p.street))}</div>
-          <div class="meta">${esc(placeLine(p))}${p.class_label ? " · " + esc(p.class_label) : ""}</div>
+          <div class="meta">${esc(placeLine(p))}${classText(p) ? " · " + esc(classText(p)) : ""}</div>
           <div class="change">${esc(alertText(a))}</div>
         </button>`;
       }).join("") : `<div class="empty">No alerts in the last 7 days for the current filters. New listings, adjournments, sale-date and upset changes, and new bank-owned (REO) properties appear here and pulse on the map.</div>`;
     } else {
       list.innerHTML = props.length ? props.map((p) => `<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
           <div class="top"><span class="addr">${esc(titleCase(p.street))}</span><span class="when">${fmtDate(isPre(p) ? p.recorded : isReo(p) ? p.outcome_date : p.sale_date)}</span></div>
-          <div class="meta">${isPre(p) ? '<span class="tag" style="--t:var(--pin-pre)">Lis pendens</span> ' : isReo(p) ? '<span class="tag" style="--t:var(--pin-reo)">REO</span> ' : ""}${esc(placeLine(p))} · ${esc(p.class_label || "Needs review")}${p.is_open || isReo(p) || isPre(p) ? "" : " · Off list"}</div>
+          <div class="meta">${isPre(p) ? '<span class="tag" style="--t:var(--pin-pre)">Lis pendens</span> ' : isReo(p) ? '<span class="tag" style="--t:var(--pin-reo)">REO</span> ' : ""}${esc(placeLine(p))} · ${esc(classText(p) || "Needs review")}${p.is_open || isReo(p) || isPre(p) ? "" : " · Off list"}</div>
           <div class="meta">${isPre(p) ? `Mortgage ${short$(p.mortgage_amount)}` : ST !== "nj" && !p.upset ? `Debt ${short$(p.judgment)}` : `Upset ${short$(p.upset)}`}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}${p.lat == null ? " · No map location" : ""}</div>
         </button>`).join("") : `<div class="empty">No properties match these filters.</div>`;
     }
@@ -906,7 +913,9 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const lotList = p.lots && p.lots.length > 1 ? `Lots ${p.lots.join(", ")}` : `Lot ${p.lot}`;
     const bl = p.block ? `Block ${p.block} · ${lotList}${p.qual ? " · " + p.qual : ""}` : "";
     const ll = p.lat != null ? `${p.lat},${p.lon}` : encodeURIComponent(`${p.street}, ${p.city || p.muni || ""}, ${SC.abbr}`);
-    const catTag = `<span class="tag" style="--t:${p.category === "land" ? "var(--pin-land)" : "var(--pin)"}">${esc(p.class_label)}${p.prop_class ? " · " + esc(p.prop_class) : ""}</span>`;
+    const catTag = ST === "pa"
+      ? `<span class="tag" style="--t:var(--pin)">${esc(p.prop_class || "Needs review")}</span>${p.class_label ? `<span class="tag" style="--t:var(--pin)">${esc(p.class_label)}</span>` : ""}`
+      : `<span class="tag" style="--t:${p.category === "land" ? "var(--pin-land)" : "var(--pin)"}">${esc(p.class_label)}${p.prop_class ? " · " + esc(p.prop_class) : ""}</span>`;
     $("#detail").innerHTML = `
       <div class="d-head">
         <button class="x" id="d-close" aria-label="Close">×</button>
@@ -924,8 +933,8 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
         ${parcelGroup(p)}
         ${alerts.length ? `<div class="alerts-box">${alerts.map((a) => `<div><b>${esc(alertLabel(a))}</b> · ${esc(alertText(a))} <small>${ago(a.ts)}</small></div>`).join("")}</div>` : ""}
         ${(p.bankruptcies || []).length ? `<div class="bk-box"><b>Owner in bankruptcy</b>${p.bankruptcies.map((b) => `<div><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.case_name)}</a> · ${esc(b.docket_number || "")}${b.chapter ? " · Chapter " + esc(b.chapter) : ""} · filed ${fmtDate(b.date_filed)}${b.date_terminated ? " · closed " + fmtDate(b.date_terminated) : ""}</div>`).join("")}<div class="note">A bankruptcy stays the sheriff sale; the debtor or trustee controls any sale. From CourtListener's NJ bankruptcy court index, which covers most but not all cases.</div></div>` : ""}
-        ${isTsc(p) ? `<div class="tsc-box"><b>${p.tsc_status === "open" ? "Tax sale certificate (unpaid property taxes)" : "Tax lien redeemed " + fmtDate(p.status_date)} · recorded ${fmtDate(p.recorded)}</b><div>${esc(titleCase(firstDefendant(p.holder)) || "A lien holder")} bought the town's lien for unpaid taxes${p.amount ? ` (${money(p.amount)})` : ""}${p.cert_number ? `, certificate ${esc(p.cert_number)}` : ""}. ${p.tsc_status === "open" ? "The holder can file to foreclose two years after the tax sale if it isn't redeemed." : "The owner paid it off."}</div><div class="note">Affects Block ${esc(p.block || "?")} Lot ${esc(p.lot || "?")} · tax class ${esc(p.prop_class || "?")} (${esc(p.class_label || "")}), confirmed on the tax map.</div></div>` : ""}
-        ${isPre(p) ? `<div class="pre-box"><b>${p.lp_status === "pending" ? "Foreclosure filed" : esc(p.lp_closed_label || "Lis pendens closed out")} · lis pendens recorded ${fmtDate(p.recorded)}</b><div class="note">Affects Block ${esc(p.block || "?")} Lot ${esc(p.lot || "?")}${p.muni ? ", " + esc(titleCase(p.muni)) : ""} · tax class ${esc(p.prop_class || "?")} (${esc(p.class_label || "")}), confirmed on the tax map.</div><div>${p.lp_status === "pending"
+        ${isTsc(p) ? `<div class="tsc-box"><b>${p.tsc_status === "open" ? "Tax sale certificate (unpaid property taxes)" : "Tax lien redeemed " + fmtDate(p.status_date)} · recorded ${fmtDate(p.recorded)}</b><div>${esc(titleCase(firstDefendant(p.holder)) || "A lien holder")} bought the town's lien for unpaid taxes${p.amount ? ` (${money(p.amount)})` : ""}${p.cert_number ? `, certificate ${esc(p.cert_number)}` : ""}. ${p.tsc_status === "open" ? "The holder can file to foreclose two years after the tax sale if it isn't redeemed." : "The owner paid it off."}</div><div class="note">Affects Block ${esc(p.block || "?")} Lot ${esc(p.lot || "?")} · tax class ${esc(p.prop_class || "?")} (${esc(classText(p) || "")}), confirmed on the tax map.</div></div>` : ""}
+        ${isPre(p) ? `<div class="pre-box"><b>${p.lp_status === "pending" ? "Foreclosure filed" : esc(p.lp_closed_label || "Lis pendens closed out")} · lis pendens recorded ${fmtDate(p.recorded)}</b><div class="note">Affects Block ${esc(p.block || "?")} Lot ${esc(p.lot || "?")}${p.muni ? ", " + esc(titleCase(p.muni)) : ""} · tax class ${esc(p.prop_class || "?")} (${esc(classText(p) || "")}), confirmed on the tax map.</div><div>${p.lp_status === "pending"
           ? `${esc(titleCase(firstDefendant(p.plaintiff)) || "The lender")} has started foreclosure${p.complaint_filed ? ` (complaint filed ${fmtDate(p.complaint_filed)})` : ""}. Not yet on a sheriff's sale list${p.recorded && (NOW - parseDay(p.recorded)) > 365 * 864e5 ? `: still open ${Math.floor((NOW - parseDay(p.recorded)) / (365.25 * 864e5))}+ years after filing` : ""}.`
           : `Closed out ${p.lp_closed_date ? fmtDate(p.lp_closed_date) : ""}: ${esc((p.lp_closed_label || "").toLowerCase())}. The foreclosure by ${esc(titleCase(firstDefendant(p.plaintiff)) || "the lender")} is no longer open.`}</div></div>` : ""}
         <div class="figs">
@@ -964,7 +973,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           <p class="note">Reads the county's recorded mortgages and filings for the people behind the owner and the loan.</p>
         </div>
         <div class="sec"><h3>Tax record</h3>${p.prop_class ? `<dl class="kv">
-          <dt>Class</dt><dd>${esc(p.prop_class)} · ${esc(p.class_label)}</dd>
+          <dt>Class</dt><dd>${esc(p.prop_class)}${p.class_label ? " · " + esc(p.class_label) : ""}${p.class_system ? `<div class="note">${esc(p.class_system)}</div>` : ""}</dd>
           ${p.bldg_desc ? `<dt>Building</dt><dd class="mono">${esc(p.bldg_desc)}</dd>` : ""}
           ${p.calc_acre ? `<dt>Lot size</dt><dd>${(+p.calc_acre).toFixed(2)} acres</dd>` : ""}
           ${p.yr_constr ? `<dt>Year built</dt><dd>${esc(p.yr_constr)}</dd>` : ""}

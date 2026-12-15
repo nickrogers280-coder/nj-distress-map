@@ -15,7 +15,7 @@ import re
 from bs4 import BeautifulSoup
 
 from ..civilview import CivilViewClient, clean, parse_date, parse_detail, property_id_from_href
-from .common import CLASS_LABELS, Http, arcgis_query, centroid, is_entity, money, norm_street, slim_geometry
+from .common import Http, arcgis_query, centroid, is_entity, money, norm_street, slim_geometry
 
 log = logging.getLogger(__name__)
 
@@ -25,8 +25,19 @@ MONT_PARCELS = "https://gis.montcopa.org/arcgis/rest/services/Parcels/Montgomery
 LEHIGH_PARCELS = "https://services.pasda.psu.edu/server/rest/services/pasda/LehighCounty/MapServer/5/query"
 OPA_PAGE = "https://property.phila.gov/?p="
 
-# OPA category -> NJ-style class
-OPA_CLASS = {"3": "4A", "4": "4A", "7": "4A", "9": "4A", "10": "4A", "11": "4A", "15": "4A", "5": "4B", "14": "4C"}
+# Pennsylvania has no statewide class like NJ's 4A/4B/4C: each county classifies in its own terms.
+# We keep the county's own class and use description, and file each property under one of PA's
+# broad assessment groups (the State Tax Equalization Board reports Commercial and Industrial;
+# 5+ unit apartments sit under Commercial in most counties, so they get their own filter).
+# Philadelphia OPA category codes we track -> group:
+OPA_GROUP = {"3": "Commercial", "4": "Commercial", "7": "Commercial", "9": "Commercial", "10": "Commercial",
+             "11": "Commercial", "15": "Commercial", "5": "Industrial", "14": "Apartments"}
+GROUP_LETTER = {"C": "Commercial", "I": "Industrial"}
+
+
+def pa_class_fields(group: str | None, native: str | None, use: str | None, system: str) -> dict:
+    tidy = lambda x: " ".join(w[:1].upper() + w[1:].lower() for w in re.sub(r"\s+", " ", x).strip(" -").split()) if x else None
+    return {"pa_group": group or "", "prop_class": tidy(native), "class_label": tidy(use), "class_system": system}
 
 
 def parse_list_all(html: str, county_id: int) -> list[dict]:
@@ -83,21 +94,27 @@ def split_pa_address(addr: str) -> tuple[str, str, str]:
     return street, city.upper(), zip_
 
 
-def classify_desc(desc: str, defendant: str) -> tuple[str | None, str | None, str]:
-    d = (desc or "").lower()
+def classify_desc(desc: str, defendant: str) -> tuple[str | None, dict, str]:
+    """Montgomery/Lehigh sheriff descriptions, e.g. 'C - RETAIL AND SHOP', 'R-Single Family'.
+    -> (category, class fields, reason). category None = not tracked."""
+    raw = (desc or "").strip()
+    d = raw.lower()
+    m = re.match(r"^([A-Za-z])\s*-\s*(.*)$", raw)
+    letter, use = (m.group(1).upper(), m.group(2)) if m else ("", raw)
+    sysname = "County land use (sheriff listing)"
     if re.search(r"vacant|land only|\blot\b|open space|common area", d) and not re.search(r"comm|ind|apart", d):
-        return None, None, "Vacant land"
+        return None, {}, "Vacant land"
     if re.search(r"apart|multi.?fam.*(?:[5-9]|\d{2})|(?:[5-9]|\d{2})\s*units?", d):
-        return "target", "4C", f"Sheriff's description: {desc}"
-    if re.search(r"indust|warehouse|manuf|^i-", d):
-        return "target", "4B", f"Sheriff's description: {desc}"
-    if re.search(r"^c-|commer|retail|office|store|mixed|restaur|hotel|motel|garage|church|gas station|business", d):
-        return "target", "4A", f"Sheriff's description: {desc}"
-    if re.search(r"^r-|resid|single|famil|dwelling|condo|town ?house|twin|row", d):
-        return None, None, f"Residential ({desc})"
+        return "target", pa_class_fields("Apartments", GROUP_LETTER.get(letter, "Commercial"), use, sysname), f"Sheriff's description: {raw}"
+    if letter == "I" or re.search(r"indust|warehouse|manuf", d):
+        return "target", pa_class_fields("Industrial", "Industrial", use, sysname), f"Sheriff's description: {raw}"
+    if letter == "C" or re.search(r"commer|retail|office|store|mixed|restaur|hotel|motel|garage|church|gas station|business", d):
+        return "target", pa_class_fields("Commercial", "Commercial", use, sysname), f"Sheriff's description: {raw}"
+    if letter == "R" or re.search(r"resid|single|famil|dwelling|condo|town ?house|twin|row", d):
+        return None, {}, f"Residential ({raw})"
     if is_entity(defendant):
-        return "possible", None, "No use given; owner is a business entity"
-    return None, None, "Residential"
+        return "possible", pa_class_fields("", None, None, sysname), "No use given; owner is a business entity"
+    return None, {}, "Residential"
 
 
 def _detail_props(cv: CivilViewClient, cv_id: str) -> dict:
@@ -194,10 +211,12 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
             if cid == 60:
                 if not o:
                     continue
-                cls = OPA_CLASS.get(str(o.get("category_code")))
-                if not cls:
+                grp = OPA_GROUP.get(str(o.get("category_code")))
+                if not grp:
                     continue
                 desc = (o.get("category_code_description") or "").title()
+                cls = pa_class_fields(grp, o.get("category_code_description"), o.get("building_code_description"),
+                                      "Philadelphia OPA category")
                 candidates.append((r, "target", cls, f"OPA category {o['category_code']} ({desc})", o))
             else:
                 candidates.append((r, None, None, "", None))
@@ -219,7 +238,7 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
             sid = r.get("sheriff #") or r.get("book & writ") or r["cv_id"]
             p = {
                 "property_id": f"pa:{cid}:{sid}", "state": "PA", "category": cat, "category_reason": reason,
-                "prop_class": cls, "class_label": CLASS_LABELS.get(cls) if cls else None,
+                **(cls or {}),
                 "county": cname, "muni": d.get("township") or r.get("township") or (city.title() if city else cname),
                 "street": street, "city": city, "zip": zip_,
                 "sale_date": parse_date(r.get("sales date")) or d.get("sale_date_detail"),

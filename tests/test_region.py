@@ -33,7 +33,9 @@ def test_ct_classify():
 def test_pa_address():
     assert pa.split_pa_address("2321 NORTH BROAD STREET PHILADELPHIA PA 19132") == ("2321 North Broad Street", "PHILADELPHIA", "19132")
     assert pa.split_pa_address("1827 Fairview Avenue Willow Grove PA 19090")[1] == "WILLOW GROVE"
-    assert pa.classify_desc("C - RETAIL AND SHOP", "")[1] == "4A"
+    cat, f, _ = pa.classify_desc("C - RETAIL AND SHOP", "")
+    assert cat == "target" and f["pa_group"] == "Commercial" and f["prop_class"] == "Commercial" and f["class_label"] == "Retail And Shop"
+    assert pa.classify_desc("I - WAREHOUSE", "")[1]["pa_group"] == "Industrial"
     assert pa.classify_desc("R-Single Family", "ABC LLC")[0] is None
 
 
