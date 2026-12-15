@@ -238,7 +238,7 @@ def run(http: Http | None = None, limit_towns: list[str] | None = None) -> dict:
     props = []
     for r in rows:
         street, city, zip_ = split_address(r["address"], r["list_town"])
-        if re.search(r"vacant land|unimproved|land only", r["sale_type"], re.I):
+        if re.search(r"vacant (?:land|lot)|unimproved|land only|^lot$", r["sale_type"], re.I):
             continue
         cama, geom = parcels.lookup(street, city)
         cat, cls, reason = classify(r["sale_type"], cama, "")
