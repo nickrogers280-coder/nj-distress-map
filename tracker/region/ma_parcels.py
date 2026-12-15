@@ -115,3 +115,81 @@ def apply(p: dict, a: dict | None, geom: dict | None) -> None:
         g = slim_geometry(geom)
         if g:
             p["parcel_geom"] = g
+
+
+# ---------------------------------------------------------------- owner index
+# MassGIS can't search by owner name fast enough, but USE_CODE is indexed: so we keep our own list of every
+# commercial, industrial, apartment and mixed-use parcel (owner, address, town, object id), refreshed weekly.
+INDEX_WHERE = ["USE_CODE LIKE '3%'", "USE_CODE LIKE '4%'", "USE_CODE LIKE '0%'", "USE_CODE LIKE '111%'", "USE_CODE LIKE '112%'"]
+_SUFFIXES = r"\b(LLC|L L C|INC|INCORPORATED|CORP|CORPORATION|LP|LLP|LTD|CO|COMPANY|TRUST|TRUSTEE|TRUSTEES|REALTY TRUST|NOMINEE|THE)\b"
+
+
+def owner_key(name: str | None) -> str:
+    n = re.sub(r"[^A-Z0-9 ]", " ", (name or "").upper().replace("&", " AND "))
+    n = re.sub(_SUFFIXES, " ", n)
+    return re.sub(r"\s+", " ", n).strip()
+
+
+def build_owner_index(http: Http) -> list[list]:
+    rows = []
+    for where in INDEX_WHERE:
+        off = 0
+        while True:
+            d = http.json(PARCELS, params={"where": where, "outFields": "OBJECTID,OWNER1,SITE_ADDR,CITY,USE_CODE",
+                                           "returnGeometry": "false", "f": "json", "resultOffset": off,
+                                           "resultRecordCount": 2000, "orderByFields": "OBJECTID"})
+            feats = d.get("features", [])
+            for f in feats:
+                a = f["attributes"]
+                if a.get("OWNER1") and ma_group(a.get("USE_CODE"))[0]:
+                    rows.append([a["OBJECTID"], a.get("OWNER1"), a.get("SITE_ADDR"), a.get("CITY"), a.get("USE_CODE")])
+            if not d.get("exceededTransferLimit") and len(feats) < 2000:
+                break
+            off += len(feats)
+        log.info("MA owner index: %s -> %d parcels so far", where, len(rows))
+    return rows
+
+
+class OwnerIndex:
+    def __init__(self, path, http: Http, max_age_days: int = 7):
+        import gzip
+        import json
+        import os
+        import time
+        self.http = http
+        fresh = os.path.exists(path) and time.time() - os.path.getmtime(path) < max_age_days * 86400
+        rows = None
+        if fresh:
+            try:
+                rows = json.load(gzip.open(path, "rt"))
+            except Exception:  # noqa: BLE001
+                rows = None
+        if rows is None:
+            try:
+                rows = build_owner_index(http)
+                with gzip.open(path, "wt") as f:
+                    json.dump(rows, f, separators=(",", ":"))
+            except Exception as e:  # noqa: BLE001
+                log.warning("MA owner index build failed: %s", e)
+                rows = json.load(gzip.open(path, "rt")) if os.path.exists(path) else []
+        self.by_owner: dict[str, list] = {}
+        for r in rows:
+            self.by_owner.setdefault(owner_key(r[1]), []).append(r)
+        log.info("MA owner index: %d parcels, %d owners", len(rows), len(self.by_owner))
+
+    def find(self, borrower: str) -> list[list]:
+        """Parcels owned by the borrower (exact owner name, after dropping LLC/Inc/Trust and punctuation)."""
+        out = []
+        for part in re.split(r"\s*(?:;|\band\b(?= [A-Z0-9][\w&]* (?:LLC|INC|CORP|TRUST)))\s*", borrower):
+            part = re.sub(r"\(.*?\)|,?\s*(?:as\s+)?Trustees?\b.*$|,?\s*\bof the\b.*$", "", part, flags=re.I)
+            k = owner_key(part)
+            if len(k) >= 4:
+                out += self.by_owner.get(k, [])
+        return out
+
+    def features(self, object_ids: list[int]) -> list[dict]:
+        if not object_ids:
+            return []
+        d = self.http.json(PARCELS, params={"objectIds": ",".join(str(i) for i in object_ids[:50]), "outFields": FIELDS,
+                                            "returnGeometry": "true", "outSR": "4326", "f": "geojson"})
+        return d.get("features", [])

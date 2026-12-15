@@ -20,7 +20,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from .common import Http, arcgis_query, county_at, is_entity, norm_street
-from .ma_parcels import FIELDS, PARCELS, MAParcels, apply, ma_group
+from .ma_parcels import FIELDS, PARCELS, MAParcels, OwnerIndex, apply, ma_group
 
 log = logging.getLogger(__name__)
 
@@ -193,6 +193,8 @@ def owner_parcels(http: Http, owner: str) -> list[tuple[dict, dict]]:
 def run(days: int = 14) -> dict:
     http = Http(delay=0.2, timeout=60)
     parcels = MAParcels(http)
+    import os
+    owners = OwnerIndex(os.path.join(os.path.dirname(__file__), "..", "..", "data", "ma_owner_index.json.gz"), Http(delay=0.1, timeout=120))
     errors: dict[str, str] = {}
     props: list[dict] = []
     harmon = []
@@ -261,8 +263,21 @@ def run(days: int = 14) -> dict:
                 add(street, town, None, None, base)
             continue
         if is_entity(s.get("mortgagor")):
-            # No address in the visible notice text, and statewide owner-name searches time out on MassGIS:
-            # list it for review with the borrower and lender; the full notice gives the premises.
+            # No address in the visible notice text: find the commercial parcels the borrower owns.
+            hits = owners.find(s["mortgagor"])
+            if hits:
+                try:
+                    feats = owners.features([h[0] for h in hits[:8]])
+                except Exception as e:  # noqa: BLE001
+                    errors["MassGIS parcel fetch"] = str(e)[:200]
+                    feats = []
+                for f in feats:
+                    a = f["properties"]
+                    add(a.get("SITE_ADDR") or "", (a.get("CITY") or "").title(), a, f.get("geometry"),
+                        {**base, "category_reason": "Commercial parcel owned by the borrower named in the notice"})
+                if feats:
+                    continue
+            # Not found: list it for review with the borrower and lender; the full notice gives the premises.
             # A notice runs three weeks: one listing per borrower and lender.
             nkey = re.sub(r"\W+", "", (s["mortgagor"] + "|" + (s.get("lender") or "")).lower())[:80]
             if nkey in seen_keys:
