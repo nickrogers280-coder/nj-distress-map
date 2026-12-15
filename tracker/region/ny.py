@@ -190,10 +190,10 @@ def classify(pc: str | None, defendant: str, text: str) -> tuple[str | None, str
             return None, None, f"Vacant land (class {code})"
         if n in (230,) and is_entity(defendant):
             return "possible", None, f"NY property class {code} (3-family); owner is a business entity"
-        if 200 <= n < 300 and re.search(r"mixed use|commercial (?:unit|space|condo)|store|retail|office", t):
+        if 200 <= n < 300 and re.search(r"mixed[- ]use|commercial (?:unit|space|condo|building)|storefront", t):
             return "possible", None, f"NY property class {code} (residential), but the notice mentions commercial use"
         return None, None, f"Residential (class {code})"
-    if re.search(r"\b(?:motel|hotel|restaurant|shopping|plaza|warehouse|industrial|office building|commercial|apartment complex|marina)\b", t):
+    if re.search(r"\b(?:motel|hotel|restaurant|shopping (?:center|plaza)|warehouse|industrial|office building|commercial (?:property|building|premises)|apartment complex|marina)\b", t):
         return "possible", None, "Notice describes commercial property; no tax-parcel match"
     if is_entity(defendant) and not re.search(r"\b(?:condominium unit|residence|dwelling|single family)\b", t):
         return "possible", None, "No tax-parcel match; owner is a business entity"
