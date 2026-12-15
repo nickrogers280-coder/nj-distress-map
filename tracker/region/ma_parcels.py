@@ -54,27 +54,31 @@ class MAParcels:
         self.http = http
 
     def lookup(self, street: str, town: str) -> tuple[dict | None, dict | None]:
+        """Geocode the address, then take the matching parcel within 80 m (statewide attribute searches are too slow)."""
+        from .common import geocode
         s = norm_street(street)
         m = re.match(r"(\d+)[A-Z]?(?:\s*-\s*\d+[A-Z]?)?\s+(.*)", s)
-        if not m or not town:
+        if not m:
             return None, None
         num, name = m.group(1), m.group(2)
-        words = [w for w in name.split() if len(w) > 2 and w not in ("AVE", "RD", "ST", "DR", "LN", "BLVD", "HWY", "PKWY", "TPKE", "WAY")]
-        key = max(words, key=len) if words else (name.split() or [""])[0]
-        safe = lambda x: x.replace("'", "''")
-        where = f"CITY='{safe(town.upper())}' AND ADDR_NUM='{num}' AND FULL_STR LIKE '%{safe(key)}%'"
-        try:
-            feats = arcgis_query(self.http, PARCELS, where, FIELDS, geometry=True, n=25)
-            if not feats:      # village names (e.g. 'Hyannis') aren't the assessor's town; drop the town
-                feats = arcgis_query(self.http, PARCELS, f"ADDR_NUM='{num}' AND FULL_STR LIKE '%{safe(key)}%' AND "
-                                                         f"(SITE_ADDR LIKE '{num} %')", FIELDS, geometry=True, n=10)
-                feats = [f for f in feats if norm_street(f["properties"].get("SITE_ADDR")) == s] if len(feats) > 1 else feats
-        except Exception as e:  # noqa: BLE001
-            log.warning("MA parcel lookup failed (%s): %s", where, e)
+        ll = geocode(self.http, street, town, "MA")
+        if not ll:
             return None, None
+        try:
+            d = self.http.json(PARCELS, params={
+                "geometry": f"{ll[1]},{ll[0]}", "geometryType": "esriGeometryPoint", "inSR": "4326",
+                "spatialRel": "esriSpatialRelIntersects", "distance": 80, "units": "esriSRUnit_Meter",
+                "outFields": FIELDS, "returnGeometry": "true", "outSR": "4326", "f": "geojson"})
+        except Exception as e:  # noqa: BLE001
+            log.warning("MA parcel lookup failed for %s, %s: %s", street, town, e)
+            return None, None
+        key = (name.split() or [""])[0]
+        feats = [f for f in d.get("features", [])
+                 if str(f["properties"].get("ADDR_NUM") or "").split("-")[0].strip() == num
+                 and key in norm_street(f["properties"].get("FULL_STR") or f["properties"].get("SITE_ADDR"))]
         if not feats:
             return None, None
-        # Condos and multi-building lots return several records; the commercial/most valuable one leads.
+        # Condos and multi-building lots return several records; the commercial / most valuable one leads.
         best = max(feats, key=lambda f: (norm_street(f["properties"].get("SITE_ADDR")) == s,
                                          ma_group(f["properties"].get("USE_CODE"))[0] is not None,
                                          f["properties"].get("TOTAL_VAL") or 0))

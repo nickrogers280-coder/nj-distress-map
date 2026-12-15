@@ -49,7 +49,7 @@ def parse_snippet(text: str) -> dict:
     return out
 
 
-def fetch_notices(days: int = 45, max_pages: int = 40) -> list[dict]:
+def fetch_notices(days: int = 14, max_pages: int = 40) -> list[dict]:
     """Search Mass Public Notices for mortgagee's sale notices; returns result rows (no full text)."""
     from playwright.sync_api import sync_playwright
     rows: dict[str, dict] = {}
@@ -59,11 +59,6 @@ def fetch_notices(days: int = 45, max_pages: int = 40) -> list[dict]:
         p = ctx.new_page()
         p.goto(MPN, wait_until="networkidle", timeout=90000)
         p.locator("input[id$='txtSearch']").first.fill("mortgagee's sale")
-        try:
-            p.evaluate(f"""() => {{ const r = document.getElementById('ctl00_ContentPlaceHolder1_as1_rbLastNumDays');
-                if (r) {{ r.checked = true; document.getElementById('ctl00_ContentPlaceHolder1_as1_txtLastNumDays').value = '{days}'; }} }}""")
-        except Exception:  # noqa: BLE001
-            pass
         p.locator("input[id$='btnGo']").first.click()
         p.wait_for_load_state("networkidle", timeout=90000)
         try:
@@ -186,7 +181,7 @@ def owner_parcels(http: Http, owner: str) -> list[tuple[dict, dict]]:
     return [(f["properties"], f.get("geometry")) for f in feats if ma_group(f["properties"].get("USE_CODE"))[0]]
 
 
-def run(days: int = 45) -> dict:
+def run(days: int = 14) -> dict:
     http = Http(delay=0.2, timeout=60)
     parcels = MAParcels(http)
     errors: dict[str, str] = {}
@@ -207,6 +202,7 @@ def run(days: int = 45) -> dict:
         notices = []
     today = date.today().isoformat()
     seen_keys = set()
+    owner_lookups = [0]
 
     def add(street, town, a, geom, base):
         grp, native = ma_group(a.get("USE_CODE"), a.get("UNITS")) if a else (None, None)
@@ -245,7 +241,8 @@ def run(days: int = 45) -> dict:
             elif not a and is_entity(s.get("mortgagor")):
                 add(street, town, None, None, base)
             continue
-        if is_entity(s.get("mortgagor")):
+        if is_entity(s.get("mortgagor")) and owner_lookups[0] < 60:     # owner-name searches are slow; cap them
+            owner_lookups[0] += 1
             for a, geom in owner_parcels(http, s["mortgagor"])[:6]:
                 add(a.get("SITE_ADDR") or "", (a.get("CITY") or "").title(), a, geom,
                     {**base, "category_reason": "Commercial parcel owned by the borrower named in the notice (match by owner name)"})
