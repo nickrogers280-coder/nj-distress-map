@@ -74,6 +74,10 @@ td.small { font-size: 12px; color: var(--ink-2); min-width: 200px; }
   <div class="legend" id="legend"></div>
   <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
 
+  <h2>Other states</h2>
+  <p class="note">Switch states with the picker at the top of the map. Numbers are open commercial auctions on the map right now (confirmed / needs review).</p>
+  <div class="wrap"><table id="states"><thead><tr><th>State</th><th>Status</th><th>On the map</th><th>Area</th><th>Foreclosure source</th><th>Property data</th><th>What's tracked</th><th>Next step</th></tr></thead><tbody></tbody></table></div>
+
   <h2>Functions</h2>
   <div class="fn" id="fn"></div>
 </main>
@@ -128,8 +132,25 @@ function render(cov, map) {
     `<td class="small">${esc(c.sheriff_source)}</td><td class="small">${esc(c.clerk)}</td><td class="small">${esc(c.next)}</td></tr>`).join("");
   document.getElementById("fn").innerHTML = cov.functions.map((f) =>
     `<div class="card"><h3><span>${esc(f.name)}</span>${st(f.status)}</h3><div class="where">${esc(f.where)} · ${esc(f.priority)} priority</div><p>${esc(f.what)}</p></div>`).join("");
+  renderStates(cov);
   const when = map && map.generated_at ? new Date(map.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : null;
   document.getElementById("sub").textContent = `Status updated ${cov.updated}` + (when ? ` · map data from ${when}` : "");
+}
+
+async function renderStates(cov) {
+  const rows = await Promise.all((cov.states || []).map(async (x) => {
+    let n = "";
+    try {
+      const r = await fetch(`data/map_${x.state.toLowerCase()}.json`, { cache: "no-store" });
+      if (r.ok) {
+        const m = await r.json();
+        const open = (m.properties || []).filter((p) => p.is_open);
+        n = `${open.filter((p) => p.category === "target").length} / ${open.filter((p) => p.category === "possible").length}`;
+      }
+    } catch {}
+    return `<tr><td class="county"><a href="./?state=${x.state.toLowerCase()}">${esc(x.name)}</a></td><td>${st(x.status)}</td><td>${esc(n || "–")}</td><td class="small">${esc(x.area)}</td><td class="small">${esc(x.source)}</td><td class="small">${esc(x.parcels)}</td><td class="small">${esc(x.stages)}</td><td class="small">${esc(x.next)}</td></tr>`;
+  }));
+  document.querySelector("#states tbody").innerHTML = rows.join("");
 }
 
 Promise.all([

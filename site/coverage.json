@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-14",
  "counties": [
   {
    "county": "Atlantic",
@@ -12,7 +12,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "NewVision public search — robot check (reCAPTCHA)",
+   "clerk": "NewVision public search \u2014 robot check (reCAPTCHA)",
    "next": "Paid data feed, or a weekly export downloaded by hand"
   },
   {
@@ -26,7 +26,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "NewVision BrowserView — robot check (reCAPTCHA)",
+   "clerk": "NewVision BrowserView \u2014 robot check (reCAPTCHA)",
    "next": "Paid data feed, or a weekly export downloaded by hand"
   },
   {
@@ -40,7 +40,7 @@
     "Contacts": "Live"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Sunrise PRESS — open, free document images",
+   "clerk": "Sunrise PRESS \u2014 open, free document images",
    "next": "Lis pendens back to Jan 2020; backlog read 4x a day"
   },
   {
@@ -82,7 +82,7 @@
     "Contacts": "In progress"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Kofile CountyFusion — signs in with the team account",
+   "clerk": "Kofile CountyFusion \u2014 signs in with the team account",
    "next": "Live Dec 10; backlog to 2020 fills in over the next few days, newest first"
   },
   {
@@ -96,7 +96,7 @@
     "Contacts": "Live"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Sunrise PRESS — open, free document images",
+   "clerk": "Sunrise PRESS \u2014 open, free document images",
    "next": "Lis pendens back to mid-2020; the clerk has no tax sale certificate type"
   },
   {
@@ -110,7 +110,7 @@
     "Contacts": "Live"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Avenu i2e — open; lis pendens, discharges, tax sale certificates, page images",
+   "clerk": "Avenu i2e \u2014 open; lis pendens, discharges, tax sale certificates, page images",
    "next": "Live Dec 10; backlog to 2020 fills in over the next few days, newest first"
   },
   {
@@ -124,7 +124,7 @@
     "Contacts": "In progress"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Acclaim — index gives block, lot, town and address",
+   "clerk": "Acclaim \u2014 index gives block, lot, town and address",
    "next": "Add its discharge type and contact enrichment"
   },
   {
@@ -151,8 +151,8 @@
     "Tax liens": "Live",
     "Contacts": "Live"
    },
-   "sheriff_source": "Sheriff's PDF list — site blocks automated access",
-   "clerk": "NewVision public search — open index with block, lot, address",
+   "sheriff_source": "Sheriff's PDF list \u2014 site blocks automated access",
+   "clerk": "NewVision public search \u2014 open index with block, lot, address",
    "next": "Add contact enrichment"
   },
   {
@@ -166,7 +166,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "CivilView (matched by address)",
-   "clerk": "NewVision public search — robot check (reCAPTCHA)",
+   "clerk": "NewVision public search \u2014 robot check (reCAPTCHA)",
    "next": "Paid data feed, or a weekly export downloaded by hand"
   },
   {
@@ -180,7 +180,7 @@
     "Contacts": "Live"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Sunrise PRESS (OPRS) — open, free document images",
+   "clerk": "Sunrise PRESS (OPRS) \u2014 open, free document images",
    "next": "Records site not responding since Dec 9; 115 filings wait for it"
   },
   {
@@ -194,7 +194,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "NewVision BrowserView — robot check (reCAPTCHA)",
+   "clerk": "NewVision BrowserView \u2014 robot check (reCAPTCHA)",
    "next": "Paid data feed, or a weekly export downloaded by hand"
   },
   {
@@ -208,7 +208,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "Ocean County Sheriff's site (PDF list, with block/lot)",
-   "clerk": "NewVision public search — robot check (reCAPTCHA)",
+   "clerk": "NewVision public search \u2014 robot check (reCAPTCHA)",
    "next": "Records need a paid feed or manual export"
   },
   {
@@ -222,7 +222,7 @@
     "Contacts": "Live"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Sunrise PRESS — open, free document images",
+   "clerk": "Sunrise PRESS \u2014 open, free document images",
    "next": "Largest backlog, read 4x a day"
   },
   {
@@ -236,7 +236,7 @@
     "Contacts": "Live"
    },
    "sheriff_source": "CivilView (matched by address)",
-   "clerk": "NewVision public search — open, free images",
+   "clerk": "NewVision public search \u2014 open, free images",
    "next": "Add contact enrichment"
   },
   {
@@ -249,8 +249,8 @@
     "Tax liens": "Blocked",
     "Contacts": "Blocked"
    },
-   "sheriff_source": "Sheriff's web table — site blocks automated access",
-   "clerk": "Acclaim — Cloudflare robot check",
+   "sheriff_source": "Sheriff's web table \u2014 site blocks automated access",
+   "clerk": "Acclaim \u2014 Cloudflare robot check",
    "next": "Sheriff list viewable by hand; records need a paid feed"
   },
   {
@@ -264,7 +264,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "Sussex County Sheriff's table, with sale history",
-   "clerk": "NewVision BrowserView — robot check (reCAPTCHA)",
+   "clerk": "NewVision BrowserView \u2014 robot check (reCAPTCHA)",
    "next": "Records need a paid feed or manual export"
   },
   {
@@ -278,7 +278,7 @@
     "Contacts": "In progress"
    },
    "sheriff_source": "CivilView (shared sheriff-sale site)",
-   "clerk": "Union County UCPA — open, free PDF images",
+   "clerk": "Union County UCPA \u2014 open, free PDF images",
    "next": "No tax sale certificate type on this site; add contact enrichment"
   },
   {
@@ -292,7 +292,7 @@
     "Contacts": "Blocked"
    },
    "sheriff_source": "Warren County Sheriff's table (block/lot, sale results)",
-   "clerk": "SearchIQS — Cloudflare robot check",
+   "clerk": "SearchIQS \u2014 Cloudflare robot check",
    "next": "Records need a paid feed or manual export"
   }
  ],
@@ -436,6 +436,38 @@
    "priority": "Low",
    "where": "Tri-state + PA",
    "what": "Same layers for neighboring states."
+  }
+ ],
+ "states": [
+  {
+   "state": "CT",
+   "name": "Connecticut",
+   "area": "All 169 towns",
+   "status": "Live",
+   "source": "CT Judicial Branch pending foreclosure sales (every court-ordered auction, statewide)",
+   "parcels": "CT statewide CAMA + parcel layer: owner, use code, assessment, lot outline",
+   "stages": "Scheduled auctions (court notice, committee, bid deposit)",
+   "next": "Lis pendens from town clerk land records (each town runs its own system)"
+  },
+  {
+   "state": "PA",
+   "name": "Pennsylvania",
+   "area": "Philadelphia, Montgomery, Lehigh",
+   "status": "Live",
+   "source": "County sheriff sale listings on CivilView (same system as most NJ sheriffs)",
+   "parcels": "Philadelphia OPA (class, owner, market value, lot outline); Montgomery and Lehigh parcel outlines",
+   "stages": "Sheriff sales incl. tax sales, postponements, debt amounts",
+   "next": "Bucks, Chester, Delaware, Allegheny sheriffs (own sites; Bid4Assets for some)"
+  },
+  {
+   "state": "NY",
+   "name": "New York State (outside NYC)",
+   "area": "57 counties (NYC's 5 excluded)",
+   "status": "Live",
+   "source": "Foreclosure notices of sale published in NY newspapers (Column public-notice search)",
+   "parcels": "NYS tax parcels (class, owner, full market value, lot outline) in the 38 counties that publish them; Nassau and some upstate counties don't",
+   "stages": "Scheduled referee auctions (index #, referee, plaintiff's attorney, judgment)",
+   "next": "Court auction calendars sit behind a 'verify you are human' check; a paid feed would add them and lis pendens"
   }
  ]
 }

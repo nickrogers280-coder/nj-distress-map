@@ -1,0 +1,73 @@
+name: CT / PA / NY distress tracker
+
+on:
+  schedule:
+    # 13:07 UTC = 8:07 AM EST. After the NJ scan; the court and sheriff lists update overnight.
+    - cron: "7 13 * * *"
+  workflow_dispatch:
+    inputs:
+      states: {description: "States to scan (space separated)", default: "CT PA NY"}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tracker
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Scan Connecticut, Pennsylvania and New York State
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: python run_region.py --states ${{ inputs.states || 'CT PA NY' }}
+      - name: Commit updated data
+        if: always()
+        run: |
+          git config user.name "tracker-bot"
+          git config user.email "tracker-bot@users.noreply.github.com"
+          git add data/region.db data/map_*.json data/last_region_email.html
+          git diff --cached --quiet || git commit -m "data: CT/PA/NY update $(date -u +%Y-%m-%d)"
+          git pull --rebase -X theirs -q origin main || true
+          git push
+
+  publish:
+    needs: scan
+    if: always() && needs.scan.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Assemble site
+        run: |
+          mkdir -p _site/data
+          cp site/index.html _site/index.html
+          cp site/coverage.html site/coverage.json _site/
+          for f in map.json leads.csv contacts.json records.json; do [ -f data/$f ] && cp data/$f _site/data/$f; done
+          cp data/map_*.json _site/data/ 2>/dev/null || true
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>NJ Distress Map</title>
+<title>Distress Map</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -58,6 +58,10 @@ a { color: var(--pin); }
 .stat b { font-family: var(--font-data); font-weight: 500; font-size: 16px; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
 .stat.hot b { color: var(--alert); }
+.state-pick { font: 600 13px var(--font-head); color: var(--ink, inherit); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+.parcel-btn { font-size: 12.5px; background: var(--panel-2); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.parcel-btn[aria-pressed="true"] { border-color: var(--parcel); color: var(--parcel); }
+.parcel-tip { background: rgba(18,26,35,.9); border: 1px solid var(--parcel); color: #fff; font-size: 11.5px; padding: 3px 6px; }
 .cov-link { font-size: 12.5px; color: var(--pin); white-space: nowrap; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
 .cov-link:hover { background: var(--panel-2); }
 .layer-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -242,9 +246,16 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><h1>NJ Distress Map</h1><span class="sub">Commercial pre-foreclosures, sheriff sales and bank-owned property</span></div>
+    <div class="brand"><h1 id="brand-title">Distress Map</h1><span class="sub" id="brand-sub">Commercial pre-foreclosures, sheriff sales and bank-owned property</span></div>
+    <select id="state-pick" class="state-pick" aria-label="State">
+      <option value="nj">New Jersey</option>
+      <option value="ny">New York State</option>
+      <option value="pa">Pennsylvania</option>
+      <option value="ct">Connecticut</option>
+    </select>
     <div class="stats" id="stats"></div>
     <a class="cov-link" href="coverage.html" title="What the map covers, county by county, and what's being built">Coverage</a>
+    <button class="parcel-btn" id="parcel-btn" aria-pressed="false" title="Show every tax parcel's outline when zoomed in">Parcels</button>
     <div class="layer-toggle" role="group" aria-label="Map style">
       <button id="lyr-sat" aria-pressed="true">Satellite</button>
       <button id="lyr-street" aria-pressed="false">Streets</button>
@@ -276,7 +287,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       <div class="list" id="list" role="tabpanel"></div>
       <div class="foot" id="foot"></div>
     </aside>
-    <div id="map" aria-label="Satellite map of New Jersey"></div>
+    <div id="map" aria-label="Satellite map"></div>
     <section class="detail" id="detail" hidden aria-live="polite"></section>
   </div>
 </div>
@@ -286,11 +297,37 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
 <script>
 (() => {
   const PARCELS = "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/ArcGIS/rest/services/Parcels_Composite_NJ_WM/FeatureServer/0/query";
+  // One dashboard, four states: ?state=nj|ny|pa|ct picks the data file, map view and parcel layers.
+  const STATES = {
+    nj: { name: "New Jersey", abbr: "NJ", file: "data/map.json", view: [[40.25, -74.55], 8], countyWord: " Co.", sale: "Sheriff sale",
+          sources: "County sheriff listings (CivilView and county sites), county clerk records (lis pendens, mortgages), NJ MOD-IV tax data (NJOGIS).",
+          parcels: [{ url: PARCELS, fields: "PAMS_PIN,PCLBLOCK,PCLLOT,PROP_LOC,PROP_CLASS", label: (a) => `${a.PROP_LOC || ""}<br>Block ${a.PCLBLOCK} · Lot ${a.PCLLOT}${a.PROP_CLASS ? " · Class " + a.PROP_CLASS : ""}` }] },
+    ny: { name: "New York State", abbr: "NY", file: "data/map_ny.json", view: [[42.6, -75.2], 7], countyWord: " Co.", sale: "Foreclosure auction",
+          sources: "Foreclosure notices of sale published in NY newspapers (Column public-notice search), NYS tax parcels (NYS GIS Program Office). New York City is excluded.",
+          parcels: [{ url: "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query", fields: "PARCEL_ADDR,PRINT_KEY,PROP_CLASS,PRIMARY_OWNER,FULL_MARKET_VAL,MUNI_NAME", label: (a) => `${a.PARCEL_ADDR || ""}<br>${a.PRINT_KEY || ""} · Class ${a.PROP_CLASS || "?"}${a.PRIMARY_OWNER ? "<br>" + a.PRIMARY_OWNER : ""}${a.FULL_MARKET_VAL ? "<br>Market " + short$(a.FULL_MARKET_VAL) : ""}` }] },
+    pa: { name: "Pennsylvania", abbr: "PA", file: "data/map_pa.json", view: [[40.35, -75.6], 9], countyWord: " Co.", sale: "Sheriff sale",
+          sources: "Philadelphia, Montgomery and Lehigh sheriff sale listings (CivilView), Philadelphia OPA property data, Montgomery and Lehigh County parcels (PASDA).",
+          parcels: [
+            { carto: "https://phl.carto.com/api/v2/sql", label: (a) => `${a.address || ""}<br>OPA ${a.brt_id || ""}` },
+            { url: "https://gis.montcopa.org/arcgis/rest/services/Parcels/Montgomery_County_Parcels/MapServer/10/query", fields: "TAXPIN,CALCACREAGE", label: (a) => `Parcel ${a.TAXPIN}${a.CALCACREAGE ? " · " + (+a.CALCACREAGE).toFixed(2) + " ac" : ""}` },
+            { url: "https://services.pasda.psu.edu/server/rest/services/pasda/LehighCounty/MapServer/5/query", fields: "PIN,SITUS_ADDR", label: (a) => `${a.SITUS_ADDR || ""}<br>PIN ${a.PIN}` }] },
+    ct: { name: "Connecticut", abbr: "CT", file: "data/map_ct.json", view: [[41.55, -72.7], 9], countyWord: "", sale: "Foreclosure auction",
+          sources: "CT Judicial Branch pending foreclosure sales (every court-ordered auction statewide), CT statewide CAMA + parcel layer (CT GIS Office).",
+          parcels: [{ url: "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/ArcGIS/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0/query", fields: "Location,Town_Name,Owner,State_Use_Description,Assessed_Total", label: (a) => `${a.Location || ""}, ${a.Town_Name || ""}<br>${a.State_Use_Description || ""}${a.Owner ? "<br>" + a.Owner : ""}${a.Assessed_Total ? "<br>Assessed " + short$(a.Assessed_Total) : ""}` }] },
+  };
+  const ST = (() => {
+    const q = new URLSearchParams(location.search).get("state") || location.hash.replace("#", "");
+    const k = String(q || "").toLowerCase();
+    return STATES[k] ? k : "nj";
+  })();
+  const SC = STATES[ST];
   const TYPES = [
     { key: "4A", label: "Commercial", c: "var(--pin)" },
     { key: "4B", label: "Industrial", c: "var(--pin)" },
     { key: "4C", label: "Apartments", c: "var(--pin)" },
   ];
+  // Outside NJ, listings the court or sheriff calls commercial but the assessor doesn't confirm are shown for review.
+  if (ST !== "nj") TYPES.push({ key: "", label: "Needs review", c: "var(--pin-possible)" });
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const store = {
@@ -343,7 +380,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   }
   function alertText(a) {
     const nice = (x) => (a.kind === "upset" || a.kind === "judgment" ? money(x) : a.kind === "sale_date" ? fmtDate(x) : isoToNice(x));
-    if (a.kind === "new") return "Added to the sheriff sale list";
+    if (a.kind === "new") return ST === "nj" ? "Added to the sheriff sale list" : ST === "pa" ? "Added to the sheriff sale list" : "Foreclosure auction scheduled";
     if (a.kind === "lis_pendens") return "Foreclosure filed by " + titleCase(a.new_value || "the lender");
     if (a.kind === "closed") return "Final status: " + isoToNice(a.new_value);
     if (a.kind === "reo") return "Lender bought it back at sheriff sale" + (a.new_value ? " (" + a.new_value + ")" : "");
@@ -365,7 +402,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       if (!d || d < NOW - 864e5 || d > +NOW + state.window * 864e5) return false;
     }
     if (state.q) {
-      const hay = [p.street, p.city, p.muni, p.county, p.defendant, p.plaintiff, p.court_case, p.sheriff_number, p.block && "block " + p.block, isReo(p) ? "reo bank-owned bank owned" : "", isPre(p) ? "lis pendens pre-foreclosure preforeclosure " + (p.instrument || "") : ""].join(" ").toLowerCase();
+      const hay = [p.street, p.city, p.muni, p.county, p.defendant, p.plaintiff, p.owner, p.attorney, p.court_case, p.sheriff_number, p.block && "block " + p.block, isReo(p) ? "reo bank-owned bank owned" : "", isPre(p) ? "lis pendens pre-foreclosure preforeclosure " + (p.instrument || "") : ""].join(" ").toLowerCase();
       if (!state.q.split(/\s+/).every((w) => hay.includes(w))) return false;
     }
     return true;
@@ -378,7 +415,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
 
   // ---------------------------------------------------------------- map
   function initMap() {
-    map = L.map("map", { zoomControl: true, preferCanvas: false, maxZoom: 20 }).setView([40.25, -74.55], 8);
+    map = L.map("map", { zoomControl: true, preferCanvas: false, maxZoom: 20 }).setView(SC.view[0], SC.view[1]);
     const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxNativeZoom: 19, maxZoom: 20, attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
     });
@@ -400,6 +437,48 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     $("#lyr-sat").onclick = () => setLayer("satellite");
     $("#lyr-street").onclick = () => setLayer("streets");
     if (store.get("njdm:layer") === "streets") setLayer("streets");
+    initParcelLayer();
+  }
+
+  // ---------------------------------------------------------------- parcel map
+  // Every tax parcel's outline (with its address, class and owner where the state publishes them) once zoomed in.
+  let parcelLayer = null, parcelOn = false, parcelSeq = 0;
+  const PARCEL_ZOOM = 16;
+  function initParcelLayer() {
+    parcelLayer = L.layerGroup().addTo(map);
+    parcelOn = store.get("njdm:parcels") === "1";
+    const btn = $("#parcel-btn");
+    const sync = () => { btn.setAttribute("aria-pressed", parcelOn); btn.textContent = parcelOn && map.getZoom() < PARCEL_ZOOM ? "Parcels (zoom in)" : "Parcels"; };
+    btn.onclick = () => { parcelOn = !parcelOn; store.set("njdm:parcels", parcelOn ? "1" : "0"); sync(); loadParcels(); };
+    map.on("moveend", () => { sync(); loadParcels(); });
+    sync();
+  }
+  async function loadParcels() {
+    const seq = ++parcelSeq;
+    if (!parcelOn || map.getZoom() < PARCEL_ZOOM || DATA.sample) { parcelLayer.clearLayers(); return; }
+    const b = map.getBounds();
+    const env = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(6));
+    const style = { color: "#ffe066", weight: 1, opacity: 0.75, fillOpacity: 0.02 };
+    const results = await Promise.all(SC.parcels.map(async (src) => {
+      try {
+        let gj;
+        if (src.carto) {
+          const q = `SELECT brt_id, address, the_geom FROM pwd_parcels WHERE the_geom && ST_MakeEnvelope(${env.join(",")}, 4326) LIMIT 1500`;
+          gj = await (await fetch(src.carto + "?" + new URLSearchParams({ q, format: "GeoJSON" }))).json();
+        } else {
+          const params = { geometry: env.join(","), geometryType: "esriGeometryEnvelope", inSR: "4326", spatialRel: "esriSpatialRelIntersects",
+            outFields: src.fields, returnGeometry: "true", outSR: "4326", f: "geojson", resultRecordCount: "1500", where: "1=1" };
+          gj = await (await fetch(src.url + "?" + new URLSearchParams(params))).json();
+        }
+        return { src, gj };
+      } catch { return null; }
+    }));
+    if (seq !== parcelSeq) return;
+    parcelLayer.clearLayers();
+    results.forEach((r) => {
+      if (!r || !r.gj || !r.gj.features) return;
+      L.geoJSON(r.gj, { style, onEachFeature: (f, layer) => layer.bindTooltip(r.src.label(f.properties || {}), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
+    });
   }
 
   function pinIcon(p, alert) {
@@ -447,13 +526,13 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const pre = DATA.properties.filter((p) => isPre(p) && p.lp_status === "pending").length;
     const tsc = DATA.properties.filter((p) => isTsc(p) && p.tsc_status === "open").length;
     $("#stats").innerHTML = `
-      <div class="stat"><b style="color:var(--pin-pre)">${pre}</b><span>Pre-foreclosures</span></div>
+      ${ST === "nj" || pre ? `<div class="stat"><b style="color:var(--pin-pre)">${pre}</b><span>Pre-foreclosures</span></div>` : ""}
       ${tsc ? `<div class="stat"><b style="color:var(--pin-tsc)">${tsc}</b><span>Tax liens</span></div>` : ""}
-      <div class="stat"><b>${open.length}</b><span>On sale lists</span></div>
-      <div class="stat"><b style="color:var(--pin-reo)">${reo}</b><span>Bank-owned since ${reoSince}</span></div>
+      <div class="stat"><b>${open.length}</b><span>${ST === "nj" ? "On sale lists" : "Open auctions"}</span></div>
+      ${ST === "nj" || reo ? `<div class="stat"><b style="color:var(--pin-reo)">${reo}</b><span>Bank-owned since ${reoSince}</span></div>` : ""}
       <div class="stat hot"><b>${newWeek}</b><span>New this week</span></div>
       <div class="stat"><b>${soon}</b><span>Sales in 30 days</span></div>
-      <div class="stat"><b>${short$(debt)}</b><span>Upset total</span></div>`;
+      <div class="stat"><b>${short$(debt)}</b><span>${ST === "nj" ? "Upset total" : "Debt total"}</span></div>`;
   }
 
   function renderFilters() {
@@ -497,7 +576,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   }
 
   function placeLine(p) {
-    return [p.muni || titleCase(p.city), p.county ? p.county + " Co." : ""].filter(Boolean).join(" · ");
+    return [p.muni || titleCase(p.city), p.county ? p.county + SC.countyWord : ""].filter(Boolean).join(" · ");
   }
 
   // Everything but the status chips: the timeline and bank-owned tabs have their own scope.
@@ -782,7 +861,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       list.innerHTML = props.length ? props.map((p) => `<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
           <div class="top"><span class="addr">${esc(titleCase(p.street))}</span><span class="when">${fmtDate(isPre(p) ? p.recorded : isReo(p) ? p.outcome_date : p.sale_date)}</span></div>
           <div class="meta">${isPre(p) ? '<span class="tag" style="--t:var(--pin-pre)">Lis pendens</span> ' : isReo(p) ? '<span class="tag" style="--t:var(--pin-reo)">REO</span> ' : ""}${esc(placeLine(p))} · ${esc(p.class_label || "Needs review")}${p.is_open || isReo(p) || isPre(p) ? "" : " · Off list"}</div>
-          <div class="meta">${isPre(p) ? `Mortgage ${short$(p.mortgage_amount)}` : `Upset ${short$(p.upset)}`}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}${p.lat == null ? " · No map location" : ""}</div>
+          <div class="meta">${isPre(p) ? `Mortgage ${short$(p.mortgage_amount)}` : ST !== "nj" && !p.upset ? `Debt ${short$(p.judgment)}` : `Upset ${short$(p.upset)}`}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}${p.lat == null ? " · No map location" : ""}</div>
         </button>`).join("") : `<div class="empty">No properties match these filters.</div>`;
     }
     list.querySelectorAll(".item").forEach((b) => b.onclick = () => select(b.dataset.id, true));
@@ -794,17 +873,22 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const n = Object.keys(r.counties || {}).length;
     const errs = Object.keys(r.county_errors || {});
     const reoErrs = Object.keys(r.reo_errors || {});
-    $("#foot").innerHTML = `Last scan ${new Date(r.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} · ${n} counties` +
+    $("#foot").innerHTML = `Last scan ${r.at ? new Date(r.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "—"} · ${n} ${ST === "ct" ? "court districts" : "counties"}` +
       (errs.length ? `<br><span class="err">Could not read: ${esc(errs.join(", "))}</span>` : "") +
       (r.reo_baseline && r.reo_capped ? `<br>Bank-owned (REO) history is still loading; more appear after each daily scan.` : "") +
       (reoErrs.length ? `<br><span class="err">Past sales not read: ${esc(reoErrs.join(", "))}</span>` : "") +
-      `<br>Sources: county sheriff listings (CivilView), county clerk records (lis pendens, mortgages), NJ MOD-IV tax data (NJOGIS). Verify before relying on figures.`;
+      `<br>Sources: ${esc(SC.sources)} Verify before relying on figures.`;
   }
 
   // ---------------------------------------------------------------- property file
+  function regionBox(p) {
+    if (p.category !== "possible") return "";
+    return `<p class="pcheck addr">${esc(p.category_reason || "Needs review")}. Check the property before reaching out.</p>`;
+  }
   // NJ Courts' public case lookup needs a "not a robot" check on each search, so it's a link, not an automated read:
   // copy the docket, open the lookup, choose General Equity → Foreclosure (F) and paste it.
-  function courtLink() {
+  function courtLink(p) {
+    if (ST !== "nj") return p && p.case_url ? `<a class="court" href="${esc(p.case_url)}" target="_blank" rel="noopener" title="Opens the court's public case file">Court case ↗</a>` : "";
     return `<a class="court" href="https://portal.njcourts.gov/webcivilcj/CIVILCaseJacketWeb/pages/publicAccessDisclaimer.faces" target="_blank" rel="noopener" title="Opens NJ Courts' public case lookup: choose General Equity, Foreclosure (F), and paste the docket number to see judgments, motions and the writ">Court case ↗</a>`;
   }
   function copyBtn(text) { return `<button class="copy" data-copy="${esc(text)}" aria-label="Copy ${esc(text)}">Copy</button>`; }
@@ -821,7 +905,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const others = String(p.defendant || "").slice(owner.length).replace(/^[;,\s]+/, "");
     const lotList = p.lots && p.lots.length > 1 ? `Lots ${p.lots.join(", ")}` : `Lot ${p.lot}`;
     const bl = p.block ? `Block ${p.block} · ${lotList}${p.qual ? " · " + p.qual : ""}` : "";
-    const ll = p.lat != null ? `${p.lat},${p.lon}` : encodeURIComponent(`${p.street}, ${p.city}, NJ`);
+    const ll = p.lat != null ? `${p.lat},${p.lon}` : encodeURIComponent(`${p.street}, ${p.city || p.muni || ""}, ${SC.abbr}`);
     const catTag = `<span class="tag" style="--t:${p.category === "land" ? "var(--pin-land)" : "var(--pin)"}">${esc(p.class_label)}${p.prop_class ? " · " + esc(p.prop_class) : ""}</span>`;
     $("#detail").innerHTML = `
       <div class="d-head">
@@ -845,32 +929,36 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           ? `${esc(titleCase(firstDefendant(p.plaintiff)) || "The lender")} has started foreclosure${p.complaint_filed ? ` (complaint filed ${fmtDate(p.complaint_filed)})` : ""}. Not yet on a sheriff's sale list${p.recorded && (NOW - parseDay(p.recorded)) > 365 * 864e5 ? `: still open ${Math.floor((NOW - parseDay(p.recorded)) / (365.25 * 864e5))}+ years after filing` : ""}.`
           : `Closed out ${p.lp_closed_date ? fmtDate(p.lp_closed_date) : ""}: ${esc((p.lp_closed_label || "").toLowerCase())}. The foreclosure by ${esc(titleCase(firstDefendant(p.plaintiff)) || "the lender")} is no longer open.`}</div></div>` : ""}
         <div class="figs">
-          ${isPre(p) ? `<div class="fig"><span>Mortgage</span><b>${short$(p.mortgage_amount)}</b></div><div class="fig"><span>Mortgage date</span><b>${p.mortgage_date ? fmtDate(p.mortgage_date) : "—"}</b></div>` : `<div class="fig"><span>Upset</span><b>${short$(p.upset)}</b></div>`}
+          ${isPre(p) ? `<div class="fig"><span>Mortgage</span><b>${short$(p.mortgage_amount)}</b></div><div class="fig"><span>Mortgage date</span><b>${p.mortgage_date ? fmtDate(p.mortgage_date) : "—"}</b></div>` : (p.deposit && !p.upset ? `<div class="fig"><span>Bid deposit</span><b>${short$(p.deposit)}</b></div>` : `<div class="fig"><span>Upset</span><b>${short$(p.upset)}</b></div>`)}
           ${isPre(p) ? "" : `<div class="fig"><span>Judgment</span><b>${short$(p.judgment)}</b></div>`}
-          <div class="fig"><span>${p.net_value_total ? `Assessed · ${p.lots.length} lots` : "Assessed"}</span><b>${short$(assessed)}</b></div>
+          <div class="fig"><span>${p.net_value_total ? `Assessed · ${p.lots.length} lots` : p.value_label ? "Market value" : "Assessed"}</span><b>${short$(assessed)}</b></div>
         </div>
         ${ratio != null ? `<div class="meter"><div>Debt is <b>${ratio}%</b> of assessed value</div><div class="bar"><i style="width:${Math.min(ratio, 100)}%;--fill:${ratio >= 90 ? "var(--alert)" : ratio >= 70 ? "var(--pin-possible)" : "var(--ok)"}"></i></div></div>` : ""}
         ${isPre(p) ? `<div class="sec"><h3>Foreclosure filing</h3><dl class="kv">
           <dt>Lis pendens</dt><dd>${fmtDate(p.recorded)} · <span class="mono">Inst. ${esc(p.instrument)}</span>${copyBtn(p.instrument)}</dd>
-          ${p.docket ? `<dt>Docket</dt><dd><span class="mono">${esc(p.docket)}</span>${copyBtn(p.docket)} ${courtLink()}</dd>` : ""}
+          ${p.docket ? `<dt>Docket</dt><dd><span class="mono">${esc(p.docket)}</span>${copyBtn(p.docket)} ${courtLink(p)}</dd>` : ""}
           ${p.complaint_filed ? `<dt>Complaint filed</dt><dd>${fmtDate(p.complaint_filed)}</dd>` : ""}
           ${p.mortgage_ref ? `<dt>Mortgage</dt><dd>${short$(p.mortgage_amount)}${p.mortgage_date ? " · " + fmtDate(p.mortgage_date) : ""}<div class="note">${esc(p.mortgage_ref)}</div></dd>` : ""}
           ${p.attorney_firm || p.attorney ? `<dt>Lender's attorney</dt><dd><b>${esc(p.attorney || "")}</b>${p.attorney_firm ? `<div>${esc(titleCase(p.attorney_firm))}</div>` : ""}${p.attorney_phone ? `<div class="mono">${esc(p.attorney_phone)}${copyBtn(p.attorney_phone)}</div>` : ""}${p.attorney_email ? `<div class="mono">${esc(p.attorney_email)}${copyBtn(p.attorney_email)}</div>` : ""}</dd>` : ""}
         </dl></div>` : ""}
-        <div class="sec"${isPre(p) ? " hidden" : ""}><h3>Sheriff sale</h3><dl class="kv">
+        ${ST !== "nj" ? regionBox(p) : ""}
+        <div class="sec"${isPre(p) ? " hidden" : ""}><h3>${esc(SC.sale)}</h3><dl class="kv">
           <dt>Sale date</dt><dd>${fmtDate(isReo(p) ? p.outcome_date || p.sale_date : p.sale_date)}${isReo(p) ? "" : when}</dd>
           <dt>Status</dt><dd>${esc(p.latest_status || "—")}</dd>
-          <dt>Docket</dt><dd><span class="mono">${esc(p.court_case || "—")}</span>${p.court_case ? copyBtn(p.court_case) + " " + courtLink() : ""}</dd>
-          <dt>Sheriff #</dt><dd class="mono">${esc(p.sheriff_number || "—")}</dd>
+          <dt>Docket</dt><dd><span class="mono">${esc(p.court_case || "—")}</span>${p.court_case ? copyBtn(p.court_case) + " " + courtLink(p) : ""}</dd>
+          ${p.sale_time ? `<dt>Time</dt><dd>${esc(p.sale_time)}${p.inspection ? ` · inspection from ${esc(p.inspection)}` : ""}</dd>` : ""}
+          ${p.deposit ? `<dt>Bid deposit</dt><dd>${money(p.deposit)}</dd>` : ""}
+          ${p.sale_kind ? `<dt>Type</dt><dd>${esc(p.sale_kind)}</dd>` : ""}
+          <dt>${ST === "ct" ? "Posting #" : "Sheriff #"}</dt><dd class="mono">${esc(p.sheriff_number || "—")}</dd>
         </dl></div>
         <div class="sec"><h3>Parties</h3><dl class="kv">
           ${isReo(p) ? `<dt>Owner now</dt><dd><b>${esc(titleCase(p.plaintiff) || "—")}</b><div class="note">Foreclosing lender (bought back at sale)</div></dd>
           <dt>Former owner</dt><dd>${esc(titleCase(owner) || "—")}${others ? `<div class="note">Also named: ${esc(titleCase(others))}</div>` : ""}</dd>` :
-          `<dt>Owner</dt><dd><b>${esc(titleCase(owner) || "—")}</b>${others ? `<div class="note">Also named: ${esc(titleCase(others))}</div>` : ""}</dd>
+          `<dt>Owner</dt><dd><b>${esc(titleCase(p.owner || owner) || "—")}</b>${p.owner_mailing ? `<div class="note">Mailing: ${esc(titleCase(p.owner_mailing))}</div>` : ""}${p.owner && owner && p.owner.toUpperCase() !== owner.toUpperCase() ? `<div class="note">Defendant: ${esc(titleCase(owner))}</div>` : ""}${others ? `<div class="note">Also named: ${esc(titleCase(others))}</div>` : ""}</dd>
           <dt>Lender</dt><dd>${esc(titleCase(p.plaintiff) || "—")}</dd>`}
-          <dt>Attorney</dt><dd>${esc(titleCase(p.attorney) || "—")}${p.attorney_phone ? `<div class="mono">${esc(p.attorney_phone)}${copyBtn(p.attorney_phone)}</div>` : ""}</dd>
+          <dt>${esc(p.attorney_role || "Attorney")}</dt><dd>${esc(titleCase(p.attorney) || "—")}${p.attorney_firm && !isPre(p) ? `<div>${esc(titleCase(p.attorney_firm))}</div>` : ""}${p.attorney_email && !isPre(p) ? `<div class="mono">${esc(p.attorney_email)}${copyBtn(p.attorney_email)}</div>` : ""}${p.attorney_phone ? `<div class="mono">${esc(p.attorney_phone)}${copyBtn(p.attorney_phone)}</div>` : ""}</dd>
         </dl></div>
-        <div class="sec enrich" id="enrich-sec">
+        <div class="sec enrich" id="enrich-sec"${ST !== "nj" ? " hidden" : ""}>
           <h3>Owner &amp; lender contacts</h3>
           <button class="enrich-btn" id="enrich-btn" type="button">Enrich contact info</button>
           <p class="note">Reads the county's recorded mortgages and filings for the people behind the owner and the loan.</p>
@@ -881,13 +969,16 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           ${p.calc_acre ? `<dt>Lot size</dt><dd>${(+p.calc_acre).toFixed(2)} acres</dd>` : ""}
           ${p.yr_constr ? `<dt>Year built</dt><dd>${esc(p.yr_constr)}</dd>` : ""}
           ${p.last_sale_price ? `<dt>Last sale</dt><dd>${money(p.last_sale_price)} · ${fmtDate(p.last_sale_date)}</dd>` : ""}
+          ${p.land_desc && ST !== "nj" ? `<dt>Land</dt><dd>${esc(p.land_desc)}</dd>` : ""}
+          ${p.appraised_value ? `<dt>Appraised</dt><dd>${money(p.appraised_value)}</dd>` : ""}
+          ${p.parcel_id ? `<dt>Parcel</dt><dd class="mono">${p.parcel_url ? `<a href="${esc(p.parcel_url)}" target="_blank" rel="noopener">${esc(p.parcel_id)}</a>` : esc(p.parcel_id)}</dd>` : ""}
           ${p.last_yr_tax ? `<dt>Annual taxes</dt><dd>${money(p.last_yr_tax)}</dd>` : ""}
         </dl>` : `<p class="note">${esc(p.category_reason || "Not matched to a tax record.")}</p>`}</div>
-        <div class="sec" id="records-sec"><h3>Public record history</h3><p class="note">Loading…</p></div>
+        <div class="sec" id="records-sec"${ST !== "nj" ? " hidden" : ""}><h3>Public record history</h3><p class="note">Loading…</p></div>
         <div class="sec"><h3>Status history</h3><ol class="timeline">${hist.map((h) => `<li><span>${esc(h[0])}</span><time>${fmtDate(h[1])}</time></li>`).join("") || "<li>None posted</li>"}</ol></div>
         ${p.description ? `<details><summary>Legal description</summary><p>${esc(p.description)}</p></details>` : ""}
         <div class="links">
-          ${p.detail_url ? `<a href="${esc(p.detail_url)}" target="_blank" rel="noopener">${isPre(p) ? "County clerk records" : "Sheriff listing"}</a>` : ""}
+          ${p.detail_url ? `<a href="${esc(p.detail_url)}" target="_blank" rel="noopener">${isPre(p) ? "County clerk records" : ST === "ct" ? "Court notice of sale" : ST === "ny" ? "Published notice" : "Sheriff listing"}</a>` : ""}
           <a href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener">Google Maps</a>
           ${p.lat != null ? `<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat},${p.lon}" target="_blank" rel="noopener">Street View</a>` : ""}
         </div>
@@ -895,7 +986,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       </div>`;
     $("#d-close").onclick = closeDetail;
     $("#enrich-btn").onclick = () => showContacts(p);
-    showRecords(p);
+    if (ST === "nj") showRecords(p);
     document.querySelectorAll("#detail [data-goto]").forEach((b) => b.addEventListener("click", () => select(b.dataset.goto, false)));
     $("#detail").querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => {
       const txt = b.dataset.copy;
@@ -918,7 +1009,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       /sold|purchas/i.test(p.latest_status || "") ? "Sold at sheriff sale" : /cancel|withdr|vacat|dismiss/i.test(p.latest_status || "") ? "Cancelled / withdrawn" : "Off the sale list";
     const steps = [
       { label: "Foreclosure filed", sub: lp ? `Lis pendens ${fmtDate(lp)}` : (isPre(p) ? "" : "Before sheriff list"), done: !!lp || !isPre(p) },
-      { label: "Sheriff sale list", sub: isPre(p) ? "Not yet" : p.listed ? `${p.listed_estimated ? "By " : ""}${fmtDate(p.listed)}` : "", done: !isPre(p) },
+      { label: ST === "ct" || ST === "ny" ? "Auction noticed" : "Sheriff sale list", sub: isPre(p) ? "Not yet" : p.listed ? `${p.listed_estimated ? "By " : ""}${fmtDate(p.listed)}` : "", done: !isPre(p) },
       { label: "Sale date", sub: isPre(p) ? "" : p.sale_date ? `${fmtDate(isReo(p) ? p.outcome_date : p.sale_date)}${adj ? ` · ${adj} adjournment${adj > 1 ? "s" : ""}` : ""}${bk ? " · bankruptcy" : ""}` : "", done: !isPre(p) && !!(p.sale_date || isReo(p)) },
       { label: "Outcome", sub: outcome || "Pending", done: !!outcome },
     ];
@@ -1062,6 +1153,13 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   }
 
   async function drawParcel(p) {
+    if (p.parcel_geom) {
+      if (outline) outline.remove();
+      outline = L.geoJSON({ type: "Feature", geometry: p.parcel_geom, properties: {} }, {
+        style: { color: "#ffe066", weight: 2.5, fillColor: "#ffe066", fillOpacity: 0.12, dashArray: "6 4" }, interactive: false,
+      }).addTo(map);
+      return;
+    }
     if (!p.pams_pin || DATA.sample) return;
     // Only outline a lot the filing itself names (or, with no block/lot in the filing, the address match).
     if (p.parcel_check && !["verified", "address"].includes(p.parcel_check)) { if (outline) { outline.remove(); outline = null; } return; }
@@ -1108,10 +1206,11 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
 
   async function load() {
     try {
-      const r = await fetch("data/map.json", { cache: "no-store" });
+      const r = await fetch(SC.file, { cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       return await r.json();
     } catch {
+      if (ST !== "nj") return { pending: true, generated_at: new Date().toISOString(), properties: [], alerts: [], last_run: null };
       const d = JSON.parse(document.getElementById("sample-data").textContent);
       d.sample = true;
       return d;
@@ -1119,6 +1218,11 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   }
 
   async function start() {
+    document.title = `${SC.abbr} Distress Map`;
+    $("#brand-title").textContent = `${SC.abbr} Distress Map`;
+    if (ST !== "nj") $("#brand-sub").textContent = `Commercial foreclosure auctions · ${SC.name}${ST === "ny" ? " (outside NYC)" : ""}`;
+    $("#state-pick").value = ST;
+    $("#state-pick").onchange = (e) => { location.search = "?state=" + e.target.value; };
     DATA = await load();
     // Commercial only (4A/4B/4C): vacant land and anything else unclassified stays off the map.
     const keep = (p) => p.category === "target" || (p.category === "possible" && !p.prop_class);
@@ -1132,7 +1236,9 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     renderStats(); renderFilters(); renderFoot(); refresh();
     const pts = DATA.properties.filter((p) => p.is_open && p.lat != null).map((p) => [p.lat, p.lon]);
     if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 13 });
-    if (DATA.sample) {
+    if (DATA.pending) {
+      $(".body").insertAdjacentHTML("beforeend", `<div class="sample-banner"><b>${esc(SC.name)} is being connected</b>The first scan for this state hasn't published yet. Check back after the next daily run.</div>`);
+    } else if (DATA.sample) {
       $(".body").insertAdjacentHTML("beforeend", `<div class="sample-banner"><b>Sample data</b>The live map fills in after the first daily scan.</div>`);
     } else {
       const fresh = LAST_VISIT ? DATA.alerts.filter((a) => a.ts > LAST_VISIT).length : 0;

@@ -1,0 +1,162 @@
+"""Helpers shared by the out-of-state readers."""
+from __future__ import annotations
+
+import logging
+import re
+import time
+
+import requests
+import requests.adapters
+
+log = logging.getLogger(__name__)
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+CLASS_LABELS = {"4A": "Commercial", "4B": "Industrial", "4C": "Apartments (5+ units)"}
+
+ENTITY = re.compile(r"\b(LLC|L\.L\.C|INC|CORP|CORPORATION|COMPANY|CO\.|LP|L\.P|LLP|PARTNERS|PARTNERSHIP|ASSOCIATES|"
+                    r"HOLDINGS?|PROPERTIES|REALTY|TRUST|ENTERPRISES|GROUP|VENTURES|DEVELOPMENT|MANAGEMENT|INVESTMENTS?)\b", re.I)
+
+SUFFIX = {"STREET": "ST", "AVENUE": "AVE", "AV": "AVE", "ROAD": "RD", "DRIVE": "DR", "LANE": "LN", "PLACE": "PL",
+          "BOULEVARD": "BLVD", "COURT": "CT", "TERRACE": "TER", "HIGHWAY": "HWY", "TURNPIKE": "TPKE",
+          "PARKWAY": "PKWY", "CIRCLE": "CIR", "SQUARE": "SQ", "EXTENSION": "EXT", "HEIGHTS": "HTS",
+          "NORTH": "N", "SOUTH": "S", "EAST": "E", "WEST": "W", "POINT": "PT", "TRAIL": "TRL", "PIKE": "PIKE",
+          "MOUNT": "MT", "SAINT": "ST", "CROSSING": "XING", "ROUTE": "RTE", "HILL": "HL"}
+
+
+def is_entity(name: str | None) -> bool:
+    return bool(ENTITY.search(name or ""))
+
+
+def norm_street(s: str | None) -> str:
+    """'56 Vine Street' -> '56 VINE ST' (assessor style)."""
+    s = re.sub(r"[^A-Z0-9 ]", " ", (s or "").upper())
+    words = [SUFFIX.get(w, w) for w in s.split()]
+    return " ".join(words)
+
+
+def money(text) -> float | None:
+    if text is None:
+        return None
+    m = re.search(r"\$?\s*([\d,]+(?:\.\d+)?)", str(text))
+    if not m:
+        return None
+    try:
+        return float(m.group(1).replace(",", ""))
+    except ValueError:
+        return None
+
+
+class LegacyTLS(requests.adapters.HTTPAdapter):
+    """For older court servers that only offer RSA key exchange (e.g. CT Judicial's AES256-SHA256)."""
+    @staticmethod
+    def _ctx():
+        import ssl
+        ctx = ssl.create_default_context()
+        ctx.set_ciphers("DEFAULT:AES256-SHA256:AES128-SHA256:@SECLEVEL=0")
+        return ctx
+
+    def init_poolmanager(self, *a, **k):
+        k["ssl_context"] = self._ctx()
+        return super().init_poolmanager(*a, **k)
+
+    def proxy_manager_for(self, proxy, **k):
+        k["ssl_context"] = self._ctx()
+        return super().proxy_manager_for(proxy, **k)
+
+
+class Http:
+    def __init__(self, delay: float = 0.5, timeout: int = 40, legacy_hosts: tuple = ("https://sso.eservices.jud.ct.gov",)):
+        self.s = requests.Session()
+        self.s.headers["User-Agent"] = UA
+        for h in legacy_hosts:
+            self.s.mount(h, LegacyTLS())
+        self.delay, self.timeout, self._last = delay, timeout, 0.0
+
+    def get(self, url, **kw):
+        for attempt in range(3):
+            wait = self.delay - (time.monotonic() - self._last)
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                r = self.s.get(url, timeout=self.timeout, **kw)
+                self._last = time.monotonic()
+                r.raise_for_status()
+                return r
+            except requests.RequestException as e:
+                self._last = time.monotonic()
+                if attempt == 2:
+                    raise
+                log.warning("GET %s failed (%s); retrying", url, e)
+                time.sleep(2 ** (attempt + 1))
+
+    def json(self, url, **kw):
+        return self.get(url, **kw).json()
+
+
+def arcgis_query(http: Http, url: str, where: str, fields: str = "*", geometry: bool = False, n: int = 50) -> list[dict]:
+    params = {"where": where, "outFields": fields, "returnGeometry": "true" if geometry else "false",
+              "f": "geojson" if geometry else "json", "resultRecordCount": n}
+    if geometry:
+        params["outSR"] = "4326"
+    d = http.json(url, params=params)
+    if "error" in d:
+        raise RuntimeError(f"ArcGIS error: {d['error']}")
+    if geometry:
+        return d.get("features", [])
+    return [f["attributes"] for f in d.get("features", [])]
+
+
+def _round_geom(g, nd=6):
+    if isinstance(g, (list, tuple)):
+        if g and isinstance(g[0], (int, float)):
+            return [round(g[0], nd), round(g[1], nd)]
+        return [_round_geom(x, nd) for x in g]
+    return g
+
+
+def slim_geometry(geom: dict | None, max_points: int = 400) -> dict | None:
+    """GeoJSON geometry with rounded coordinates; dropped when too detailed to embed."""
+    if not geom or not geom.get("coordinates"):
+        return None
+    flat = str(geom["coordinates"]).count("[")
+    if flat > max_points * 2:
+        return None
+    return {"type": geom["type"], "coordinates": _round_geom(geom["coordinates"])}
+
+
+def centroid(geom: dict | None) -> tuple[float, float] | None:
+    """Rough centroid (vertex average of the outer ring) as (lat, lon)."""
+    if not geom:
+        return None
+    c = geom.get("coordinates")
+    try:
+        ring = c[0][0] if geom["type"] == "MultiPolygon" else c[0] if geom["type"] == "Polygon" else [c]
+        xs = [p[0] for p in ring]; ys = [p[1] for p in ring]
+        return sum(ys) / len(ys), sum(xs) / len(xs)
+    except (TypeError, IndexError, KeyError, ZeroDivisionError):
+        return None
+
+
+STATE_BOX = {"CT": (40.9, 42.1, -73.8, -71.7), "PA": (39.7, 42.3, -80.6, -74.6), "NY": (40.4, 45.1, -79.8, -71.8),
+             "NJ": (38.8, 41.4, -75.7, -73.8)}
+
+
+def geocode(http: Http, street: str, city: str, state: str, zip_code: str = "") -> tuple[float, float] | None:
+    """US Census geocoder (free, no key); only accepts a point inside the state."""
+    if not street:
+        return None
+    addr = ", ".join(x for x in (street, city, f"{state} {zip_code}".strip()) if x)
+    try:
+        d = http.json("https://geocoding.geo.census.gov/geocoder/locations/onelineaddress",
+                      params={"address": addr, "benchmark": "Public_AR_Current", "format": "json"})
+        m = d.get("result", {}).get("addressMatches", [])
+        if not m:
+            return None
+        lat, lon = float(m[0]["coordinates"]["y"]), float(m[0]["coordinates"]["x"])
+        b = STATE_BOX.get(state)
+        if b and not (b[0] <= lat <= b[1] and b[2] <= lon <= b[3]):
+            return None
+        return round(lat, 6), round(lon, 6)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Geocode failed for %s: %s", addr, e)
+        return None
