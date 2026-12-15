@@ -476,8 +476,8 @@
    "status": "Live",
    "source": "Notices of mortgagee's sale in MA newspapers (Mass Public Notices search results) + Harmon Law Offices auction calendar. MA forecloses without a court case: notice runs 3 weeks, then an auction on site.",
    "parcels": "MassGIS statewide assessor parcels: DOR property type code (3xx commercial, 4xx industrial, 111/112 apartments), owner, assessed value, lot outline",
-   "stages": "Notices of sale (borrower, lender, often address) and scheduled auctions with dates where the auctioneer posts them",
-   "next": "Full notice text and Land Court (SCRA) filings sit behind robot checks; Commonwealth Auctions' feed refused automated access; foreclosure deeds from registries of deeds"
+   "stages": "Notices of mortgagee's sale statewide (~320 every two weeks; business borrowers kept, with lender, newspaper and date) and Harmon auction dates. Addresses come from the notice's first lines when given; otherwise the listing shows the borrower for review.",
+   "next": "Full notice text, Land Court (SCRA) filings and Commonwealth Auctions' feed are behind robot checks or refuse automated access; MassGIS owner-name search times out, so address-less notices can't be placed yet. A paid feed or a faster owner index would place them."
   }
  ]
 }
