@@ -75,8 +75,8 @@ def fetch_notices(days: int = 14, max_pages: int = 40) -> list[dict]:
         for page in range(max_pages):
             for r in parse_results(p.content()):
                 rows.setdefault(r["id"], r)
-            nxt = p.locator("a:has-text('Next'), input[value='Next'], a[id*='Next']").first
-            if not nxt.count() or not nxt.is_enabled():
+            nxt = p.locator("input[id$='btnNext']:not([disabled])").first
+            if not nxt.count():
                 break
             before = p.content()[:5000]
             try:
@@ -259,11 +259,12 @@ def run(days: int = 14) -> dict:
             elif not a and is_entity(s.get("mortgagor")):
                 add(street, town, None, None, base)
             continue
-        if is_entity(s.get("mortgagor")) and owner_lookups[0] < 60:     # owner-name searches are slow; cap them
-            owner_lookups[0] += 1
-            for a, geom in owner_parcels(http, s["mortgagor"])[:6]:
-                add(a.get("SITE_ADDR") or "", (a.get("CITY") or "").title(), a, geom,
-                    {**base, "category_reason": "Commercial parcel owned by the borrower named in the notice (match by owner name)"})
+        if is_entity(s.get("mortgagor")):
+            # No address in the visible notice text, and statewide owner-name searches time out on MassGIS:
+            # list it for review with the borrower and lender; the full notice gives the premises.
+            props.append({**base, "state": "MA", "property_id": f"ma:notice:{n['id']}",
+                          "street": f"Borrower: {s['mortgagor']}", "city": "", "muni": "", "county": "",
+                          "category_reason": "Business borrower; address is in the full notice (open the notice link)"})
     # Harmon auctions with no notice found in the search window.
     for (st, town), h in by_addr.items():
         if (h["sale_date"] or "") < today or re.search(r"cancel", h["status"] or "", re.I):
