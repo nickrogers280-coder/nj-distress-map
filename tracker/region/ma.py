@@ -73,18 +73,19 @@ def fetch_notices(days: int = 14, max_pages: int = 40) -> list[dict]:
         except Exception:  # noqa: BLE001
             pass
         for page in range(max_pages):
-            for r in parse_results(p.content()):
-                rows.setdefault(r["id"], r)
+            new = [r for r in parse_results(p.content()) if r["id"] not in rows]
+            for r in new:
+                rows[r["id"]] = r
+            if not new:
+                break                      # the page didn't advance
             nxt = p.locator("input[id$='btnNext']:not([disabled])").first
             if not nxt.count():
                 break
-            before = p.content()[:5000]
             try:
                 nxt.click()
                 p.wait_for_load_state("networkidle", timeout=90000)
+                p.wait_for_timeout(1500)
             except Exception:  # noqa: BLE001
-                break
-            if p.content()[:5000] == before:
                 break
         b.close()
     log.info("MA: %d mortgagee's sale notices", len(rows))
@@ -262,7 +263,12 @@ def run(days: int = 14) -> dict:
         if is_entity(s.get("mortgagor")):
             # No address in the visible notice text, and statewide owner-name searches time out on MassGIS:
             # list it for review with the borrower and lender; the full notice gives the premises.
-            props.append({**base, "state": "MA", "property_id": f"ma:notice:{n['id']}",
+            # A notice runs three weeks: one listing per borrower and lender.
+            nkey = re.sub(r"\W+", "", (s["mortgagor"] + "|" + (s.get("lender") or "")).lower())[:80]
+            if nkey in seen_keys:
+                continue
+            seen_keys.add(nkey)
+            props.append({**base, "state": "MA", "property_id": f"ma:notice:{nkey}",
                           "street": f"Borrower: {s['mortgagor']}", "city": "", "muni": "",
                           "county": (re.match(r"(?:the\s+)?([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:County|District)", s.get("registry") or "") or [None, ""])[1],
                           "category_reason": "Business borrower; address is in the full notice (open the notice link)"})
