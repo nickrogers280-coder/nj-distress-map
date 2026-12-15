@@ -65,7 +65,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp site/index.html _site/index.html
-          cp site/coverage.html site/coverage.json site/coverage_pa.html site/coverage_pa.json _site/
+          cp site/coverage*.html site/coverage*.json _site/
           for f in map.json leads.csv contacts.json records.json; do [ -f data/$f ] && cp data/$f _site/data/$f; done
           cp data/map_*.json _site/data/ 2>/dev/null || true
       - uses: actions/configure-pages@v5

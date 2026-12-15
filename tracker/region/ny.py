@@ -213,7 +213,8 @@ class NYParcels:
         words = [w for w in name.split() if w not in ("N", "S", "E", "W", "ST", "AVE", "RD", "DR", "LN", "BLVD", "PL", "CT", "HWY", "RTE")]
         key = max(words, key=len) if words else name.split()[0]
         safe = lambda x: x.replace("'", "''")
-        where = f"COUNTY_NAME='{safe(county)}' AND LOC_ST_NBR='{num}' AND LOC_STREET LIKE '%{safe(key)}%'"
+        cname = re.sub(r"[^A-Za-z]", "", county) if county.lower().startswith(("st", "new york")) else county   # 'StLawrence'
+        where = f"COUNTY_NAME='{safe(cname)}' AND LOC_ST_NBR='{num}' AND LOC_STREET LIKE '%{safe(key)}%'"
         try:
             feats = arcgis_query(self.http, PARCELS, where, PARCEL_FIELDS, geometry=True, n=25)
         except Exception as e:  # noqa: BLE001

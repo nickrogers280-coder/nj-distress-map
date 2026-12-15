@@ -1237,7 +1237,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     $("#brand-title").textContent = `${SC.abbr} Distress Map`;
     if (ST !== "nj") $("#brand-sub").textContent = `Commercial foreclosure auctions · ${SC.name}${ST === "ny" ? " (outside NYC)" : ""}`;
     $("#state-pick").value = ST;
-    if (ST === "pa") { const cl = document.querySelector(".cov-link"); cl.href = "coverage_pa.html"; cl.title = "Pennsylvania coverage, county by county, and PA's foreclosure steps"; }
+    if (ST !== "nj") { const cl = document.querySelector(".cov-link"); cl.href = `coverage_state.html?state=${ST}`; cl.title = `${SC.name} coverage, county by county, and how foreclosure works there`; }
     $("#state-pick").onchange = (e) => { location.search = "?state=" + e.target.value; };
     DATA = await load();
     // Commercial only (4A/4B/4C): vacant land and anything else unclassified stays off the map.

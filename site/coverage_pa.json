@@ -1009,5 +1009,18 @@
    "where": "PA",
    "what": "On hold until you've reviewed this build."
   }
- ]
+ ],
+ "layers": [
+  "Sheriff sales",
+  "Foreclosure filings",
+  "Property class",
+  "Tax claim sales",
+  "Sheriff deeds / REO"
+ ],
+ "source_columns": [
+  "Sheriff sale source",
+  "Court docket",
+  "Property class source"
+ ],
+ "how": "PA forecloses through the courts, like NJ, but the steps and records differ: the court docket (not a recorded lis pendens) is the first notice, commercial lenders often confess judgment, and the county sheriff runs the sale. Tax claim sales are a separate county track."
 }

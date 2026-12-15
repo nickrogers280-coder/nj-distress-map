@@ -64,7 +64,7 @@ td.small { font-size: 12px; color: var(--ink-2); min-width: 200px; }
 <body>
 <header>
   <div><h1>Coverage &amp; build status</h1><div class="sub" id="sub">What the NJ Distress Map covers, county by county</div></div>
-  <nav><a href="./">← Back to map</a><a href="coverage_pa.html">PA coverage</a></nav>
+  <nav><a href="./">← Back to map</a></nav>
 </header>
 <main>
   <div class="kpis" id="kpis"></div>
@@ -148,7 +148,7 @@ async function renderStates(cov) {
         n = `${open.filter((p) => p.category === "target").length} / ${open.filter((p) => p.category === "possible").length}`;
       }
     } catch {}
-    return `<tr><td class="county"><a href="./?state=${x.state.toLowerCase()}">${esc(x.name)}</a></td><td>${st(x.status)}</td><td>${esc(n || "–")}</td><td class="small">${esc(x.area)}</td><td class="small">${esc(x.source)}</td><td class="small">${esc(x.parcels)}</td><td class="small">${esc(x.stages)}</td><td class="small">${esc(x.next)}</td></tr>`;
+    return `<tr><td class="county"><a href="./?state=${x.state.toLowerCase()}">${esc(x.name)}</a><div class="small"><a href="coverage_state.html?state=${x.state.toLowerCase()}">County by county →</a></div></td><td>${st(x.status)}</td><td>${esc(n || "–")}</td><td class="small">${esc(x.area)}</td><td class="small">${esc(x.source)}</td><td class="small">${esc(x.parcels)}</td><td class="small">${esc(x.stages)}</td><td class="small">${esc(x.next)}</td></tr>`;
   }));
   document.querySelector("#states tbody").innerHTML = rows.join("");
 }

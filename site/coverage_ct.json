@@ -1,0 +1,166 @@
+{
+ "updated": "2026-12-15",
+ "state": "CT",
+ "layers": [
+  "Foreclosure auctions",
+  "Foreclosure filings / lis pendens",
+  "Property class",
+  "Tax sales",
+  "Strict foreclosure / REO"
+ ],
+ "source_columns": [
+  "Auction source",
+  "Filings source",
+  "Property class source"
+ ],
+ "how": "Connecticut forecloses through the Superior Court. The lender files a foreclosure action and records a lis pendens on the town land records. Most cases end in strict foreclosure: the judge sets a law day and, if the owner doesn't pay by then, title passes straight to the lender with no auction. Only cases the court orders sold (foreclosure by sale, usually where there's equity) go to auction, run by a court-appointed committee and posted on the Judicial Branch's pending-sales list. So the auction list is only part of CT's distress; filings and strict foreclosures need court or land-record data.",
+ "counties": [
+  {
+   "county": "Fairfield",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "Hartford",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "Litchfield",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "Middlesex",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "New Haven",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "New London",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "Tolland",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  },
+  {
+   "county": "Windham",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Foreclosure filings / lis pendens": "Blocked",
+    "Property class": "Live",
+    "Tax sales": "Research needed",
+    "Strict foreclosure / REO": "Blocked"
+   },
+   "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
+   "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
+   "class_source": "CT statewide CAMA (town assessor use codes)",
+   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+  }
+ ],
+ "stages": [
+  {
+   "name": "1. Foreclosure filed + lis pendens",
+   "what": "Lender sues in Superior Court and records a lis pendens with the town clerk.",
+   "signal": "Blocked: court search anti-bot control; town land records behind Cloudflare."
+  },
+  {
+   "name": "2. Judgment",
+   "what": "Strict foreclosure (law day) or foreclosure by sale.",
+   "signal": "Blocked (court docket)."
+  },
+  {
+   "name": "3. Foreclosure by sale",
+   "what": "Court appoints a committee, sets a sale date and posts it on the Judicial Branch pending-sales list.",
+   "signal": "Live statewide: 166 pending auctions, filtered to commercial."
+  },
+  {
+   "name": "4. Strict foreclosure / REO",
+   "what": "Title vests in the lender after the law day; certificate of foreclosure recorded on the land records.",
+   "signal": "Needs land records or a paid feed."
+  },
+  {
+   "name": "Tax sales (separate track)",
+   "what": "Town tax collectors auction property or sell tax liens.",
+   "signal": "Research needed (town by town)."
+  }
+ ],
+ "functions": [
+  {
+   "name": "CT foreclosure auctions",
+   "status": "Live",
+   "where": "Statewide",
+   "what": "Every court-ordered foreclosure sale, matched to the assessor record, filtered to commercial, industrial and 5+ unit apartments."
+  }
+ ]
+}

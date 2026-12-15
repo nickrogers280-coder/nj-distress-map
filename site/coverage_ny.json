@@ -1,0 +1,909 @@
+{
+ "updated": "2026-12-15",
+ "state": "NY",
+ "layers": [
+  "Foreclosure auctions",
+  "Lis pendens / filings",
+  "Property class",
+  "Tax foreclosure auctions",
+  "Referee deeds / REO"
+ ],
+ "source_columns": [
+  "Auction source",
+  "Filings source",
+  "Property class source"
+ ],
+ "how": "New York forecloses through the Supreme Court in each county. The lender files a summons and complaint and records a notice of pendency (NY's lis pendens) with the county clerk. After judgment of foreclosure and sale, a court-appointed referee auctions the property, usually at the courthouse, after publishing a notice of sale in a local newspaper for four weeks. Counties also run their own tax-foreclosure auctions. New York City is excluded here.",
+ "counties": [
+  {
+   "county": "Albany",
+   "note": "5 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Allegany",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Broome",
+   "note": "5 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Cattaraugus",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Cayuga",
+   "note": "51 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Chautauqua",
+   "note": "106 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Chemung",
+   "note": "3 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Chenango",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Clinton",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Columbia",
+   "note": "37 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Cortland",
+   "note": "28 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Delaware",
+   "note": "41 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Dutchess",
+   "note": "4 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Erie",
+   "note": "152 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Essex",
+   "note": "63 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Franklin",
+   "note": "9 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Fulton",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Genesee",
+   "note": "39 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Greene",
+   "note": "64 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Hamilton",
+   "note": "4 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Herkimer",
+   "note": "14 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Jefferson",
+   "note": "6 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Lewis",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Livingston",
+   "note": "35 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Madison",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Monroe",
+   "note": "9 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Montgomery",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Nassau",
+   "note": "8 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Niagara",
+   "note": "20 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Oneida",
+   "note": "75 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Onondaga",
+   "note": "17 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Ontario",
+   "note": "8 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Orange",
+   "note": "71 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Orleans",
+   "note": "50 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Oswego",
+   "note": "87 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Otsego",
+   "note": "9 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Putnam",
+   "note": "4 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Rensselaer",
+   "note": "8 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Rockland",
+   "note": "16 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "St. Lawrence",
+   "note": "6 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Saratoga",
+   "note": "20 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Schenectady",
+   "note": "4 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Schoharie",
+   "note": "57 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Schuyler",
+   "note": "16 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Seneca",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  },
+  {
+   "county": "Steuben",
+   "note": "12 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Suffolk",
+   "note": "111 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Sullivan",
+   "note": "4 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Tioga",
+   "note": "0 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Research needed",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Tompkins",
+   "note": "1 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Ulster",
+   "note": "4 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Warren",
+   "note": "50 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Washington",
+   "note": "53 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Monitor; county parcel source"
+  },
+  {
+   "county": "Wayne",
+   "note": "7 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Find this county's legal-notice newspaper or referee auction list"
+  },
+  {
+   "county": "Westchester",
+   "note": "34 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Wyoming",
+   "note": "48 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "Live",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "NYS tax parcels (public)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Yates",
+   "note": "7 foreclosure notices in 120 days on Column",
+   "status": {
+    "Foreclosure auctions": "In progress",
+    "Lis pendens / filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax foreclosure auctions": "Ready to build",
+    "Referee deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
+   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+  }
+ ],
+ "stages": [
+  {
+   "name": "1. Summons + notice of pendency",
+   "what": "Filed in Supreme Court; notice of pendency recorded with the county clerk.",
+   "signal": "Research needed county by county (NYSCEF has a robot check)."
+  },
+  {
+   "name": "2. Judgment of foreclosure and sale",
+   "what": "Court appoints a referee.",
+   "signal": "Blocked (court calendars behind a robot check)."
+  },
+  {
+   "name": "3. Notice of sale + referee auction",
+   "what": "Published 4 weeks in a newspaper, then auctioned.",
+   "signal": "Live where Column indexes the county's papers."
+  },
+  {
+   "name": "4. Referee's deed / REO",
+   "what": "Deed recorded with the county clerk.",
+   "signal": "Research needed."
+  },
+  {
+   "name": "Tax foreclosure auctions",
+   "what": "Counties sell tax-foreclosed property, many through Auctions International.",
+   "signal": "Ready to build."
+  }
+ ],
+ "functions": [
+  {
+   "name": "NY foreclosure notices",
+   "status": "Live",
+   "where": "Counties whose papers Column indexes",
+   "what": "Notices of sale parsed for court, parties, referee, judgment and auction date, matched to NYS parcels."
+  }
+ ]
+}

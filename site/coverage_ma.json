@@ -1,0 +1,250 @@
+{
+ "updated": "2026-12-15",
+ "state": "MA",
+ "layers": [
+  "Foreclosure notices / auctions",
+  "Land Court filings (SCRA)",
+  "Property class",
+  "Tax takings",
+  "Foreclosure deeds / REO"
+ ],
+ "source_columns": [
+  "Notice / auction source",
+  "Court source",
+  "Property class source"
+ ],
+ "how": "Massachusetts forecloses without a court case (power of sale). For individual borrowers the lender first files a Servicemembers (SCRA) case in Land Court; business borrowers skip it. The lender then publishes a notice of mortgagee's sale in a local newspaper once a week for three weeks, and an auctioneer sells the property on site. The foreclosure deed and affidavit are recorded at the registry of deeds. Towns can also take property for unpaid taxes (tax title).",
+ "counties": [
+  {
+   "county": "Barnstable",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Berkshire",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Bristol",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Dukes",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Essex",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Franklin",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Hampden",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Hampshire",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Middlesex",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Nantucket",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Norfolk",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Plymouth",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Suffolk",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  },
+  {
+   "county": "Worcester",
+   "status": {
+    "Foreclosure notices / auctions": "Live",
+    "Land Court filings (SCRA)": "Blocked",
+    "Property class": "Live",
+    "Tax takings": "Research needed",
+    "Foreclosure deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Mass Public Notices (mortgagee's sale notices, first lines) + Harmon auction calendar",
+   "court_source": "MassCourts (Land Court) has a captcha",
+   "class_source": "MassGIS statewide assessor parcels (DOR codes)",
+   "next": "Foreclosure deeds and tax takings from the registry of deeds"
+  }
+ ],
+ "stages": [
+  {
+   "name": "1. Land Court SCRA filing",
+   "what": "Individuals only; the earliest MA signal.",
+   "signal": "Blocked (MassCourts captcha)."
+  },
+  {
+   "name": "2. Notice of mortgagee's sale",
+   "what": "Three weeks in a local newspaper.",
+   "signal": "Live statewide (first lines of each notice)."
+  },
+  {
+   "name": "3. Auction",
+   "what": "On the premises, by a licensed auctioneer; often postponed by announcement.",
+   "signal": "Live for Harmon Law Offices' calendar."
+  },
+  {
+   "name": "4. Foreclosure deed / REO",
+   "what": "Recorded at the registry of deeds.",
+   "signal": "Research needed (21 registry districts)."
+  },
+  {
+   "name": "Tax takings (separate track)",
+   "what": "Towns record an instrument of taking for unpaid taxes.",
+   "signal": "Research needed."
+  }
+ ],
+ "functions": [
+  {
+   "name": "MA foreclosure notices",
+   "status": "Live",
+   "where": "Statewide",
+   "what": "Business-borrower notices of mortgagee's sale, matched to the borrower's commercial parcels."
+  }
+ ]
+}
