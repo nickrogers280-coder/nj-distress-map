@@ -25,7 +25,7 @@ PDFS = {
 os.makedirs("probe_out", exist_ok=True)
 only = [a for a in sys.argv[1:] if a in PAGES or a.startswith("http")] or list(PAGES)
 import requests, subprocess
-for name, url in PDFS.items():
+for name, url in (PDFS.items() if not any(a.startswith("http") for a in sys.argv[1:]) else []):
     try:
         r = requests.get(url, timeout=60, headers={"User-Agent": "NJ-Distress-Tracker/1.0"})
         open(f"probe_out/{name}.pdf", "wb").write(r.content)
@@ -38,6 +38,7 @@ with sync_playwright() as pw:
     ctx = b.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
     for name in only:
         url = PAGES.get(name, name)
+        name = re.sub(r"[^A-Za-z0-9]+", "_", name)[-80:] if name.startswith("http") else name
         p = ctx.new_page()
         try:
             r = p.goto(url, wait_until="domcontentloaded", timeout=90000)
