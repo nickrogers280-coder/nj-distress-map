@@ -122,17 +122,21 @@ class RegionDB:
             if not r["is_open"]:
                 d["outcome_status"] = d.get("latest_status")
             props.append(d)
+        pre = {p["property_id"] for p in props if p.get("stage") == "pre"}
         alerts = [dict(a) for a in self.conn.execute(
             "SELECT id, property_id, ts, kind, old_value, new_value FROM alerts WHERE state=? ORDER BY ts DESC, id DESC LIMIT 3000",
             (state,)).fetchall()]
-        runs = self.conn.execute("SELECT * FROM runs WHERE state=? ORDER BY at DESC LIMIT 10", (state,)).fetchall()
+        for a in alerts:
+            if a["kind"] == "new" and a["property_id"] in pre:
+                a["kind"] = "lis_pendens"     # a court filing, not a sheriff-sale listing
+        runs = self.conn.execute("SELECT * FROM runs WHERE state=? ORDER BY at DESC LIMIT 20", (state,)).fetchall()
         last = {}
         for r in runs:
             last.setdefault(r["source"], {"at": r["at"], "seen": r["seen"], "tracked": r["tracked"],
                                           "errors": json.loads(r["errors"] or "{}")})
         data = {"generated_at": now_iso(), "state": state, "sources": last,
                 "last_run": {"at": max((v["at"] for v in last.values()), default=None),
-                             "county_errors": {k: v["errors"] for k, v in last.items() if v["errors"]},
+                             "county_errors": {k: v for src in last.values() for k, v in (src["errors"] or {}).items()},
                              "counties": {}},
                 "properties": props, "alerts": alerts}
         counts: dict[str, int] = {}

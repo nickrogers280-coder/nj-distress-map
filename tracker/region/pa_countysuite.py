@@ -26,7 +26,7 @@ PORTALS = {
     "Lancaster": "https://portal.lancaster.pa.countysuite-azuregov.us/sheriff.salelisting",
     "Dauphin": "https://sheriffportal.dauphinc.org/SaleListing",
     "Blair": "https://sheriffsale.blairco.org/sheriff.salelisting",
-    "Butler": "https://civil.co.butler.pa.us/sheriff.salelisting",
+    # Butler (civil.co.butler.pa.us) refuses outside connections; left out until it answers.
 }
 CLOSED = re.compile(r"cancel|withdr|discontinu|satisf|bankrupt.*dismiss|vacat", re.I)
 

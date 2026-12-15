@@ -306,7 +306,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           sources: "Foreclosure notices of sale published in NY newspapers (Column public-notice search), NYS tax parcels (NYS GIS Program Office). New York City is excluded.",
           parcels: [{ url: "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query", fields: "PARCEL_ADDR,PRINT_KEY,PROP_CLASS,PRIMARY_OWNER,FULL_MARKET_VAL,MUNI_NAME", label: (a) => `${a.PARCEL_ADDR || ""}<br>${a.PRINT_KEY || ""} · Class ${a.PROP_CLASS || "?"}${a.PRIMARY_OWNER ? "<br>" + a.PRIMARY_OWNER : ""}${a.FULL_MARKET_VAL ? "<br>Market " + short$(a.FULL_MARKET_VAL) : ""}` }] },
     pa: { name: "Pennsylvania", abbr: "PA", file: "data/map_pa.json", view: [[40.35, -75.6], 9], countyWord: " Co.", sale: "Sheriff sale",
-          sources: "Philadelphia, Montgomery and Lehigh sheriff sale listings (CivilView), Philadelphia OPA property data, Montgomery and Lehigh County parcels (PASDA).",
+          sources: "County sheriff sale listings (CivilView, Bid4Assets, CountySuite portals), Court of Common Pleas foreclosure filings (Allegheny open data, Bucks prothonotary), county assessment rolls (Philadelphia OPA, Allegheny, PASDA).",
           parcels: [
             { carto: "https://phl.carto.com/api/v2/sql", label: (a) => `${a.address || ""}<br>OPA ${a.brt_id || ""}` },
             { url: "https://gis.montcopa.org/arcgis/rest/services/Parcels/Montgomery_County_Parcels/MapServer/10/query", fields: "TAXPIN,CALCACREAGE", label: (a) => `Parcel ${a.TAXPIN}${a.CALCACREAGE ? " · " + (+a.CALCACREAGE).toFixed(2) + " ac" : ""}` },
@@ -367,7 +367,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   function alertLabel(a) {
     const v = (a.new_value || "").toLowerCase();
     if (a.kind === "new") return "New listing";
-    if (a.kind === "lis_pendens") return "New lis pendens";
+    if (a.kind === "lis_pendens") return ST === "pa" ? "Foreclosure filed" : "New lis pendens";
     if (a.kind === "lp_closed") return "Lis pendens closed out";
     if (a.kind === "tax_lien") return "New tax lien";
     if (a.kind === "bankruptcy") return "Owner bankruptcy";
@@ -867,7 +867,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     } else {
       list.innerHTML = props.length ? props.map((p) => `<button class="item" data-id="${p.property_id}" aria-current="${selected === p.property_id}">
           <div class="top"><span class="addr">${esc(titleCase(p.street))}</span><span class="when">${fmtDate(isPre(p) ? p.recorded : isReo(p) ? p.outcome_date : p.sale_date)}</span></div>
-          <div class="meta">${isPre(p) ? '<span class="tag" style="--t:var(--pin-pre)">Lis pendens</span> ' : isReo(p) ? '<span class="tag" style="--t:var(--pin-reo)">REO</span> ' : ""}${esc(placeLine(p))} · ${esc(classText(p) || "Needs review")}${p.is_open || isReo(p) || isPre(p) ? "" : " · Off list"}</div>
+          <div class="meta">${isPre(p) ? `<span class="tag" style="--t:var(--pin-pre)">${ST === "pa" ? "Foreclosure filed" : "Lis pendens"}</span> ` : isReo(p) ? '<span class="tag" style="--t:var(--pin-reo)">REO</span> ' : ""}${esc(placeLine(p))} · ${esc(classText(p) || "Needs review")}${p.is_open || isReo(p) || isPre(p) ? "" : " · Off list"}</div>
           <div class="meta">${isPre(p) ? `${p.amount_label ? "Claimed" : "Mortgage"} ${short$(p.mortgage_amount)}` : ST !== "nj" && !p.upset ? `Debt ${short$(p.judgment)}` : `Upset ${short$(p.upset)}`}${p.net_value ? (p.value_label ? " · Value " : " · Assessed ") + short$(p.net_value) : ""}${p.lat == null ? " · No map location" : ""}</div>
         </button>`).join("") : `<div class="empty">No properties match these filters.</div>`;
     }
@@ -1018,7 +1018,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       isPre(p) ? (p.lp_status && p.lp_status !== "pending" ? (p.lp_closed_label || "Closed out") : null) :
       /sold|purchas/i.test(p.latest_status || "") ? "Sold at sheriff sale" : /cancel|withdr|vacat|dismiss/i.test(p.latest_status || "") ? "Cancelled / withdrawn" : "Off the sale list";
     const steps = [
-      { label: "Foreclosure filed", sub: lp ? `Lis pendens ${fmtDate(lp)}` : (isPre(p) ? "" : "Before sheriff list"), done: !!lp || !isPre(p) },
+      { label: "Foreclosure filed", sub: lp ? `${ST === "pa" ? "Filed" : "Lis pendens"} ${fmtDate(lp)}` : (isPre(p) ? "" : "Before sheriff list"), done: !!lp || !isPre(p) },
       { label: ST === "ct" || ST === "ny" ? "Auction noticed" : "Sheriff sale list", sub: isPre(p) ? "Not yet" : p.listed ? `${p.listed_estimated ? "By " : ""}${fmtDate(p.listed)}` : "", done: !isPre(p) },
       { label: "Sale date", sub: isPre(p) ? "" : p.sale_date ? `${fmtDate(isReo(p) ? p.outcome_date : p.sale_date)}${adj ? ` · ${adj} adjournment${adj > 1 ? "s" : ""}` : ""}${bk ? " · bankruptcy" : ""}` : "", done: !isPre(p) && !!(p.sale_date || isReo(p)) },
       { label: "Outcome", sub: outcome || "Pending", done: !!outcome },
