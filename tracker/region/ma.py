@@ -62,6 +62,10 @@ def fetch_notices(days: int = 14, max_pages: int = 40) -> list[dict]:
         p.locator("input[id$='btnGo']").first.click()
         p.wait_for_load_state("networkidle", timeout=90000)
         try:
+            p.wait_for_selector("input[id$='hdnPKValue']", state="attached", timeout=45000)
+        except Exception:  # noqa: BLE001
+            log.warning("MA notices: no results rendered (page length %d)", len(p.content()))
+        try:
             sel = p.locator("select[name$='ddlPerPage']").first
             if sel.count():
                 sel.select_option("50")
@@ -110,9 +114,13 @@ def fetch_harmon() -> list[dict]:
         b = pw.chromium.launch(headless=True)
         p = b.new_page()
         p.goto(HARMON, wait_until="networkidle", timeout=90000)
-        p.wait_for_timeout(3000)
         try:
-            p.select_option("select[name$='length']", "100")
+            p.wait_for_selector("table tbody tr td", timeout=45000)
+        except Exception:  # noqa: BLE001
+            log.warning("Harmon: table did not render (page length %d)", len(p.content()))
+        p.wait_for_timeout(2000)
+        try:
+            p.select_option("select[name$='length']", "100", timeout=3000)
             p.wait_for_timeout(1500)
         except Exception:  # noqa: BLE001
             pass
@@ -140,7 +148,7 @@ def fetch_harmon() -> list[dict]:
         res.append({"sale_date": datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat() if m else None,
                     "sale_time": m.group(2) if m else None, "address": addr.replace("|", ","), "auctioneer": auctioneer,
                     "status": status, "deposit": deposit, "url": r[-1]})
-    log.info("MA: %d Harmon auctions in MA", len(res))
+    log.info("MA: %d Harmon auctions in MA (of %d rows read)", len(res), len(out))
     return res
 
 
@@ -186,20 +194,30 @@ def run(days: int = 14) -> dict:
     parcels = MAParcels(http)
     errors: dict[str, str] = {}
     props: list[dict] = []
-    try:
-        harmon = fetch_harmon()
-    except Exception as e:  # noqa: BLE001
-        errors["Harmon auction calendar"] = str(e)[:200]
-        harmon = []
+    harmon = []
+    for attempt in range(2):
+        try:
+            harmon = fetch_harmon()
+        except Exception as e:  # noqa: BLE001
+            errors["Harmon auction calendar"] = str(e)[:200]
+        if harmon:
+            errors.pop("Harmon auction calendar", None)
+            break
     by_addr = {}
     for h in harmon:
         st, town = split_ma(h["address"])
         by_addr[(norm_street(st), town.upper())] = h
-    try:
-        notices = fetch_notices(days=days)
-    except Exception as e:  # noqa: BLE001
-        errors["Mass Public Notices"] = str(e)[:200]
-        notices = []
+    notices = []
+    for attempt in range(2):
+        try:
+            notices = fetch_notices(days=days)
+        except Exception as e:  # noqa: BLE001
+            errors["Mass Public Notices"] = str(e)[:200]
+        if notices:
+            errors.pop("Mass Public Notices", None)
+            break
+    if not notices and "Mass Public Notices" not in errors:
+        errors["Mass Public Notices"] = "search returned no notices"
     today = date.today().isoformat()
     seen_keys = set()
     owner_lookups = [0]
