@@ -71,3 +71,41 @@ def test_store_changes(tmp_path):
     assert kinds == ["new", "sale_date", "new", "closed"]
     out = tmp_path / "m.json"
     assert db.export("CT", out)["properties"] == 2
+
+
+def test_pa_countysuite_rows():
+    from tracker.region import pa_countysuite as cs
+    html = """<table><tr><th>Case No.</th></tr><tr> <td class="ws-nw"> 2026-SU-000864 </td> <td class="ws-w"> ROCKET MORTGAGE, LLC<br/> vs. <br/>CRAWFORD, ROBERT W. </td>
+    <td class="ws-w"> MCCALLA RAYMER<br/>445-207-4041 </td> <td class="ws-w"> 1435 ROUNDTOP ROAD<br/>LEWISBERRY, PA 17339<br/>WARRINGTON TOWNSHIP </td>
+    <td class="ta-r"> $124,036.51 </td> <td class="ws-w"> Postponed<br/>(1/18/2027) </td> <td><a href="/Sheriff.SaleListing/PropertySales/Poster/542635">x</a></td></tr></table>"""
+    r = cs.parse_rows(html)[0]
+    assert r["plaintiff"] == "ROCKET MORTGAGE, LLC" and r["defendant"] == "CRAWFORD, ROBERT W."
+    assert r["judgment"] == 124036.51 and r["status"] == "Postponed" and r["status_date"] == "2027-01-18"
+    assert r["muni"] == "WARRINGTON TOWNSHIP" and r["poster"].endswith("/542635")
+    opts = '<select class="form-control" id="SaleId" name="SaleId"><option value="181">Monday, December 7, 2026</option><option selected="selected" value="189">Monday, April 5, 2027</option></select>'
+    assert cs.sale_dates(opts) == [("181", "2026-12-07"), ("189", "2027-04-05")]
+
+
+def test_pa_bid4assets_grid():
+    from tracker.region import pa_b4a
+    html = 'x "data":{"Data":[{"AuctionID":1,"Address":"622 E GAY ST, WEST CHESTER PA 19380","IsStayed":true,"CustomStayedStatusLabel":"Stayed"}],"Total":1} y'
+    rows = pa_b4a._grid(html)
+    assert rows[0]["AuctionID"] == 1 and pa_b4a.status_of(rows[0]) == "Stayed"
+    assert pa_b4a.sale_dates('<select id="SelectedSaleDateId" name="x"><option value="">Select</option><option value="20270121">Jan</option></select>') == ["20270121"]
+
+
+def test_pa_parcel_classes():
+    from tracker.region.pa_parcels import COUNTY, PAParcels, group_for, letter_class
+    assert letter_class("C") == "Commercial" and letter_class("I") == "Industrial" and letter_class("R") == "Residential"
+    assert group_for("Commercial", "APART 5-19") == "Apartments" and group_for("Residential", "R-10") is None
+    assert PAParcels._props("Dauphin", COUNTY["Dauphin"], {"py_used_co": "C01"})["group"] == "Commercial"
+    assert PAParcels._props("Chester", COUNTY["Chester"], {"CLASS": "C", "LUC": "C-30", "LOC_ADDRES": "622 E GAY ST"})["street"] == "622 E Gay St"
+
+
+def test_allegheny_groups():
+    from tracker.region.pa_courts import allegheny_group
+    assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "HOTELS"}) == "Commercial"
+    assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "APART: 5-19 UNITS"}) == "Apartments"
+    assert allegheny_group({"CLASSDESC": "INDUSTRIAL", "USEDESC": "WAREHOUSE"}) == "Industrial"
+    assert allegheny_group({"CLASSDESC": "RESIDENTIAL", "USEDESC": "SINGLE FAMILY"}) is None
+    assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "VACANT COMMERCIAL LAND"}) is None

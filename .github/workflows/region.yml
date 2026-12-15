@@ -27,7 +27,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
       - name: Scan Connecticut, Pennsylvania and New York State
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -62,7 +64,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp site/index.html _site/index.html
-          cp site/coverage.html site/coverage.json _site/
+          cp site/coverage.html site/coverage.json site/coverage_pa.html site/coverage_pa.json _site/
           for f in map.json leads.csv contacts.json records.json; do [ -f data/$f ] && cp data/$f _site/data/$f; done
           cp data/map_*.json _site/data/ 2>/dev/null || true
       - uses: actions/configure-pages@v5

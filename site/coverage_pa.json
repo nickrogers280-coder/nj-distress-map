@@ -1,0 +1,1013 @@
+{
+ "updated": "2026-12-15",
+ "state": "PA",
+ "counties": [
+  {
+   "county": "Adams",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "In progress",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Parcel outline (PASDA)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Allegheny",
+   "status": {
+    "Sheriff sales": "Ready to build",
+    "Foreclosure filings": "Live",
+    "Property class": "Live",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Pittsburgh Legal Journal sale ads (county open-data feed stopped in 2022)",
+   "court_source": "Dept. of Court Records filings, open data with parcel # (weekly)",
+   "class_source": "County class + use code (WPRDC open data)",
+   "next": "Read sheriff sale ads from the Pittsburgh Legal Journal"
+  },
+  {
+   "county": "Armstrong",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Beaver",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Bedford",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Live",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "County land use (PASDA)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Berks",
+   "status": {
+    "Sheriff sales": "Ready to build",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Live",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County sale listing portal (sheriffsale.countyofberks.com) + RealAuction",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "County class + land use (PASDA)",
+   "next": "Build the Berks portal reader"
+  },
+  {
+   "county": "Blair",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CountySuite sheriff sale listing portal",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Bradford",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Bucks",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Live",
+    "Property class": "In progress",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "Prothonotary case search: complaints tagged COMMERCIAL + confessed judgments in foreclosure",
+   "class_source": "Parcel outline, owner, base-year value (PASDA); use codes not yet decoded",
+   "next": "Find the county's sale list (site, PDF or legal journal)"
+  },
+  {
+   "county": "Butler",
+   "status": {
+    "Sheriff sales": "Built, not yet live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Live",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CountySuite sheriff sale listing portal",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Land-use code (PASDA)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Cambria",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Cameron",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Carbon",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Centre",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Chester",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Needs decision",
+    "Property class": "Live",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "ChescoPIN subscription (paid)",
+   "class_source": "County class + land use (PASDA)",
+   "next": "Decide on a ChescoPIN subscription or paid feed"
+  },
+  {
+   "county": "Clarion",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Clearfield",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Clinton",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Columbia",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Crawford",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Cumberland",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County civil case search",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Dauphin",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Live",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CountySuite sheriff sale listing portal",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Land-use code class letter (PASDA)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Delaware",
+   "status": {
+    "Sheriff sales": "Ready to build",
+    "Foreclosure filings": "Needs decision",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Monthly PDF lists on delcopa.gov (link currently broken)",
+   "court_source": "C-Track public access requires a free account login",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Read Delaware's monthly lists once the link is restored; Register a C-Track account (you'd add the login as a GitHub secret); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Elk",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Erie",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "Prothonotary web viewer",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Fayette",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Forest",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Franklin",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "In progress",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Parcel outline + owner (PASDA), codes not yet decoded",
+   "next": "Monitor"
+  },
+  {
+   "county": "Fulton",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Greene",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Huntingdon",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Indiana",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Live",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Property type + land use (PASDA)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Jefferson",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Juniata",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Lackawanna",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Lancaster",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CountySuite sheriff sale listing portal",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Lawrence",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Lebanon",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Lehigh",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "In progress",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CivilView sheriff listing (with debt, attorney, status history)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Parcel outline only (county GIS blocks automated access)",
+   "next": "Monitor"
+  },
+  {
+   "county": "Luzerne",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Lycoming",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "Civil courts online portal",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "McKean",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Mercer",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Mifflin",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Monroe",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "C-Track docket",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Montgomery",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Blocked",
+    "Property class": "Live",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CivilView sheriff listing (with debt, attorney, status history)",
+   "court_source": "Prothonotary viewer runs a browser check on every visit",
+   "class_source": "Sheriff description + county class (PASDA)",
+   "next": "Paid data feed"
+  },
+  {
+   "county": "Montour",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Northampton",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Northumberland",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Perry",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Philadelphia",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Blocked",
+    "Property class": "Live",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CivilView sheriff listing (with debt, attorney, status history)",
+   "court_source": "FJD civil docket: reCAPTCHA + per-search fee",
+   "class_source": "OPA category (city open data)",
+   "next": "Paid data feed"
+  },
+  {
+   "county": "Pike",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Potter",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Schuylkill",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "Bid4Assets online auction storefront",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Snyder",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Somerset",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Sullivan",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Susquehanna",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Tioga",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Union",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Venango",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Warren",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Washington",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Wayne",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Westmoreland",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Research needed",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
+  },
+  {
+   "county": "Wyoming",
+   "status": {
+    "Sheriff sales": "Research needed",
+    "Foreclosure filings": "Research needed",
+    "Property class": "Live",
+    "Tax claim sales": "Research needed",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "court_source": "County prothonotary (system varies; many paid or offline)",
+   "class_source": "Property type + land use (PASDA)",
+   "next": "Find the county's sale list (site, PDF or legal journal)"
+  },
+  {
+   "county": "York",
+   "status": {
+    "Sheriff sales": "Live",
+    "Foreclosure filings": "Ready to build",
+    "Property class": "Live",
+    "Tax claim sales": "Ready to build",
+    "Sheriff deeds / REO": "Research needed"
+   },
+   "sheriff_source": "CountySuite sheriff sale listing portal",
+   "court_source": "CountySuite prothonotary case search (open)",
+   "class_source": "County class + land use (PASDA)",
+   "next": "Build the York case-search reader"
+  }
+ ],
+ "stages": [
+  {
+   "name": "1. Foreclosure filed",
+   "what": "Lender files a Complaint in Mortgage Foreclosure in the county Court of Common Pleas. The court docket is the public notice; PA has no separate lis pendens recording for most foreclosures. Residential loans need an Act 91 notice first; commercial loans don't.",
+   "signal": "Earliest public signal. Live: Allegheny, Bucks."
+  },
+  {
+   "name": "1b. Confession of judgment",
+   "what": "Many commercial notes let the lender confess judgment without a lawsuit. Judgment is entered the day it's filed, so the case can jump straight to a writ of execution.",
+   "signal": "Fast-track commercial path. Live: Bucks (confessions in mortgage foreclosure)."
+  },
+  {
+   "name": "2. Judgment",
+   "what": "Default or summary judgment fixes the amount owed (the 'debt amount' shown on sheriff lists).",
+   "signal": "Shown as the case's last docket activity."
+  },
+  {
+   "name": "3. Writ of execution",
+   "what": "Plaintiff files a praecipe for a writ; the sheriff schedules a sale, posts the property and advertises it in the county legal journal and a newspaper.",
+   "signal": "Property appears on the sheriff's sale list."
+  },
+  {
+   "name": "4. Sheriff sale",
+   "what": "Public auction (in person, or online via Bid4Assets / RealForeclose). Sales are often postponed or stayed (bankruptcy). Plaintiff can bid up to its costs ('sold to plaintiff').",
+   "signal": "Live in 26 counties (CivilView, Bid4Assets, CountySuite)."
+  },
+  {
+   "name": "5. Sheriff deed / REO",
+   "what": "The sheriff's deed is recorded with the Recorder of Deeds; if the lender bought it, it's bank-owned (REO).",
+   "signal": "Next: sale results and recorded sheriff deeds."
+  },
+  {
+   "name": "Tax claim sales (separate track)",
+   "what": "County Tax Claim Bureaus sell property with 2+ years of unpaid taxes: upset sale (usually September), judicial sale (free and clear), repository sale (unsold leftovers).",
+   "signal": "Seasonal lists, mostly posted each summer."
+  }
+ ],
+ "functions": [
+  {
+   "name": "PA sheriff sales",
+   "status": "Live",
+   "where": "Philadelphia, Montgomery, Lehigh (CivilView); 14 Bid4Assets counties; York, Lancaster, Dauphin, Blair (CountySuite)",
+   "what": "Upcoming sheriff sales on commercial, industrial and 5+ unit apartment property, with debt, plaintiff, defendant, attorney and status."
+  },
+  {
+   "name": "PA foreclosure filings (pre-foreclosure)",
+   "status": "Live",
+   "where": "Allegheny, Bucks",
+   "what": "New foreclosure cases and confessed judgments on commercial parcels, before any sheriff sale is scheduled."
+  },
+  {
+   "name": "PA property classes",
+   "status": "Live",
+   "where": "11 counties with a published class; more as parcel sources are found",
+   "what": "Each property is shown in its county's own terms (class + use code), filtered by PA's broad groups: Commercial, Industrial, Apartments."
+  },
+  {
+   "name": "Tax claim sales",
+   "status": "Ready to build",
+   "where": "Statewide (county Tax Claim Bureaus)",
+   "what": "Upset, judicial and repository sale lists for commercial parcels with 2+ years of unpaid taxes."
+  },
+  {
+   "name": "Top deals, lenders, bankruptcies, contacts",
+   "status": "Needs decision",
+   "where": "PA",
+   "what": "On hold until you've reviewed this build."
+  }
+ ]
+}

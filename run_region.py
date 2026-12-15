@@ -23,8 +23,10 @@ SITE = "https://nickrogers280-coder.github.io/nj-distress-map/"
 
 
 def sources():
-    from tracker.region import ct, pa
-    out = {"CT": [("ct_judicial", ct.run)], "PA": [("pa_civilview", pa.run)]}
+    from tracker.region import ct, pa, pa_b4a, pa_countysuite, pa_courts
+    out = {"CT": [("ct_judicial", ct.run)],
+           "PA": [("pa_civilview", pa.run), ("pa_bid4assets", pa_b4a.run), ("pa_countysuite", pa_countysuite.run),
+                  ("pa_courts", pa_courts.run)]}
     try:
         from tracker.region import ny
         out["NY"] = [("ny_notices", ny.run)]

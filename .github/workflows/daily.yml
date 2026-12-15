@@ -92,7 +92,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp site/index.html _site/index.html
-          cp site/coverage.html site/coverage.json _site/
+          cp site/coverage.html site/coverage.json site/coverage_pa.html site/coverage_pa.json _site/
           if [ -f data/map.json ]; then cp data/map.json _site/data/map.json; fi
           cp data/map_*.json _site/data/ 2>/dev/null || true
           if [ -f data/leads.csv ]; then cp data/leads.csv _site/data/leads.csv; fi

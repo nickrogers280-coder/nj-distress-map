@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "counties": [
   {
    "county": "Atlantic",
@@ -452,12 +452,12 @@
   {
    "state": "PA",
    "name": "Pennsylvania",
-   "area": "Philadelphia, Montgomery, Lehigh",
+   "area": "26 counties with sheriff sales; foreclosure filings in Allegheny and Bucks (see PA coverage)",
    "status": "Live",
    "source": "County sheriff sale listings on CivilView (same system as most NJ sheriffs)",
-   "parcels": "Philadelphia OPA (class, owner, market value, lot outline); Montgomery and Lehigh parcel outlines",
-   "stages": "Sheriff sales incl. tax sales, postponements, debt amounts",
-   "next": "Bucks, Chester, Delaware, Allegheny sheriffs (own sites; Bid4Assets for some)"
+   "parcels": "Each county's own class: Philadelphia OPA, Allegheny, and county parcel rolls via PASDA",
+   "stages": "Foreclosure filings (court docket), confessed judgments, sheriff sales",
+   "next": "Berks, Delaware and Allegheny sheriff lists; York court filings; tax claim sales"
   },
   {
    "state": "NY",
