@@ -1,4 +1,4 @@
-name: CT / PA / NY distress tracker
+name: CT / PA / NY / MA distress tracker
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
     - cron: "7 13 * * *"
   workflow_dispatch:
     inputs:
-      states: {description: "States to scan (space separated)", default: "CT PA NY"}
+      states: {description: "States to scan (space separated)", default: "CT PA NY MA"}
 
 permissions:
   contents: write
@@ -30,7 +30,8 @@ jobs:
       - run: |
           pip install -r requirements.txt
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
-      - name: Scan Connecticut, Pennsylvania and New York State
+          pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
+      - name: Scan Connecticut, Pennsylvania, New York State and Massachusetts
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -38,7 +39,7 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
-        run: python run_region.py --states ${{ inputs.states || 'CT PA NY' }}
+        run: python run_region.py --states ${{ inputs.states || 'CT PA NY MA' }}
       - name: Commit updated data
         if: always()
         run: |

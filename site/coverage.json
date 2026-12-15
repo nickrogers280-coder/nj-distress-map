@@ -445,7 +445,7 @@
    "area": "All 169 towns",
    "status": "Live",
    "source": "CT Judicial Branch pending foreclosure sales (every court-ordered auction, statewide)",
-   "parcels": "CT statewide CAMA + parcel layer: owner, use code, assessment, lot outline",
+   "parcels": "CT statewide CAMA: state use code + assessor description (shown in CT's own terms), owner, assessed and appraised value, lot outline",
    "stages": "Scheduled auctions (court notice, committee, bid deposit)",
    "next": "Lis pendens from town clerk land records (each town runs its own system)"
   },
@@ -468,6 +468,16 @@
    "parcels": "NYS tax parcels (class, owner, full market value, lot outline) in the 38 counties that publish them; Nassau and some upstate counties don't",
    "stages": "Scheduled referee auctions (index #, referee, plaintiff's attorney, judgment)",
    "next": "Court auction calendars sit behind a 'verify you are human' check; a paid feed would add them and lis pendens"
+  },
+  {
+   "state": "MA",
+   "name": "Massachusetts",
+   "area": "Statewide (all 351 cities and towns)",
+   "status": "Live",
+   "source": "Notices of mortgagee's sale in MA newspapers (Mass Public Notices search results) + Harmon Law Offices auction calendar. MA forecloses without a court case: notice runs 3 weeks, then an auction on site.",
+   "parcels": "MassGIS statewide assessor parcels: DOR property type code (3xx commercial, 4xx industrial, 111/112 apartments), owner, assessed value, lot outline",
+   "stages": "Notices of sale (borrower, lender, often address) and scheduled auctions with dates where the auctioneer posts them",
+   "next": "Full notice text and Land Court (SCRA) filings sit behind robot checks; Commonwealth Auctions' feed refused automated access; foreclosure deeds from registries of deeds"
   }
  ]
 }

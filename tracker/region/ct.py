@@ -273,6 +273,17 @@ def run(http: Http | None = None, limit_towns: list[str] | None = None) -> dict:
         if cama:
             p.update({k: v for k, v in _cama_props(cama).items() if v not in (None, "")})
             p["muni"] = cama.get("Town_Name") or p["muni"]
+        # Connecticut's own terms: the state use-code group and the assessor's description.
+        code = str((cama or {}).get("State_Use") or "").split(".")[0].lstrip("0")
+        ct_group = {"2": "Commercial", "3": "Industrial", "1": "Residential", "4": "Public utility", "5": "Vacant land",
+                    "6": "Use assessment"}.get(code[:1]) if code else None
+        p.update({"pa_group": {"4A": "Commercial", "4B": "Industrial", "4C": "Apartments"}.get(cls or "", ""),
+                  "prop_class": ct_group or ("Mixed use" if "mixed" in (r["sale_type"] or "").lower() else None),
+                  "class_label": f"{code} {(cama or {}).get('State_Use_Description') or ''}".strip() if cama else (r["sale_type"].title() or None),
+                  "class_system": "Connecticut state use code (town assessor, via CT GIS Office CAMA)" if cama else "Court notice sale type"})
+        if cama and cama.get("Appraised_Land") is not None:
+            p["appraised_value"] = (cama.get("Appraised_Land") or 0) + (cama.get("Appraised_Building") or 0) + (cama.get("Appraised_Outbuilding") or 0)
+            p["value_label"] = "Assessed value (70% of appraisal)"
         g = slim_geometry(geom)
         c = centroid(geom)
         if c:

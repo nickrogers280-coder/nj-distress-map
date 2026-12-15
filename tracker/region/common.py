@@ -137,7 +137,7 @@ def centroid(geom: dict | None) -> tuple[float, float] | None:
         return None
 
 
-STATE_BOX = {"CT": (40.9, 42.1, -73.8, -71.7), "PA": (39.7, 42.3, -80.6, -74.6), "NY": (40.4, 45.1, -79.8, -71.8),
+STATE_BOX = {"MA": (41.2, 42.9, -73.6, -69.9), "CT": (40.9, 42.1, -73.8, -71.7), "PA": (39.7, 42.3, -80.6, -74.6), "NY": (40.4, 45.1, -79.8, -71.8),
              "NJ": (38.8, 41.4, -75.7, -73.8)}
 
 
@@ -159,4 +159,17 @@ def geocode(http: Http, street: str, city: str, state: str, zip_code: str = "") 
         return round(lat, 6), round(lon, 6)
     except Exception as e:  # noqa: BLE001
         log.warning("Geocode failed for %s: %s", addr, e)
+        return None
+
+
+def county_at(http: Http, lat: float, lon: float) -> str | None:
+    """County name for a point (US Census geographies lookup)."""
+    try:
+        d = http.json("https://geocoding.geo.census.gov/geocoder/geographies/coordinates",
+                      params={"x": lon, "y": lat, "benchmark": "Public_AR_Current", "vintage": "Current_Current",
+                              "layers": "Counties", "format": "json"})
+        c = d["result"]["geographies"].get("Counties") or []
+        return c[0]["BASENAME"] if c else None
+    except Exception as e:  # noqa: BLE001
+        log.warning("County lookup failed for %s,%s: %s", lat, lon, e)
         return None

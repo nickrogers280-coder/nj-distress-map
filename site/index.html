@@ -252,6 +252,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       <option value="ny">New York State</option>
       <option value="pa">Pennsylvania</option>
       <option value="ct">Connecticut</option>
+      <option value="ma">Massachusetts</option>
     </select>
     <div class="stats" id="stats"></div>
     <a class="cov-link" href="coverage.html" title="What the map covers, county by county, and what's being built">Coverage</a>
@@ -315,6 +316,9 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           sources: "CT Judicial Branch pending foreclosure sales (every court-ordered auction statewide), CT statewide CAMA + parcel layer (CT GIS Office).",
           parcels: [{ url: "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/ArcGIS/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0/query", fields: "Location,Town_Name,Owner,State_Use_Description,Assessed_Total", label: (a) => `${a.Location || ""}, ${a.Town_Name || ""}<br>${a.State_Use_Description || ""}${a.Owner ? "<br>" + a.Owner : ""}${a.Assessed_Total ? "<br>Assessed " + short$(a.Assessed_Total) : ""}` }] },
   };
+  STATES.ma = { name: "Massachusetts", abbr: "MA", file: "data/map_ma.json", view: [[42.25, -71.8], 8], countyWord: " Co.", sale: "Foreclosure auction",
+    sources: "Notices of mortgagee's sale published in MA newspapers (Mass Public Notices search results), Harmon Law Offices auction calendar, MassGIS statewide assessor parcels (DOR property type codes).",
+    parcels: [{ url: "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer/0/query", fields: "SITE_ADDR,CITY,USE_CODE,USE_DESC,OWNER1,TOTAL_VAL", label: (a) => `${a.SITE_ADDR || ""}, ${a.CITY || ""}<br>${a.USE_CODE || ""} ${a.USE_DESC || ""}${a.OWNER1 ? "<br>" + a.OWNER1 : ""}${a.TOTAL_VAL ? "<br>Assessed " + short$(a.TOTAL_VAL) : ""}` }] };
   const ST = (() => {
     const q = new URLSearchParams(location.search).get("state") || location.hash.replace("#", "");
     const k = String(q || "").toLowerCase();
@@ -328,7 +332,8 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   ];
   // Outside NJ, listings the court or sheriff calls commercial but the assessor doesn't confirm are shown for review.
   // Pennsylvania is listed in its own terms (county class + use), filtered by PA's broad assessment groups.
-  if (ST === "pa") TYPES.splice(0, TYPES.length,
+  const NATIVE = ["pa", "ct", "ma"].includes(ST);   // states listed in their own classification terms
+  if (NATIVE) TYPES.splice(0, TYPES.length,
     { key: "Commercial", label: "Commercial", c: "var(--pin)" },
     { key: "Industrial", label: "Industrial", c: "var(--pin)" },
     { key: "Apartments", label: "Apartments (5+ units)", c: "var(--pin)" });
@@ -395,9 +400,9 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const days = Math.floor((NOW - new Date(ts)) / 864e5);
     return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days + "d ago";
   };
-  const typeKey = (p) => (ST === "pa" ? p.pa_group || "" : p.category === "land" ? "1" : p.prop_class || "");
+  const typeKey = (p) => (NATIVE ? p.pa_group || "" : p.category === "land" ? "1" : p.prop_class || "");
   // How the class reads in the list and tags: NJ "Commercial · 4A"; PA "Mixed Use · Store W/Dwelling" (the county's own terms).
-  const classText = (p) => ST === "pa" ? [p.prop_class, p.class_label].filter(Boolean).join(" · ") : p.class_label;
+  const classText = (p) => NATIVE ? [p.prop_class, p.class_label].filter(Boolean).join(" · ") : p.class_label;
   const firstDefendant = (d) => String(d || "").split(/;|\bET\.?\s*ALS?\b|\bA\/K\/A\b/i)[0].trim();
 
   function visible(p) {
@@ -913,7 +918,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const lotList = p.lots && p.lots.length > 1 ? `Lots ${p.lots.join(", ")}` : `Lot ${p.lot}`;
     const bl = p.block ? `Block ${p.block} · ${lotList}${p.qual ? " · " + p.qual : ""}` : "";
     const ll = p.lat != null ? `${p.lat},${p.lon}` : encodeURIComponent(`${p.street}, ${p.city || p.muni || ""}, ${SC.abbr}`);
-    const catTag = ST === "pa"
+    const catTag = NATIVE
       ? `<span class="tag" style="--t:var(--pin)">${esc(p.prop_class || "Needs review")}</span>${p.class_label ? `<span class="tag" style="--t:var(--pin)">${esc(p.class_label)}</span>` : ""}`
       : `<span class="tag" style="--t:${p.category === "land" ? "var(--pin-land)" : "var(--pin)"}">${esc(p.class_label)}${p.prop_class ? " · " + esc(p.prop_class) : ""}</span>`;
     $("#detail").innerHTML = `

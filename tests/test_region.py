@@ -109,3 +109,20 @@ def test_allegheny_groups():
     assert allegheny_group({"CLASSDESC": "INDUSTRIAL", "USEDESC": "WAREHOUSE"}) == "Industrial"
     assert allegheny_group({"CLASSDESC": "RESIDENTIAL", "USEDESC": "SINGLE FAMILY"}) is None
     assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "VACANT COMMERCIAL LAND"}) is None
+
+
+def test_ma_classes_and_notices():
+    from tracker.region.ma import parse_snippet, parse_results, split_ma
+    from tracker.region.ma_parcels import ma_group
+    assert ma_group("3400") == ("Commercial", "Commercial") and ma_group("1120") == ("Apartments", "Residential")
+    assert ma_group("4010")[0] == "Industrial" and ma_group("3900")[0] is None and ma_group("1010")[0] is None
+    assert ma_group("0130") == ("Commercial", "Mixed use")
+    s = parse_snippet("NOTICE OF MORTGAGEE’S SALE OF REAL ESTATE Premises: 37 Chilmark Street, Worcester, MA 01604 By virtue and in "
+                      "execution of the Power of Sale contained in a certain mortgage given by ABC Realty LLC to Rockland Trust Company, dated")
+    assert s["premises"] == "37 Chilmark Street, Worcester" and s["mortgagor"] == "ABC Realty LLC" and s["lender"] == "Rockland Trust Company"
+    assert split_ma("6 State Street Wilmington") == ("6 State Street", "Wilmington")
+    html = ('<input type="hidden" name="x$hdnPKValue" id="y_hdnPKValue" value="939167"></td> <td><div class="left"><strong>Worcester '
+            'Telegram &amp; Gazette</strong><br> Monday, December 14, 2026</div></td></tr><tr><td colspan="3" class="b"> NOTICE OF '
+            'MORTGAGEE’S SALE <em>click \'view\' to open the full text.</em></td>')
+    r = parse_results(html)[0]
+    assert r["id"] == "939167" and r["published"] == "2026-12-14" and r["publication"] == "Worcester Telegram & Gazette"
