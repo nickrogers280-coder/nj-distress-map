@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import tempfile
 from datetime import datetime
+from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
@@ -311,6 +312,131 @@ class OceanReader:
         return []
 
 
+# ---------------------------------------------------------------- Somerset and Mercer (read in a browser)
+
+SOMERSET_URL = "https://www.somersetcountynj.gov/government/elected-officials/sheriff-s-office/divisions/sheriff-sales"
+MERCER_URL = "https://www.mercercounty.org/government/sheriff-/informational/sheriff-s-foreclosure-sale"
+LISTS_DIR = Path(__file__).resolve().parent.parent / "data" / "county_lists"
+MAX_AGE_DAYS = 5       # weekday reads: allows a weekend plus a missed day or two
+_DONE = re.compile(r"^(cancel|settled|redee|redempt|reinstated|sold|minimum bid|vacated|dismissed|withdrawn)", re.I)
+
+
+def list_status(raw: str) -> str:
+    s = clean(raw)
+    if re.match(r"^sold\b.*\bto plaintiff\b", s, re.I):
+        m = re.search(r"\$[\d,.]*\d", s)
+        return "Sold to Plaintiff" + (f" for {m.group(0)}" if m else "")
+    if re.match(r"^sold\b", s, re.I):
+        m = re.search(r"\$[\d,.]*\d", s)
+        return "Sold to 3rd Party Purchaser" + (f" for {m.group(0)}" if m else "")
+    if re.match(r"^cancel", s, re.I):
+        return "Cancelled"
+    if re.search(r"bankr", s, re.I):
+        return "Bankruptcy Hold"
+    return s
+
+
+def _short_date(text: str) -> str | None:
+    """'01/05/27' or '01/05/2027' -> '2027-01-05'; Somerset's '00/00/00' (no date set) -> None."""
+    m = re.match(r"^(\d\d)/(\d\d)/(\d\d)$", clean(text))
+    return parse_date(f"{m.group(1)}/{m.group(2)}/20{m.group(3)}") if m else parse_date(text)
+
+
+def parse_somerset(doc: dict, cid: int = 103) -> list[tuple[ListingRow, SaleDetail]]:
+    out = []
+    for num, (raw_date, raw) in doc["sales"].items():
+        done = bool(_DONE.match(raw))
+        held = raw.lower().startswith("[bankruptcy]")
+        status = list_status(raw) if done else ("Bankruptcy Hold" if held else "Scheduled")
+        listed = "" if done else clean(re.sub(r"^\[[^\]]*\]", "", raw))
+        ad = doc.get("ads", {}).get(num) or {}
+        sale_date = _short_date(raw_date)
+        street, _, town = listed.rpartition(",")
+        if not street:
+            street, town = listed or ad.get("street", ""), ""
+        # The list uses mailing names ("Somerset", "Belle Mead"); the ad names the municipality.
+        city = re.sub(r"^(township|borough|town|city|village) of ", "", ad.get("town", ""), flags=re.I) or clean(town)
+        street = clean(re.split(r"\s(?:a/?k/?a|f/?k/?a)\s", street, flags=re.I)[0])
+        det = SaleDetail(
+            property_id=f"{cid}-{num}", county="Somerset", sheriff_number=num, court_case=ad.get("docket", ""),
+            sale_date=sale_date, plaintiff=ad.get("plaintiff", ""), defendant=ad.get("defendant", ""),
+            address=f"{street}, {clean(town) or city}".strip(", "), street=street, city=city.upper(),
+            judgment=parse_money(ad.get("judgment")), upset=parse_money(ad.get("upset")),
+            attorney=ad.get("attorney", ""), status_history=[(status, sale_date)],
+            parcel_text=f"Block {ad['block']} Lot {ad['lot']}" if ad.get("block") and ad.get("lot") else "",
+            extra={"source_url": SOMERSET_URL})
+        out.append((ListingRow(property_id=det.property_id, county_id=cid, sheriff_number=num, sale_date=sale_date,
+                               status=status, address=street, plaintiff=det.plaintiff, defendant=det.defendant), det))
+    return out
+
+
+def parse_mercer(doc: dict, cid: int = 101) -> list[tuple[ListingRow, SaleDetail]]:
+    out = []
+    for num, r in doc["sales"].items():
+        # Mercer doesn't say who bought, so a sale here never counts as bank-owned; the state's deed
+        # records settle that later.
+        raw = clean(r["status"])
+        status = re.sub(r"^sold\b\s*", "Sold, buyer not stated ", raw, flags=re.I).strip() if re.match(r"sold\b", raw, re.I) else list_status(raw)
+        sale_date = parse_date(r["date"])
+        m = re.match(r"^(.*?),?\s*(?:NJ|NEW JERSEY)\s*(\d{5})?", clean(r["address"]), re.I)
+        place, zipc = (m.group(1), m.group(2) or "") if m else (clean(r["address"]), "")
+        place = re.sub(r"\s+TRENTON \((.+?)\)$", r" \1", place, flags=re.I)      # "TRENTON (HAMILTON TWP)"
+        town = re.search(r"\s((?:EAST |WEST )?(?:WINDSOR|TRENTON|HAMILTON|EWING|LAWRENCE(?:VILLE)?|PRINCETON|HOPEWELL|"
+                         r"HIGHTSTOWN|PENNINGTON|ROBBINSVILLE|MERCERVILLE)(?: TOWNSHIP| TWP\.?| BOROUGH)?)$", place, re.I)
+        city = town.group(1) if town else ""
+        street = place[:town.start()].strip(" ,") if town else place
+        det = SaleDetail(
+            property_id=f"{cid}-{num}", county="Mercer", sheriff_number=num, court_case=r["docket"], sale_date=sale_date,
+            plaintiff=r["plaintiff"], defendant=r["defendant"], address=clean(r["address"]), street=street,
+            city=city.upper(), zip=zipc, upset=parse_money(r["upset"]), attorney_phone=r["phone"],
+            status_history=[(status, sale_date)], extra={"source_url": MERCER_URL})
+        out.append((ListingRow(property_id=det.property_id, county_id=cid, sheriff_number=num, sale_date=sale_date,
+                               status=status, address=street, plaintiff=det.plaintiff, defendant=det.defendant), det))
+    return out
+
+
+class BrowserListReader:
+    """A list that was read in a browser and committed to data/county_lists/<county>.json."""
+
+    def __init__(self, cid: int, name: str, parse, directory: Path | None = None, today=None):
+        self.cid, self.name, self.parse = cid, name, parse
+        self.path = (directory or LISTS_DIR) / f"{name.lower()}.json"
+        self.today = today or datetime.now().date()
+
+    def _all(self):
+        if not self.path.exists():
+            raise LookupError(f"{self.name}: the list has not been read yet")
+        doc = json.loads(self.path.read_text())
+        age = (self.today - datetime.fromisoformat(doc["read_at"]).date()).days
+        if age > MAX_AGE_DAYS:
+            raise LookupError(f"{self.name}: the list was last read {age} days ago")
+        return self.parse(doc), doc
+
+    def _is_open(self, row, doc) -> bool:
+        if _DONE.match(row.status or ""):
+            return False
+        if self.cid == 103:      # without its ad a sale has no block/lot or parties; wait until it's read
+            return row.sheriff_number in doc.get("ads", {})
+        if row.status == "Bankruptcy Hold":
+            return True
+        return bool(row.sale_date and row.sale_date >= self.today.isoformat())
+
+    def open(self):
+        pairs, doc = self._all()
+        rows = [(r, d) for r, d in pairs if self._is_open(r, doc)]
+        if not rows:
+            raise LookupError(f"{self.name}: no upcoming sales on the county's list (posted {doc.get('updated') or 'date unknown'})")
+        return rows
+
+    def sold(self):
+        """Outcomes, for sales whose address is known (Somerset drops the address once a sale is over)."""
+        try:
+            pairs, _ = self._all()
+        except LookupError:
+            return []
+        return [(r, d) for r, d in pairs if _DONE.match(r.status or "") and d.street]
+
+
 # ---------------------------------------------------------------- router
 
 class SheriffRouter:
@@ -355,9 +481,10 @@ class SheriffRouter:
         return url or CivilViewClient.listing_url(rec)
 
 
-READER_URLS: dict[int, str] = {102: OCEAN_PAGE, 104: SUSSEX_URL, 105: WARREN_URL}
+READER_URLS: dict[int, str] = {101: MERCER_URL, 102: OCEAN_PAGE, 103: SOMERSET_URL, 104: SUSSEX_URL, 105: WARREN_URL}
 
 
 def default_readers() -> dict:
     f = Fetcher()
-    return {102: OceanReader(f), 104: SussexReader(f), 105: WarrenReader(f)}
+    return {101: BrowserListReader(101, "Mercer", parse_mercer), 102: OceanReader(f),
+            103: BrowserListReader(103, "Somerset", parse_somerset), 104: SussexReader(f), 105: WarrenReader(f)}

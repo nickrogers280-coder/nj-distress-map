@@ -28,10 +28,11 @@ CIVILVIEW_NJ = {
 
 DEFAULT_ENABLED = [cid for cid in CIVILVIEW_NJ if cid != 85]
 
-NOT_ON_CIVILVIEW = ["Mercer", "Somerset"]   # their sites block automated readers
+# Mercer and Somerset refuse cloud servers. A scheduled Claude task reads both lists in Nick's own
+# Chrome and commits them to data/county_lists/ (see tools/county_lists.js, tools/import_county_list.py).
 
 # Counties read from their own sheriff sites (tracker/sheriffs.py); IDs are ours, above 100.
-OWN_SITES = {102: "Ocean", 104: "Sussex", 105: "Warren"}
+OWN_SITES = {101: "Mercer", 102: "Ocean", 103: "Somerset", 104: "Sussex", 105: "Warren"}
 ALL_COUNTIES = {**CIVILVIEW_NJ, **OWN_SITES}
 DEFAULT_ENABLED = DEFAULT_ENABLED + list(OWN_SITES)
 

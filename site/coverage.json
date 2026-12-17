@@ -151,9 +151,9 @@
     "Tax liens": "Live",
     "Contacts": "Live"
    },
-   "sheriff_source": "Sheriff's PDF list \u2014 site blocks automated access",
+   "sheriff_source": "Sheriff's PDF list, checked on weekdays through Nick's Chrome; the county last updated it Aug 20, 2026",
    "clerk": "NewVision public search \u2014 open index with block, lot, address",
-   "next": "Add contact enrichment"
+   "next": "Sales start flowing when the county posts a new list"
   },
   {
    "county": "Middlesex",
@@ -242,16 +242,16 @@
   {
    "county": "Somerset",
    "status": {
-    "Sheriff sales": "Blocked",
+    "Sheriff sales": "Live",
     "Bank-owned (REO)": "Live",
     "Parcel pins": "Live",
     "Lis pendens": "Blocked",
     "Tax liens": "Blocked",
     "Contacts": "Blocked"
    },
-   "sheriff_source": "Sheriff's web table \u2014 site blocks automated access",
+   "sheriff_source": "Sheriff's web table and sale ads, read on weekdays through Nick's Chrome (the site refuses cloud servers)",
    "clerk": "Acclaim \u2014 Cloudflare robot check",
-   "next": "Sheriff list viewable by hand; records need a paid feed"
+   "next": "Records need a paid feed"
   },
   {
    "county": "Sussex",
@@ -397,10 +397,10 @@
   },
   {
    "name": "Sheriff-sale readers: Mercer, Somerset",
-   "status": "Blocked",
+   "status": "In progress",
    "priority": "Medium",
    "where": "2 counties",
-   "what": "Both sites block automated access; viewable by hand."
+   "what": "Read through Nick's Chrome on weekdays. Somerset is live. Mercer is checked each time but the county's list hasn't changed since Aug 20, 2026."
   },
   {
    "name": "Clerk records: Bergen, Morris, Middlesex, Atlantic, Ocean, Sussex, Somerset, Warren",
