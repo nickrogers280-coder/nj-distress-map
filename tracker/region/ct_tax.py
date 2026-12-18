@@ -11,7 +11,6 @@ properties (or business-owned unmatched ones, for review) are kept.
 """
 from __future__ import annotations
 
-import io
 import logging
 import re
 from datetime import datetime
@@ -88,9 +87,13 @@ def parse_notice(text: str) -> dict:
 
 
 def _pdf_text(data: bytes) -> str:
-    import pdfplumber
-    with pdfplumber.open(io.BytesIO(data)) as pdf:
-        return "\n".join((p.extract_text() or "") for p in pdf.pages[:2])
+    """pdftotext (poppler, installed on the runner), first two pages."""
+    import subprocess
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(data)
+        f.flush()
+        return subprocess.run(["pdftotext", "-l", "2", f.name, "-"], capture_output=True, text=True, timeout=60).stdout
 
 
 def parcel_at(http: Http, lat: float, lon: float) -> tuple[dict | None, dict | None]:

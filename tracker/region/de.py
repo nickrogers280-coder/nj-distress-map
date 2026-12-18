@@ -261,7 +261,7 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
             p.update({k: v for k, v in d.items() if k not in ("address_detail", "street_d", "sale_date_detail", "township", "parcel_text")
                       and v not in (None, "", [])})
             if not p.get("judgment"):          # Delaware listings rarely post the judgment; 0 means "not given"
-                p.pop("judgment", None)
+                p["judgment"] = None
             p.update({k: v for k, v in extra.items() if v not in (None, "", [])})
             if re.search(r"county|tax|sewer|monition", p.get("plaintiff") or "", re.I) and not re.search(r"bank|mortgage|trust|loan|credit", p.get("plaintiff") or "", re.I):
                 p["sale_kind"] = "Tax / county lien sale"
