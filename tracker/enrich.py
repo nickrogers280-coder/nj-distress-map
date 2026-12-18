@@ -452,6 +452,23 @@ def mark_co_mortgagors(d: dict) -> None:
                 people.append(e)
             e["role"] = "Co-mortgagor with the owner (likely principal or guarantor)"
     # Signers read off the mortgage itself ("By: Avrohom P. Green, Manager") are the strongest source.
+    # OCR can garble a name crossed by the signature ("AvrohonrP. Green"): snap it to the clerk-index spelling.
+    import difflib
+    clean, seen_names = [], set()
+    for sgn in o.get("signers") or []:
+        nm = sgn.get("name") or ""
+        best = difflib.get_close_matches(nm, list(by_name), n=1, cutoff=0.8)
+        if best:
+            sgn = {**sgn, "name": best[0]}
+        if sgn["name"] not in seen_names:
+            seen_names.add(sgn["name"])
+            clean.append(sgn)
+    o["signers"] = clean
+    for doc in d.get("documents") or []:
+        for sgn in doc.get("signers") or []:
+            best = difflib.get_close_matches(sgn.get("name") or "", list(by_name), n=1, cutoff=0.8)
+            if best:
+                sgn["name"] = best[0]
     for sgn in o.get("signers") or []:
         e = by_name.get(sgn.get("name"))
         if e is not None:
