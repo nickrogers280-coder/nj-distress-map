@@ -18,7 +18,7 @@ TITLES = (
     "General Partner|Managing Partner|Partner|Principal|Owner|Authorized Signatory|Authorized Representative|"
     "Officer|Director|Trustee"
 )
-_NAME = r"([A-Z][A-Za-z.'\-]+(?:\s+[A-Z][A-Za-z.'\-]*){1,3})"
+_NAME = r"([A-Z][A-Za-z.'\-]+(?:[ \t]+[A-Z][A-Za-z.'\-]*){1,3})"   # one line: a signature scrawl above stays out
 # "John Adams, Member of 1221 Bloomfield LLC" / "John Adams, as Managing Member of ..."
 _SIGNER_RE = re.compile(_NAME + r",?\s+(?:as\s+(?:its\s+)?|its\s+)?(" + TITLES + r")\b(?:\s+(?:of|for)\s+([^\n,;]{3,80}))?")
 # "Name: John Adams\nTitle: Managing Member"
