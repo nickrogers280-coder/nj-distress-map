@@ -91,6 +91,9 @@ def main(argv=None) -> int:
                 db.log_run(st, name, ts, 0, 0, {"fatal": str(e)[:300]})
                 continue
             log.info("%s %s: %d placed by address", st, name, fill_locations(r["properties"], st, http))
+            if st == "PA":
+                from tracker.region.pa_snap import snap_all
+                log.info("%s %s: %d put on their parcel", st, name, snap_all(http, r["properties"]))
             stats = db.merge(st, name, r["properties"], ts, complete=not r["errors"] or len(r["errors"]) < 3)
             db.log_run(st, name, ts, r["seen"], len(r["properties"]), r["errors"])
             log.info("%s %s: seen %d, tracked %d, %s, errors %s", st, name, r["seen"], len(r["properties"]), stats, r["errors"])
