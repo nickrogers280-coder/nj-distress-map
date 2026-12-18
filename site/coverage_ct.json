@@ -18,7 +18,7 @@
   {
    "county": "Fairfield",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -27,13 +27,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Hartford",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -42,13 +42,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Litchfield",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -57,13 +57,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Middlesex",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -72,13 +72,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "New Haven",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -87,13 +87,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "New London",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -102,13 +102,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Tolland",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -117,13 +117,13 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Windham",
    "status": {
-    "Foreclosure auctions": "Live",
+    "Foreclosure auctions": "Blocked",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
     "Tax sales": "Partial",
@@ -132,7 +132,7 @@
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "next": "CT Judicial Branch Civil Database daily download ($720/yr license, jud.ct.gov/publicdata) would cover every foreclosure filing, commercial flag, strict foreclosures and auctions; the court website terms bar automated reading without it",
    "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   }
  ],
