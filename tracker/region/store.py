@@ -66,8 +66,8 @@ class RegionDB:
                 p = {**p, "first_seen": ts}
                 self.conn.execute("INSERT INTO props VALUES (?,?,?,?,?,?,?,?,?)",
                                   (pid, state, source, p["category"], 1, ts, ts, None, json.dumps(p)))
-                if not baseline:  # a source's first read is the starting list, not news
-                    self._alert(pid, state, ts, "new", notified=0)
+                # A source's first read goes on the timeline but isn't emailed (it's the starting list, not news).
+                self._alert(pid, state, ts, "new", notified=1 if baseline else 0)
                 stats["new"] += 1
                 continue
             old = json.loads(row["data"])

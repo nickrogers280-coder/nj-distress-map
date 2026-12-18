@@ -68,7 +68,7 @@ def test_store_changes(tmp_path):
     assert s2["changed"] == 1
     db.merge("CT", "src", [{**base, "property_id": "ct:2"}], "2026-12-03T00:00:00+00:00", True)
     kinds = [r[0] for r in db.conn.execute("SELECT kind FROM alerts ORDER BY id")]
-    assert kinds == ["sale_date", "new", "closed"]  # the first read is the baseline: no "new" alerts
+    assert kinds == ["new", "sale_date", "new", "closed"]
     out = tmp_path / "m.json"
     assert db.export("CT", out)["properties"] == 2
 
