@@ -729,12 +729,15 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       if (isPre(p) && p.recorded) out.push({ date: p.recorded, kind: "lis_pendens", p });
       if (isPre(p) && p.lp_closed_date) out.push({ date: p.lp_closed_date, kind: "lp_closed", p });
       if (isTsc(p)) {
-        if (p.recorded) out.push({ date: p.recorded, kind: "tax_lien", p });
+        const td = p.recorded || (p.tsc_kind === "ny_county" && p.first_seen ? String(p.first_seen).slice(0, 10) : null);
+        if (td) out.push({ date: td, kind: "tax_lien", p });
         if (p.tsc_status !== "open" && p.status_date) out.push({ date: p.status_date, kind: "tsc_redeemed", p });
         continue;
       }
       (p.bankruptcies || []).forEach((b) => b.date_filed && out.push({ date: b.date_filed, kind: "bankruptcy", p, b }));
-      if (!isPre(p) && p.listed) out.push({ date: p.listed, kind: "listed", est: p.listed_estimated, p });
+      // Outside NJ a listing's date is when the tracker first saw it on the county's list.
+      const ld = p.listed || (ST !== "nj" && p.first_seen ? String(p.first_seen).slice(0, 10) : null);
+      if (!isPre(p) && ld) out.push({ date: ld, kind: "listed", est: p.listed ? p.listed_estimated : !p.sale_date, p });
     }
     for (const a of DATA.alerts) {
       const p = byId.get(a.property_id);
@@ -899,7 +902,9 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       line = `Outside buyer${p.sold_price ? " paid " + short$(p.sold_price) : ""}${p.net_value ? " · Assessed " + short$(p.net_value) : ""} · from state deed records`;
     } else if (e.kind === "tax_lien") {
       tag = `<span class="tag" style="--t:var(--pin-tsc)">Tax lien</span>`;
-      line = `Tax sale certificate${p.amount ? " for " + short$(p.amount) : ""} · held by ${esc(titleCase(firstDefendant(p.holder)) || "the town")}`;
+      line = p.tsc_kind === "ny_county"
+        ? `${esc(p.tax_stage || "Delinquent county taxes")}${p.amount ? " · " + short$(p.amount) + " due" : ""}${p.net_value ? " · Assessed " + short$(p.net_value) : ""}`
+        : `Tax sale certificate${p.amount ? " for " + short$(p.amount) : ""} · held by ${esc(titleCase(firstDefendant(p.holder)) || "the town")}`;
     } else if (e.kind === "tsc_redeemed") {
       tag = `<span class="tag" style="--t:var(--pin-closed)">Tax lien redeemed</span>`;
       line = `Certificate from ${fmtDate(p.recorded)} paid off`;
