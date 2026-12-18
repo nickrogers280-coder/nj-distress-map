@@ -372,14 +372,12 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     { key: "4B", label: "Industrial", c: "var(--pin)" },
     { key: "4C", label: "Apartments", c: "var(--pin)" },
   ];
-  // Outside NJ, listings the court or sheriff calls commercial but the assessor doesn't confirm are shown for review.
-  // Pennsylvania is listed in its own terms (county class + use), filtered by PA's broad assessment groups.
-  const NATIVE = ["pa", "ct", "ma", "de", "md"].includes(ST);   // states listed in their own classification terms
-  if (NATIVE) TYPES.splice(0, TYPES.length,
-    { key: "Commercial", label: "Commercial", c: "var(--pin)" },
-    { key: "Industrial", label: "Industrial", c: "var(--pin)" },
-    { key: "Apartments", label: "Apartments (5+ units)", c: "var(--pin)" });
-  if (ST !== "nj") TYPES.push({ key: "", label: "Needs review", c: "var(--pin-possible)" });
+  // 4A / 4B / 4C are New Jersey's classes only. Every other state is filtered by its own assessors' categories
+  // (NY class codes, MA DOR codes, MD SDAT land use, each PA/DE county's class...), set per property as
+  // native_class when the data is exported; the chips are built from whatever categories the data holds.
+  // Listings the court or sheriff calls commercial but the assessor doesn't confirm are shown for review.
+  const NATIVE = ST !== "nj";
+  if (NATIVE) TYPES.splice(0, TYPES.length);
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const store = {
@@ -442,7 +440,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const days = Math.floor((NOW - new Date(ts)) / 864e5);
     return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days + "d ago";
   };
-  const typeKey = (p) => (NATIVE ? p.pa_group || "" : p.category === "land" ? "1" : p.prop_class || "");
+  const typeKey = (p) => (NATIVE ? p.native_class || "" : p.category === "land" ? "1" : p.prop_class || "");
   // How the class reads in the list and tags: NJ "Commercial · 4A"; PA "Mixed Use · Store W/Dwelling" (the county's own terms).
   const classText = (p) => NATIVE ? [p.prop_class, p.class_label].filter(Boolean).join(" · ") : p.class_label;
   const firstDefendant = (d) => String(d || "").split(/;|\bET\.?\s*ALS?\b|\bA\/K\/A\b/i)[0].trim();
@@ -1295,9 +1293,16 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     if (ST !== "nj") { const cl = document.querySelector(".cov-link"); cl.href = `coverage_state.html?state=${ST}`; cl.title = `${SC.name} coverage, county by county, and how foreclosure works there`; }
     $("#state-pick").onchange = (e) => { location.search = "?state=" + e.target.value; };
     DATA = await load();
-    // Commercial only (4A/4B/4C): vacant land and anything else unclassified stays off the map.
-    const keep = (p) => p.category === "target" || (p.category === "possible" && !p.prop_class);
+    // Commercial only: in NJ classes 4A/4B/4C; elsewhere the state's own commercial categories (plus "needs review").
+    const keep = (p) => p.category === "target" || (p.category === "possible" && (NATIVE || !p.prop_class));
     DATA.properties = DATA.properties.filter(keep);
+    if (NATIVE) {
+      const n = {};
+      DATA.properties.forEach((p) => { const k = p.native_class || ""; n[k] = (n[k] || 0) + 1; });
+      Object.keys(n).filter((k) => k).sort((a, b) => n[b] - n[a]).forEach((k) => TYPES.push({ key: k, label: k, c: "var(--pin)" }));
+      TYPES.push({ key: "", label: "Needs review", c: "var(--pin-possible)" });
+      state.types = new Set(TYPES.map((t) => t.key));
+    }
     const kept = new Set(DATA.properties.map((p) => p.property_id));
     DATA.alerts = (DATA.alerts || []).filter((a) => kept.has(a.property_id));
     NOW = new Date(DATA.generated_at || Date.now());

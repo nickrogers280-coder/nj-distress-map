@@ -179,13 +179,13 @@ def classify(pc: str | None, defendant: str, text: str) -> tuple[str | None, str
     if code:
         n = int(code) if code.isdigit() else 0
         if n == 411:
-            return "target", "4C", f"NY property class {code} (apartments)"
+            return "target", f"{code}", f"NY property class {code} (apartments)"
         if 400 <= n < 500:
-            return "target", "4A", f"NY property class {code} (commercial)"
+            return "target", f"{code}", f"NY property class {code} (commercial)"
         if 700 <= n < 800:
-            return "target", "4B", f"NY property class {code} (industrial)"
+            return "target", f"{code}", f"NY property class {code} (industrial)"
         if 500 <= n < 600:
-            return "target", "4A", f"NY property class {code} (recreation & entertainment)"
+            return "target", f"{code}", f"NY property class {code} (recreation & entertainment)"
         if 300 <= n < 400:
             return None, None, f"Vacant land (class {code})"
         if n in (230,) and is_entity(defendant):
@@ -282,7 +282,8 @@ def run(http: Http | None = None, days: int = 75) -> dict:
         out = {
             "property_id": f"ny:{p['county']}:{p.get('court_case') or ''}:{norm_street(street)}",
             "state": "NY", "category": cat, "category_reason": reason, "prop_class": cls,
-            "class_label": CLASS_LABELS.get(cls) if cls else None, "county": p["county"],
+            "class_label": (f"{cls} " + ((attrs or {}).get("USED_AS_DESC") or (attrs or {}).get("BLDG_STYLE_DESC") or "")).strip() if cls else None,
+            "class_system": "NYS Real Property System property class" if cls else None, "county": p["county"],
             "street": street, "city": city, "zip": zip_, "muni": city.title() if city else p["county"],
             "sale_date": p["sale_date"], "sale_time": p.get("sale_time"), "auction_place": p.get("auction_place"),
             "latest_status": "Scheduled", "status_history": [["Notice of sale published", p["published"]], ["Scheduled", p["sale_date"]]],

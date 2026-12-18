@@ -6,6 +6,8 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .native import native_class
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS props (
     property_id TEXT PRIMARY KEY,
@@ -121,6 +123,10 @@ class RegionDB:
                       "category": r["category"]})
             if not r["is_open"]:
                 d["outcome_status"] = d.get("latest_status")
+            d["native_class"] = native_class(state, d)
+            if state.upper() == "NY" and d.get("prop_class") in ("4A", "4B", "4C"):
+                d["prop_class"] = d["native_class"] or None      # never NJ's codes outside NJ
+                d["class_label"] = d["native_class"] or d.get("class_label")
             props.append(d)
         pre = {p["property_id"] for p in props if p.get("stage") == "pre"}
         alerts = [dict(a) for a in self.conn.execute(
