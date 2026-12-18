@@ -412,8 +412,37 @@ def export_contacts(db: DB) -> dict:
         except json.JSONDecodeError:
             continue
         d.pop("history", None)
+        mark_co_mortgagors(d)
         out[pid] = d
     return out
+
+
+def mark_co_mortgagors(d: dict) -> None:
+    """Flag people listed as mortgagor next to the owner on its mortgages (the index shows
+    "83-89 ROOSEVELT AVE LLC ;GREEN AVROHOM P."), also on contacts gathered before this rule existed,
+    and add them when an older run didn't list them."""
+    o = d.get("owner") or {}
+    used = o.get("name") or ""
+    people = o.setdefault("people", [])
+    by_name = {p.get("name"): p for p in people}
+    for f in o.get("filings") or []:
+        if not MORTGAGE_RE.search(f.get("type") or "") or not any(same_party(p, used) for p in f.get("from") or []):
+            continue
+        for p in f.get("from") or []:
+            nm = person_from_index(p)
+            if not nm or same_party(p, used):
+                continue
+            e = by_name.get(nm)
+            if e is None:
+                e = by_name[nm] = {"name": nm, "seen_on": [f"{(f.get('type') or '').title()} {f.get('recorded') or ''}".strip()]}
+                people.append(e)
+            e["role"] = "Co-mortgagor with the owner (likely principal or guarantor)"
+    # Signers read off the mortgage itself ("By: Avrohom P. Green, Manager") are the strongest source.
+    for sgn in o.get("signers") or []:
+        e = by_name.get(sgn.get("name"))
+        if e is not None:
+            e["role"] = f"Signed the mortgage as {sgn.get('title') or 'signer'}"
+    people.sort(key=lambda e: "role" not in e)
 
 
 def export_history(db: DB) -> dict:
