@@ -212,8 +212,8 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
                 if not o:
                     continue
                 grp = OPA_GROUP.get(str(o.get("category_code")))
-                # Houses of worship and vacant lots carry commercial/industrial category codes in OPA; not deals we track.
-                if not grp or re.search(r"HSE WORSHIP|VACANT LAND|CEMETERY", o.get("building_code_description") or "", re.I):
+                # Vacant lots carry commercial/industrial category codes in OPA; not deals we track. Churches stay in.
+                if not grp or re.search(r"VACANT LAND|CEMETERY", o.get("building_code_description") or "", re.I):
                     continue
                 desc = (o.get("category_code_description") or "").title()
                 cls = pa_class_fields(grp, o.get("category_code_description"), o.get("building_code_description"),
