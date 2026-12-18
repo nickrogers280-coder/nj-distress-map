@@ -102,7 +102,10 @@ def run() -> dict:
     try:
         url = latest_list_url(http)
         if not url:
-            return {"properties": [], "seen": 0, "errors": {"Allegheny sheriff": "No sale list linked on the sheriff's page"}}
+            r = http.s.get(PAGE, timeout=60)
+            t = re.search(r"<title>([^<]*)", r.text, re.I)
+            return {"properties": [], "seen": 0, "errors": {"Allegheny sheriff": f"No sale list linked on the sheriff's page "
+                    f"(HTTP {r.status_code}, {len(r.text)} bytes, title {t.group(1).strip()[:80] if t else '-'!r})"}}
         with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
             f.write(http.get(url).content)
             f.flush()
