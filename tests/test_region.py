@@ -24,8 +24,8 @@ def test_ct_notice():
 
 
 def test_ct_classify():
-    assert ct.classify("Commercial", {"State_Use": "3030", "State_Use_Description": "MIXED USE M94"}, "")[1] == "4A"
-    assert ct.classify("Residential", {"State_Use": "1110", "State_Use_Description": "APT 5-12 UNITS"}, "")[1] == "4C"
+    assert ct.classify("Commercial", {"State_Use": "3030", "State_Use_Description": "MIXED USE M94"}, "")[1] == "Commercial"
+    assert ct.classify("Residential", {"State_Use": "1110", "State_Use_Description": "APT 5-12 UNITS"}, "")[1] == "Apartments"
     assert ct.classify("Commercial", {"State_Use": "100", "State_Use_Description": "Residential"}, "")[0] == "possible"
     assert ct.classify("Residential", {"State_Use": "101", "State_Use_Description": "Single Family"}, "")[0] is None
 
@@ -54,7 +54,7 @@ def test_ny_notice():
     assert p["judgment"] == 520895.53
     assert p["referee"] == "Matthew H. McArdle"
     assert ny.split_ny_address(p["address"]) == ("1616 State Route 30", "Tupper Lake", "12986")
-    assert ny.classify("414", "", "")[1] == "4A" and ny.classify("411", "", "")[1] == "4C"
+    assert ny.classify("414", "", "")[1] == "414" and ny.classify("411", "", "")[1] == "411"
     assert ny.classify("210", "X LLC", "")[0] is None
     assert ny.classify(None, "", NY_NOTICE)[0] == "possible"
 

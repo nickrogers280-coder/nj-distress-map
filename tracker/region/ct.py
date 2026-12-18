@@ -181,19 +181,19 @@ def classify(sale_type: str, cama: dict | None, defendant: str) -> tuple[str | N
                 return "possible", None, f"Court notice says commercial; assessor lists vacant land ({desc or code})"
             return None, None, "Vacant land"
         if re.search(r"apart|apt|multi|(?:5|6|7|8|9)\+? ?(?:fam|unit)", dl) or units >= 5:
-            return "target", "4C", label + (f", {int(units)} units" if units else "")
+            return "target", "Apartments", label + (f", {int(units)} units" if units else "")
         if re.search(r"mixed|mix use", dl):
-            return "target", "4A", label
+            return "target", "Commercial", label
         if re.search(r"indust|\bind\b|manuf|whse|warehouse|factory|\bmfg\b", dl):
-            return "target", "4B", label
+            return "target", "Industrial", label
         if re.search(r"commer|\bcom\b|retail|office|\bofc\b|store|shop|hotel|motel|restaur|park(?:ing)? lot|garage|"
                      r"\bbank\b|auto|gas sta|service|nursing|daycare|club|theat|marina|medical", dl):
-            return "target", "4A", label
+            return "target", "Commercial", label
         if not re.search(r"res|family|condo|dwell|single|two|three|four|1-|2-|3-", dl):
             if code[:1] == "2":
-                return "target", "4A", label
+                return "target", "Commercial", label
             if code[:1] == "3":
-                return "target", "4B", label
+                return "target", "Industrial", label
         if "commercial" in st or "mixed" in st or "office" in st or "industrial" in st:
             return "possible", None, f"Court notice says {sale_type.lower()}; assessor lists {desc.lower() or 'residential'}"
         return None, None, f"Residential ({desc or code})"
@@ -275,7 +275,7 @@ def run(http: Http | None = None, limit_towns: list[str] | None = None) -> dict:
             p["muni"] = cama.get("Town_Name") or p["muni"]
         # Connecticut's own terms: the state use-code group and the assessor's description.
         code = str((cama or {}).get("State_Use") or "").split(".")[0]
-        grp = {"4A": "Commercial", "4B": "Industrial", "4C": "Apartments"}.get(cls or "", "")
+        grp = cls if cls in ("Commercial", "Industrial", "Apartments") else ""
         p.update({"pa_group": grp,
                   # CT towns number their use codes differently, so the class name comes from the description.
                   "prop_class": grp or None,

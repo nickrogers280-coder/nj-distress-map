@@ -440,7 +440,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const days = Math.floor((NOW - new Date(ts)) / 864e5);
     return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days + "d ago";
   };
-  const typeKey = (p) => (NATIVE ? p.native_class || "" : p.category === "land" ? "1" : p.prop_class || "");
+  const typeKey = (p) => (NATIVE ? (p.native_class ?? p.pa_group) || "" : p.category === "land" ? "1" : p.prop_class || "");
   // How the class reads in the list and tags: NJ "Commercial · 4A"; PA "Mixed Use · Store W/Dwelling" (the county's own terms).
   const classText = (p) => NATIVE ? [p.prop_class, p.class_label].filter(Boolean).join(" · ") : p.class_label;
   const firstDefendant = (d) => String(d || "").split(/;|\bET\.?\s*ALS?\b|\bA\/K\/A\b/i)[0].trim();
@@ -1298,7 +1298,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     DATA.properties = DATA.properties.filter(keep);
     if (NATIVE) {
       const n = {};
-      DATA.properties.forEach((p) => { const k = p.native_class || ""; n[k] = (n[k] || 0) + 1; });
+      DATA.properties.forEach((p) => { const k = (p.native_class ?? p.pa_group) || ""; n[k] = (n[k] || 0) + 1; });
       Object.keys(n).filter((k) => k).sort((a, b) => n[b] - n[a]).forEach((k) => TYPES.push({ key: k, label: k, c: "var(--pin)" }));
       TYPES.push({ key: "", label: "Needs review", c: "var(--pin-possible)" });
       state.types = new Set(TYPES.map((t) => t.key));
