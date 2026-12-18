@@ -222,3 +222,44 @@ CONTINUED TO FEBRUARY 19 2027 (1/60)
     assert len(e) == 2
     assert e[0]["address"] == "7 Hurford Place" and e[0]["status"] == "Stayed" and e[0]["muni"] == "Aston"
     assert e[1]["defendant"] == "RPJS Investments LLC" and e[1]["sale_date"] == "2027-02-19" and e[1]["debt"] == 216118.18
+
+
+def test_allegheny_sheriff_parse_and_parid():
+    from tracker.region.pa_allegheny_sheriff import _street, parid, parse_list
+    assert parid("133-H-293") == "0133H00293000000" and parid("176-l-104") == "0176L00104000000"
+    t = """                                                             SHERIFF'S SALE PROPERTY LISTING
+    Date of Sale:             Monday, January 4, 2027
+    Sale          Case Number                        Sale Type                                      Status                                Tracts            Cost & Tax Bid     Svs   3129.2 3129.3   OK
+  51JAN22    GD-19-016470        Real Estate Sale - Sci Fa Sur Tax Lien                  Postponed to 3/1/2027                           1                $62,455.91
+Plaintiff(s):                        Attorney for the Plaintiff:          Defendant(s):                                        Property                     Municipality    Parcel/Tax ID:
+Munhall Borough                      LEGAL TAX SERVICE                    Vision TCS Contracting                               4101 SUPERIOR ST             Munhall         133-H-293
+                                                                                                                               HOMESTEAD, PA 15120
+
+Comments: NEED O/C
+"""
+    e = parse_list(t)[0]
+    assert e["case"] == "GD-19-016470" and e["status"] == "Postponed" and e["sale_date"] == "2027-03-01"
+    assert e["defendant"] == "Vision TCS Contracting" and e["parcel"] == "133-H-293" and e["city_line"] == "HOMESTEAD, PA 15120"
+    assert _street("5631 BAUM BOULEVARD - 8TH WARD - COMMERCIAL 5607 BAUM BLVD") == "5631 Baum Boulevard"
+
+
+def test_pa_notice_parse_and_class():
+    from tracker.region.pa_notices import classify, parse_notice
+    t = """By virtue of a Writ of Execution filed to No. 664-Civil-2026 - NBT Bank, NA vs. Michael P. Cron, owner of property situate in the City of Scranton, Lackawanna County, Pennsylvania,
+being: 1813 Ash Street. Scranton, PA 18510.
+Assessed Map#: 15707-010-009
+Assessed Value figure: $109,000
+Improvements thereon: Residential Dwelling
+Sheriff to collect: $35,485.77
+"""
+    d = parse_notice(t)
+    assert d["address"].startswith("1813 Ash Street") and d["parcel"] == "15707-010-009" and d["debt"] == 35485.77
+    assert classify(d["improvements"], "Michael P. Cron")[0] is None
+    assert classify("improved real estate consisting of: Mixed use (2nd floor apartments, bar on street level)", "X")[0] == "Commercial"
+    assert classify("", "ABC Holdings LLC")[0] == ""
+
+
+def test_allegheny_mixed_use_is_commercial():
+    from tracker.region.pa_courts import allegheny_group
+    assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "RETL/APT'S OVER"}) == "Commercial"
+    assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "APART: 5-19 UNITS"}) == "Apartments"

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "state": "PA",
  "counties": [
   {
@@ -19,13 +19,13 @@
   {
    "county": "Allegheny",
    "status": {
-    "Sheriff sales": "Ready to build",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Live",
     "Property class": "Live",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Pittsburgh Legal Journal sale ads (county open-data feed stopped in 2022)",
+   "sheriff_source": "Sheriff's monthly sale list PDF (sheriffalleghenycounty.com), classed by Allegheny assessment class/use",
    "court_source": "Dept. of Court Records filings, open data with parcel # (weekly)",
    "class_source": "County class + use code (WPRDC open data)",
    "next": "Read sheriff sale ads from the Pittsburgh Legal Journal"
@@ -145,13 +145,13 @@
   {
    "county": "Cambria",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County site refuses automated requests (403); not worked around",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -187,13 +187,13 @@
   {
    "county": "Centre",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County sheriff CountySuite sale listing portal",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -221,7 +221,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County site posts only sale dates and bidding rules, no property list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -403,7 +403,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Only an old notice posted; sale dates only",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -481,13 +481,13 @@
   {
    "county": "Lackawanna",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff's sale advertisement PDF on the county site, classed by the sheriff's description of the improvements (next ad not posted yet)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -599,7 +599,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff posts a Sheriff.Sale.Listing.pdf; reader not built yet",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -607,13 +607,13 @@
   {
    "county": "Mifflin",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Per-property sheriff notices on the county site, classed by the notice's description of the improvements",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -655,7 +655,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County posts a sale-list PDF but it hasn't been updated since June 2026",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -767,7 +767,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County page has an upcoming sale listing; reader not built yet",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -837,7 +837,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff's Google Site real-estate sales page; reader not built yet",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -921,7 +921,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff page links a spreadsheet of current sales; reader not built yet",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Property type + land use (PASDA)",
    "next": "Find the county's sale list (site, PDF or legal journal)"

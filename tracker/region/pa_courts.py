@@ -57,7 +57,8 @@ def allegheny_group(a: dict) -> str | None:
     use = (a.get("USEDESC") or "").upper()
     if "VACANT" in use or "LAND" == use.strip() or re.search(r"\bLOT\b|PARKING LOT ONLY", use) and "GARAGE" not in use:
         return None
-    if re.search(r"APART|APT", use) and not re.search(r"\b(2|3|4)\b.*UNIT", use):
+    # "APART: 5-19 UNITS" is an apartment building; "RETL/APT'S OVER" / "OFFICE/APARTMENTS OVER" is mixed use (commercial).
+    if re.match(r"APART", use) and not re.search(r"\b(2|3|4)\b.*UNIT", use):
         return "Apartments" if cls in ("COMMERCIAL", "RESIDENTIAL") else None
     if cls == "INDUSTRIAL":
         return "Industrial"
