@@ -178,7 +178,10 @@ def _bucks_search(http: Http, case_type: str, since: date) -> list[dict]:
                   "DateCommencedTo": date.today().strftime("%m/%d/%Y"), "Court": "C", "fromAdv": "1", "Count": "50", "Q": ""}
         if skip:
             params["Skip"] = str(skip)
-        h = http.get(BUCKS + "/v/search/case", params=params).text
+        resp = http.get(BUCKS + "/v/search/case", params=params)
+        if "/auth" in resp.url or "Login" in resp.text[:3000] and "Case_" not in resp.text:
+            raise RuntimeError("Bucks docket search now requires a login (not used)")
+        h = resp.text
         items = re.findall(r"<a id='Case_(\d+)' href='([^']+)'>\s*<b>([^<]+)</b>\s*([^<]*)</a><br />\s*([^<]*?)\s*<br />\s*"
                            r"<span>Commenced: ([^<]+)</span>", h)
         for cid, href, num, remarks, caption, commenced in items:

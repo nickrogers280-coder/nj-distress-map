@@ -94,7 +94,9 @@ def main(argv=None) -> int:
             if st == "PA":
                 from tracker.region.pa_snap import snap_all
                 log.info("%s %s: %d put on their parcel", st, name, snap_all(http, r["properties"]))
-            stats = db.merge(st, name, r["properties"], ts, complete=not r["errors"] or len(r["errors"]) < 3)
+            failed = {k.split(" (")[0].split(" sheriff")[0].split(" Complaint")[0].split(" Confession")[0].strip() for k in (r["errors"] or {})}
+            failed |= {k.split()[0] for k in (r["errors"] or {})}
+            stats = db.merge(st, name, r["properties"], ts, complete=not r["errors"] or len(r["errors"]) < 3, skip_counties=failed)
             db.log_run(st, name, ts, r["seen"], len(r["properties"]), r["errors"])
             log.info("%s %s: seen %d, tracked %d, %s, errors %s", st, name, r["seen"], len(r["properties"]), stats, r["errors"])
         out = ROOT / "data" / f"map_{st.lower()}.json"

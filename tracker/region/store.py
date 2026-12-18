@@ -53,7 +53,7 @@ class RegionDB:
         self.conn.execute("INSERT INTO alerts(property_id,state,ts,kind,old_value,new_value,notified) VALUES (?,?,?,?,?,?,?)",
                           (pid, state, ts, kind, None if old is None else str(old), None if new is None else str(new), notified))
 
-    def merge(self, state: str, source: str, props: list[dict], ts: str, complete: bool) -> dict:
+    def merge(self, state: str, source: str, props: list[dict], ts: str, complete: bool, skip_counties=()) -> dict:
         """Upsert this source's current listings; close the ones that dropped off (when the read was complete)."""
         baseline = not self.conn.execute("SELECT 1 FROM props WHERE source=? LIMIT 1", (source,)).fetchone()
         stats = {"new": 0, "changed": 0, "closed": 0, "tracked": len(props), "baseline": baseline}
@@ -94,6 +94,9 @@ class RegionDB:
                 if row["property_id"] in seen:
                     continue
                 d = json.loads(row["data"])
+                # A county whose read failed this run keeps its listings open (an outage isn't a sale ending).
+                if any((d.get("county") or "").lower() == c.lower() for c in skip_counties):
+                    continue
                 self.conn.execute("UPDATE props SET is_open=0, closed_at=? WHERE property_id=?", (ts, row["property_id"]))
                 self._alert(row["property_id"], state, ts, "closed", d.get("latest_status"), "Off the sale list")
                 stats["closed"] += 1
