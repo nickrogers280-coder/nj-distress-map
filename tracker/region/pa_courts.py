@@ -17,6 +17,7 @@ from datetime import date, timedelta
 
 from .common import Http, arcgis_query, centroid, slim_geometry
 from .pa import pa_class_fields
+from .pa_delco import dvrpc_group, dvrpc_use
 
 log = logging.getLogger(__name__)
 
@@ -245,6 +246,23 @@ def bucks(http: Http | None = None, since_days: int = 365) -> dict:
                 apply(p, info, geom)
                 p.update(pa_class_fields("Commercial", "Commercial", "Court case type: " + label.lower(),
                                          "Bucks County Court of Common Pleas case type"))
+            # The court's COMMERCIAL tag describes the loan, not the building (plenty are houses with a business
+            # loan). Bucks publishes no property class, so check DVRPC's 2023 parcel land use at the lot.
+            if p.get("lat") is not None:
+                try:
+                    lu = dvrpc_use(http, p["lat"], p["lon"])
+                except Exception:  # noqa: BLE001
+                    lu = None
+                if lu:
+                    grp = dvrpc_group(*lu)
+                    if grp is None:
+                        continue
+                    if grp == "Apartments":
+                        p.update(pa_class_fields("", lu[0], lu[1], "DVRPC 2023 land use (Bucks publishes no class)"))
+                        p["category"] = "possible"
+                    else:
+                        p.update(pa_class_fields(grp, lu[0], lu[1], "DVRPC 2023 land use (Bucks publishes no class)"))
+                    p["category_reason"] = f"Court case tagged commercial; DVRPC 2023 land use: {lu[1]}"
             props.append(p)
     return {"properties": props, "seen": seen, "errors": errors}
 

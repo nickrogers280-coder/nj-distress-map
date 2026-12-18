@@ -1222,8 +1222,12 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     if (p.parcel_geom) {
       if (outline) outline.remove();
       outline = L.geoJSON({ type: "Feature", geometry: p.parcel_geom, properties: {} }, {
-        style: { color: "#ffe066", weight: 2.5, fillColor: "#ffe066", fillOpacity: 0.12, dashArray: "6 4" }, interactive: false,
+        style: { color: "#ffe066", weight: 3, fillColor: "#ffe066", fillOpacity: 0.22 }, interactive: false,
       }).addTo(map);
+      // Zoom to the lot so it reads at a glance (a city lot is only a few pixels wide at street zoom).
+      const mobile = window.matchMedia("(max-width: 760px)").matches;
+      map.fitBounds(outline.getBounds(), { paddingTopLeft: mobile ? [20, 20] : [60, 60],
+        paddingBottomRight: mobile ? [20, map.getSize().y * 0.5] : [440, 60], maxZoom: 19 });
       return;
     }
     if (!p.pams_pin || DATA.sample) return;
