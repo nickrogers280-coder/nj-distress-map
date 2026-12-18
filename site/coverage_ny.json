@@ -17,18 +17,19 @@
  "counties": [
   {
    "county": "Albany",
-   "note": "5 foreclosure notices in 120 days on Column",
+   "note": "582 commercial/industrial/apartment parcels with delinquent county taxes, 125 already in the county's tax foreclosure (Dec 2026)",
    "status": {
     "Foreclosure auctions": "In progress",
     "Lis pendens / filings": "Research needed",
     "Property class": "Live",
-    "Tax foreclosure auctions": "Ready to build",
+    "Tax foreclosure auctions": "Live",
     "Referee deeds / REO": "Research needed"
    },
-   "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
+   "sheriff_source": "Referee notices of sale run in the Times Union, whose owner (Hearst) bars automated collection; Column indexes few Albany notices",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
    "class_source": "NYS tax parcels (public)",
-   "next": "Find this county's legal-notice newspaper or referee auction list"
+   "next": "Mortgage foreclosure auctions need a source the paper's terms allow (e.g. a licensed feed)",
+   "tax_source": "Albany County Division of Finance delinquent tax parcels (public map layer) + its in-rem foreclosure lists; commercial, industrial and apartment classes only"
   },
   {
    "county": "Allegany",

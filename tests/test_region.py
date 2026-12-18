@@ -283,3 +283,8 @@ def test_small_county_lists():
     assert w["street"] == "710 Derwin Road" and w["zip"] == "18636" and w["sale_date"] == "2026-12-31"
     u = parse_union("JANUARY 13, 2027 AT 1:30 P.M\n\nBRANDON SNYDER        THE MANLEY LAW FIRM        808 WHITE DEER PIKE, WHITE DEER\n")
     assert u[0]["sale_date"] == "2027-01-13" and u[0]["street"] == "808 White Deer Pike"
+
+
+def test_ny_tax_groups():
+    from tracker.region.ny_tax import group_of
+    assert group_of(411) == "Apartments" and group_of(464) == "Commercial" and group_of(710) == "Industrial"

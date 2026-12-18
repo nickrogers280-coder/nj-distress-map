@@ -29,8 +29,8 @@ def sources():
            "PA": [("pa_civilview", pa.run), ("pa_bid4assets", pa_b4a.run), ("pa_countysuite", pa_countysuite.run),
                   ("pa_courts", pa_courts.run), ("pa_delco", pa_delco.run),
                   ("pa_allegheny_sheriff", pa_allegheny_sheriff.run), ("pa_notices", pa_notices.run), ("pa_lists", pa_lists.run)]}
-    from tracker.region import ma, ny
-    out["NY"] = [("ny_notices", ny.run)]
+    from tracker.region import ma, ny, ny_tax
+    out["NY"] = [("ny_notices", ny.run), ("ny_tax", ny_tax.run)]
     out["MA"] = [("ma_notices", ma.run)]
     from tracker.region import de, md
     out["DE"] = [("de_civilview", de.run)]
