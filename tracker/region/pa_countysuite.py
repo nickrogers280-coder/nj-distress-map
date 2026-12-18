@@ -34,6 +34,7 @@ PORTALS = {
     "Crawford": "https://www2.crawfordcountypa.net/Sheriff.SaleListing",
     "Butler": "https://civil.co.butler.pa.us/sheriff.salelisting",
     "Erie": "https://portal.erie.pa.countysuite-azuregov.us/sheriff.salelisting",
+    "Greene": "https://www.greenecountypa.gov/SaleListing",
 }
 CLOSED = re.compile(r"cancel|withdr|discontinu|satisf|bankrupt.*dismiss|vacat", re.I)
 

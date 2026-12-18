@@ -297,3 +297,9 @@ def test_nassau_lien_parse():
            "    1985001244         172.56        0.00         172.56 07/25/1988  01  P  01570                                FULLY REDEEMED\n")
     r = parse_nassau_liens(txt)
     assert r == [{"cert": "2025001790", "total": 2116.83, "parid": "01001  00050", "tax_class": "4"}]
+
+
+def test_pa_lawrence_improvements_regex():
+    from tracker.region.pa_notices import improvements
+    assert improvements("THE IMPROVEMENTS THEREON ARE: Residential Dwelling\nREAL DEBT") == "Residential Dwelling"
+    assert improvements("Improvements erected thereon: Commercial building\n") == "Commercial building"

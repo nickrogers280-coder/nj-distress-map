@@ -25,7 +25,7 @@
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sheriff's monthly sale list PDF (sheriffalleghenycounty.com), classed by Allegheny assessment class/use",
+   "sheriff_source": "Sheriff's monthly sale-list PDF + court foreclosure filings (WPRDC)",
    "court_source": "Dept. of Court Records filings, open data with parcel # (weekly)",
    "class_source": "County class + use code (WPRDC open data)",
    "next": "Read sheriff sale ads from the Pittsburgh Legal Journal"
@@ -411,13 +411,13 @@
   {
    "county": "Greene",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff's CountySuite sale listing portal",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -509,13 +509,13 @@
   {
    "county": "Lawrence",
    "status": {
-    "Sheriff sales": "Blocked",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sales moved to RealForeclose, which refuses automated requests (403)",
+   "sheriff_source": "Sheriff's own 'Current Sheriff Sale List' PDF (the auction runs on RealForeclose, which isn't read)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -523,13 +523,13 @@
   {
    "county": "Lebanon",
    "status": {
-    "Sheriff sales": "Blocked",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sales run on RealForeclose, which refuses automated requests (403)",
+   "sheriff_source": "Sheriff's current sale advertisement PDF (auction on RealForeclose, not read)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -663,13 +663,13 @@
   {
    "county": "Northampton",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sale list page (web.northamptoncounty.org) didn't answer from here; testing from GitHub",
+   "sheriff_source": "Sheriff's sale list in the Northampton County Reporter (county legal journal, via the Conference of County Legal Journals' public database)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -677,13 +677,13 @@
   {
    "county": "Northumberland",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff's sale list in the Northumberland Legal Journal (via the Conference of County Legal Journals' public database)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -817,13 +817,13 @@
   {
    "county": "Tioga",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Sheriff's per-listing handbill PDFs on the Civil Division page",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -901,13 +901,13 @@
   {
    "county": "Westmoreland",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County site refuses automated requests; sale ads appear on the newspaper's sheriff-sale page (terms not yet checked)",
+   "sheriff_source": "Sale list is on the newspaper's site, whose terms bar automated access; the county site refuses automated requests",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"

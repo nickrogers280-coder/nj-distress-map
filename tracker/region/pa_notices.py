@@ -19,7 +19,7 @@ import logging
 import re
 import subprocess
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta
 from urllib.parse import urljoin
 
 from .common import Http, first_party_entity, geocode, money
@@ -36,7 +36,7 @@ _MONTHS = "January|February|March|April|May|June|July|August|September|October|N
 
 
 def improvements(text: str) -> str:
-    m = re.search(r"Improvements? thereon:?\s*([^\n]+)", text, re.I) or \
+    m = re.search(r"Improvements?(?: erected)? (?:thereon(?: are)?|consists? of):?\s*(?:a |an )?([^\n]+)", text, re.I) or \
         re.search(r"having (?:thereon )?erected (?:there ?on )?(?:a |an )?([^,.;]+?)(?: and other| known|,|\.|;)", text, re.I)
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
@@ -153,7 +153,185 @@ def mifflin(http: Http) -> list[dict]:
     return out
 
 
-SOURCES = {"Lackawanna": (lackawanna, LACKAWANNA), "Mifflin": (mifflin, MIFFLIN)}
+LAWRENCE = "https://www.lawrencecountypa.gov/departments/sheriff"
+
+
+def lawrence(http: Http) -> list[dict]:
+    """The sheriff's own 'Current Sheriff Sale List' PDF (the auction itself runs on RealForeclose, which isn't read)."""
+    html = http.get(LAWRENCE).text
+    m = re.search(r'href="([^"]+\.pdf)"[^>]*>\s*Current Sheriff Sale List', html, re.I)
+    if not m:
+        return []
+    url = urljoin(LAWRENCE, m.group(1))
+    text = pdf_text(http, url)
+    hm = re.search(rf"SHERIFF SALES\s+\w+,\s+({_MONTHS})\s+(\d{{1,2}}),\s*(\d{{4}})", text, re.I)
+    sale = datetime.strptime(f"{hm.group(1).title()} {hm.group(2)} {hm.group(3)}", "%B %d %Y").date().isoformat() if hm else None
+    out = []
+    for no, chunk in re.findall(r"Sale No\.\s*(\d+)\s*\n(.*?)(?=\n\s*Sale No\.|\Z)", text, re.S):
+        if not re.search(r"Plaintiff", chunk):
+            continue
+        # Lines read wrapped; strip the 'Improvements thereon: Parcel No' case (no description given).
+        chunk = re.sub(r"Improvements thereon:\s*(?=Parcel No)", "", chunk)
+        d = parse_notice(chunk)
+        flat = re.sub(r"\s+", " ", chunk)
+        im = re.search(r"Improvements?(?: erected)? (?:thereon|consists? of)[:\s]*(?:a |an )?(.+?)(?:\.\s|\s+Parcel No|\s+Being:|$)", flat, re.I)
+        d["improvements"] = im.group(1).strip() if im else ""
+        d.update({"sale_date": sale, "sale_no": no, "url": url})
+        out.append(d)
+    return out
+
+
+TIOGA = "https://tiogacountypa.us/departments/sheriff-s-office/civil-division"
+LEBANON = "https://lebanoncountypa.gov/departments/sheriffs-office"
+
+
+def _sale_date(text: str) -> str | None:
+    """CountySuite handbills state the sale day as e.g. 'WEDNESDAY, JANUARY 13, 2027'."""
+    m = re.search(rf"(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY),\s+({_MONTHS})\s+(\d{{1,2}}),\s*(\d{{4}})", text, re.I)
+    return datetime.strptime(f"{m.group(1).title()} {m.group(2)} {m.group(3)}", "%B %d %Y").date().isoformat() if m else None
+
+
+def tioga(http: Http) -> list[dict]:
+    """One CountySuite handbill PDF per listing, linked from the Civil Division page ('122 CV 2026 Farmington Township')."""
+    html = http.get(TIOGA).text
+    out = []
+    for m in re.finditer(r'href="(/getmedia/[^"]+\.pdf)"[^>]*>\s*(\d+ CV \d{4}[^<]*?)\s*(?:\(opens|<)', html):
+        url = urljoin(TIOGA, m.group(1))
+        try:
+            text = pdf_text(http, url)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Tioga handbill %s: %s", url, e)
+            continue
+        d = parse_notice(text)
+        d.update({"sale_date": _sale_date(text) or d.get("sale_date"), "sale_no": m.group(2).strip(), "url": url})
+        out.append(d)
+    return out
+
+
+def lebanon(http: Http) -> list[dict]:
+    """The sheriff's current 'Sheriff Sale Advertisement' PDF (all handbills in one file); the auction itself runs on
+    RealForeclose, which isn't read."""
+    html = http.get(LEBANON).text
+    m = re.search(r'href="([^"]+\.pdf)"[^>]*>\s*Sheriff Sale Advertisement', html, re.I)
+    if not m:
+        return []
+    url = urljoin(LEBANON, m.group(1))
+    text = pdf_text(http, url)
+    out = []
+    for i, chunk in enumerate(re.split(r"\n\s*SHERIFF.S SALE\s*\n", text)[1:], 1):
+        if not re.search(r"Writ of Execution|PROPERTY OF", chunk, re.I):
+            continue
+        d = parse_notice(chunk)
+        d.update({"sale_date": _sale_date(chunk) or d.get("sale_date"), "sale_no": str(i), "url": url})
+        out.append(d)
+    return out
+
+
+# ---- county legal journals (Conference of County Legal Journals' public database, palegalads.org) -----------------
+# Each county bar's legal journal is the court-designated publication for sheriff sale notices.
+PALEGALADS = "https://www.palegalads.org"
+PLA_COUNTY_ID = {"Northampton": 51, "Northumberland": 52}
+
+
+def _journal_issues(http: Http, county: str, months: int = 3) -> list[tuple[str, str]]:
+    """(published date ISO, PDF url) for the county's recent journal issues that mention sheriff sales, newest first."""
+    today = datetime.now().date()
+    start = (today.replace(day=1) - timedelta(days=31 * (months - 1))).replace(day=1)
+    r = http.s.post(PALEGALADS + "/search", timeout=90, data={
+        "keywords": "sheriff", "county": str(PLA_COUNTY_ID[county]), "post_month": str(start.month), "post_year": str(start.year),
+        "post_month2": str(today.month), "post_year2": str(today.year), "submit": "Search"})
+    html = r.text
+    out = []
+    for href, date_s in re.findall(r'href="(https://www\.palegalads\.org/legal-ads/[^"]+)".*?(\w+ \d{1,2}, \d{4})', html, re.S):
+        try:
+            d = datetime.strptime(date_s, "%B %d, %Y").date().isoformat()
+        except ValueError:
+            continue
+        page = http.get(href).text
+        pm = re.search(r'href="(https://www\.palegalads\.org/journals/pdf/[^"#]+\.pdf)"', page)
+        if pm:
+            out.append((d, pm.group(1)))
+    return sorted(set(out), reverse=True)
+
+
+def _plain_pdf_text(http: Http, url: str) -> str:
+    """Reading-order text (journals are set in two columns, which -layout interleaves)."""
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(http.get(url).content)
+        f.flush()
+        return subprocess.run(["pdftotext", f.name, "-"], capture_output=True, text=True, timeout=180).stdout
+
+
+def _columns_pdf_text(http: Http, url: str) -> str:
+    """Two-column journal pages read left column then right column, page by page."""
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(http.get(url).content)
+        f.flush()
+        info = subprocess.run(["pdfinfo", f.name], capture_output=True, text=True).stdout
+        pages = int(re.search(r"Pages:\s+(\d+)", info).group(1))
+        w, h = [float(x) for x in re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", info).groups()]
+        parts = []
+        for pg in range(1, pages + 1):
+            for x0 in (0, w / 2):
+                parts.append(subprocess.run(["pdftotext", "-f", str(pg), "-l", str(pg), "-x", str(int(x0)), "-y", "0",
+                                             "-W", str(int(w / 2)), "-H", str(int(h)), f.name, "-"],
+                                            capture_output=True, text=True, timeout=60).stdout)
+        return "\n".join(parts)
+
+
+def _date_after(pattern: str, text: str) -> str | None:
+    m = re.search(pattern + rf"\s*({_MONTHS})\s+(\d{{1,2}}),\s*(\d{{4}})", text, re.I | re.S)
+    return datetime.strptime(f"{m.group(1).title()} {m.group(2)} {m.group(3)}", "%B %d %Y").date().isoformat() if m else None
+
+
+def northampton(http: Http) -> list[dict]:
+    """Northampton County Reporter: 'SHERIFF'S SALE OF VALUABLE REAL ESTATE' list (No. C-48-CV-..., Property Address,
+    UPI/Tax Parcel Number, 'THEREON BEING ERECTED ...')."""
+    for published, url in _journal_issues(http, "Northampton"):
+        text = _plain_pdf_text(http, url)
+        i = text.find("SHERIFF\u2019S SALE OF") if "SHERIFF\u2019S SALE OF" in text else text.find("SHERIFF'S SALE OF")
+        if i < 0 or "Property Address" not in text[i:]:
+            continue
+        sec = text[i:]
+        sale = _date_after(r"Sheriff of Northampton County.{0,80}?on(?:\s+\w+day,)?", sec)
+        out = []
+        for m in re.finditer(r"No\.\s*(C-48-CV-\d{4}-\d+)(.*?)(?=No\.\s*C-48-CV-|\Z)", sec, re.S):
+            body = re.sub(r"\s+", " ", m.group(2))
+            vm = re.search(r"\)\s*(.+?)\s+vs\.?\s+(.+?)\s+Property Address", body)
+            am = re.search(r"Property Address:\s*(.+?PA\s*\d{5})", body)
+            um = re.search(r"UPI/Tax Parcel Number:\s*(\S+)", body)
+            im = re.search(r"THEREON BEING ERECTED\s*(?:a |an )?(.+?)(?:\.|$)", body, re.I)
+            out.append({"docket": m.group(1), "plaintiff": vm.group(1) if vm else "", "owner": vm.group(2) if vm else "",
+                        "address": am.group(1) if am else "", "parcel": um.group(1) if um else "",
+                        "improvements": im.group(1).strip() if im else "", "sale_date": sale, "sale_no": m.group(1), "url": url})
+        if out:
+            return out
+    return []
+
+
+def northumberland(http: Http) -> list[dict]:
+    """Northumberland Legal Journal: 'SHERIFF'S SALE OF REAL ESTATE' — 'Property of X, known as ADDRESS, Improvements
+    Thereon: ..., Tax Parcel No. ..., upon a Judgment at CV-.., PLAINTIFF against X, in the amount of $...'."""
+    for published, url in _journal_issues(http, "Northumberland"):
+        text = re.sub(r"\s+", " ", _columns_pdf_text(http, url))
+        i = re.search(r"SHERIFF.S SALE OF REAL ESTATE", text, re.I)
+        if not i:
+            continue
+        sec = text[i.start():]
+        sale = _date_after(r"exposed at public sale,? on(?:\s+\w+day,)?", sec)
+        out = []
+        for m in re.finditer(r"Property of ((?:(?!Property of).){3,400}?), known as ((?:(?!Property of).){5,160}?\d{5}),\s*Improvements Thereon:\s*((?:(?!Property of).){3,200}?),\s*Tax Parcel (?:ID )?Nos?\.?:?\s*([\d\-A-Z ]+?)(?:,| and)(?:(?!Property of).){0,80}?upon a Judgment at (CV-?\s?\d{2}\s?-\s?\d+),\s*((?:(?!Property of).){3,250}?) against (?:(?!Property of).){3,500}? in the amount of \$([\d,]+\.\d\d)", sec):
+            out.append({"owner": m.group(1), "address": m.group(2), "improvements": m.group(3), "parcel": m.group(4).strip(),
+                        "docket": m.group(5), "plaintiff": m.group(6), "debt": money(m.group(7)), "sale_date": sale,
+                        "sale_no": m.group(5), "url": url})
+        if out:
+            return out
+    return []
+
+
+SOURCES = {"Lackawanna": (lackawanna, LACKAWANNA), "Mifflin": (mifflin, MIFFLIN), "Lawrence": (lawrence, LAWRENCE),
+           "Northampton": (northampton, PALEGALADS), "Northumberland": (northumberland, PALEGALADS),
+           "Tioga": (tioga, TIOGA), "Lebanon": (lebanon, LEBANON)}
 
 
 def run(counties: list[str] | None = None) -> dict:
