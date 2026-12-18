@@ -263,3 +263,23 @@ def test_allegheny_mixed_use_is_commercial():
     from tracker.region.pa_courts import allegheny_group
     assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "RETL/APT'S OVER"}) == "Commercial"
     assert allegheny_group({"CLASSDESC": "COMMERCIAL", "USEDESC": "APART: 5-19 UNITS"}) == "Apartments"
+
+
+def test_small_county_lists():
+    from tracker.region.pa_lists import parse_mercer, parse_union, parse_wyoming
+    m = parse_mercer("""updated Tuesday, November 17, 2026 8:06 AM
+-----------------------------------------
+      Writ of Execution Number                 2026-1972
+                         Status                SALE
+              Property known as                1205 NEGLEY STREET, FARRELL PA 16121
+                      Judgment                 $532,168.34
+                   Defendant(s)                KASAGRANDE LLC
+        Attorney for the Plaintiff             ECKERT SEAMANS
+                         Plaintiff             WILDCAT LENDING FUND TWO, LP
+-----------------------------------------""")[0]
+    assert m["street"] == "1205 Negley Street" and m["city"] == "FARRELL" and m["plaintiff"] == "WILDCAT LENDING FUND TWO, LP"
+    w = parse_wyoming("Sale Date,Time,Defendant,Parcel_No,Address,Municipality,Acres,Judgement,Attorney,Status\n"
+                      '12/31/2026,10:00 AM,ELY,14-015.0-121,710 DERWIN ROAD MONROE TWP PA 18636,MONROE TWP ,1.00,"$82,677.46",RAS,ACTIVE\n')[0]
+    assert w["street"] == "710 Derwin Road" and w["zip"] == "18636" and w["sale_date"] == "2026-12-31"
+    u = parse_union("JANUARY 13, 2027 AT 1:30 P.M\n\nBRANDON SNYDER        THE MANLEY LAW FIRM        808 WHITE DEER PIKE, WHITE DEER\n")
+    assert u[0]["sale_date"] == "2027-01-13" and u[0]["street"] == "808 White Deer Pike"

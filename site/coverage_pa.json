@@ -131,13 +131,13 @@
   {
    "county": "Butler",
    "status": {
-    "Sheriff sales": "Blocked",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Live",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "CountySuite portal (civil.co.butler.pa.us) refuses outside connections",
+   "sheriff_source": "County sheriff CountySuite sale listing portal (sales run online at RealForeclose)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Land-use code (PASDA)",
    "next": "Check again later or use legal-journal ads"
@@ -271,13 +271,13 @@
   {
    "county": "Crawford",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County sheriff CountySuite sale listing portal",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -593,13 +593,13 @@
   {
    "county": "Mercer",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sheriff posts a Sheriff.Sale.Listing.pdf; reader not built yet",
+   "sheriff_source": "Sheriff's sale listing PDF on the county site",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -831,13 +831,13 @@
   {
    "county": "Union",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sheriff's Google Site real-estate sales page; reader not built yet",
+   "sheriff_source": "Sheriff's pending-sales document (Google Site)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -915,13 +915,13 @@
   {
    "county": "Wyoming",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Live",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Sheriff page links a spreadsheet of current sales; reader not built yet",
+   "sheriff_source": "Sheriff's current-sales spreadsheet (linked from the county site)",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Property type + land use (PASDA)",
    "next": "Find the county's sale list (site, PDF or legal journal)"

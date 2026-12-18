@@ -31,7 +31,8 @@ PORTALS = {
     "Venango": "https://sheriff.co.venango.pa.us/Sheriff.SaleListing",
     "Huntingdon": "http://salelisting.huntingdoncounty.net/SaleListing",
     "Centre": "https://civil.centrecountypa.gov/sheriff.salelisting",
-    # Butler (civil.co.butler.pa.us) refuses outside connections; left out until it answers.
+    "Crawford": "https://www2.crawfordcountypa.net/Sheriff.SaleListing",
+    "Butler": "https://civil.co.butler.pa.us/sheriff.salelisting",
 }
 CLOSED = re.compile(r"cancel|withdr|discontinu|satisf|bankrupt.*dismiss|vacat", re.I)
 
