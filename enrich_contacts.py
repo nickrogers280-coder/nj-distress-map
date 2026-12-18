@@ -7,6 +7,7 @@ Needs: pip install playwright && python -m playwright install --with-deps chromi
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import logging
 from pathlib import Path
@@ -24,6 +25,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default=str(ROOT / "data" / "tracker.db"))
     ap.add_argument("--limit", type=int, default=25)
+    ap.add_argument("--ids", default="", help="Re-run these property ids only (comma or space separated)")
     ap.add_argument("--config", default=str(ROOT / "config.yaml"))
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -31,7 +33,8 @@ def main(argv=None) -> int:
     db = DB(args.db)
     import tracker.enrich as enrich_mod
     enrich_mod.DEBUG_DIR = Path(args.db).parent / "debug"
-    stats = run_enrichment(db, limit=args.limit)
+    ids = [x for x in re.split(r"[,\s]+", args.ids) if x]
+    stats = run_enrichment(db, limit=args.limit, ids=ids or None)
     logging.info("Enrichment: %s", json.dumps(stats))
     export_all(db, Path(args.db).parent, reo_days=int(cfg.get("reo_lookback_days", 365)))
     return 0

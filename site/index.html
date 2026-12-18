@@ -1149,7 +1149,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
       return;
     }
     const o = c.owner || {}, l = c.lender || {}, loan = l.loan || {};
-    const person = (x) => `<li><b>${esc(x.name)}</b>${x.title ? `, ${esc(x.title)}` : ""}${x.entity ? ` <span class="note">of ${esc(titleCase(x.entity))}</span>` : ""}${x.seen_on ? `<div class="note">Named on ${esc(x.seen_on.slice(0, 3).join("; "))}</div>` : ""}</li>`;
+    const person = (x) => `<li><b>${esc(x.name)}</b>${x.title ? `, ${esc(x.title)}` : ""}${x.entity ? ` <span class="note">of ${esc(titleCase(x.entity))}</span>` : ""}${x.role ? `<div class="note"><b>${esc(x.role)}</b></div>` : ""}${x.seen_on ? `<div class="note">Named on ${esc(x.seen_on.slice(0, 3).join("; "))}</div>` : ""}</li>`;
     const people = [...(o.signers || []).map((s) => ({ ...s, src: "signed" }))];
     for (const x of o.people || []) if (!people.some((y) => y.name.toLowerCase() === x.name.toLowerCase())) people.push(x);
     const filings = (o.filings || []).slice(0, 8);

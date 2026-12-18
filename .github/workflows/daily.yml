@@ -4,7 +4,9 @@ on:
   schedule:
     # 11:41 UTC = 6:41 AM EST / 7:41 AM EDT. Counties post updates the prior evening.
     - cron: "41 11 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      enrich_ids: {description: "Only re-run contact enrichment for these property ids", default: ""}
   push:
     branches: [main]
     paths: ["site/**", ".github/workflows/backlog.yml", ".github/workflows/region.yml"]     # republish when the site (or the other publisher) changes
@@ -53,6 +55,7 @@ jobs:
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
           CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+        if: inputs.enrich_ids == '' || inputs.enrich_ids == null
         run: python run.py
 
       - name: Pre-foreclosures (lis pendens) and contact enrichment from county records
@@ -62,6 +65,7 @@ jobs:
         continue-on-error: true      # never let this hold back the map update
         timeout-minutes: 170
         run: |
+          if [ -n "${{ inputs.enrich_ids }}" ]; then python enrich_contacts.py --ids "${{ inputs.enrich_ids }}"; exit 0; fi
           python preforeclosures.py --minutes 110 --tax-lien-minutes 30 || echo "pre-foreclosure step failed"
           python enrich_contacts.py --limit 25
 

@@ -55,8 +55,16 @@ def ensure_table(db: DB) -> None:
     db.commit()
 
 
-def candidates(db: DB, limit: int, refresh_days: int = 30) -> list[dict]:
+def candidates(db: DB, limit: int, refresh_days: int = 30, ids: list[str] | None = None) -> list[dict]:
     ensure_table(db)
+    if ids:
+        q = ",".join("?" * len(ids))
+        rows = [dict(r) for r in db.conn.execute(f"SELECT * FROM listings WHERE property_id IN ({q})", ids)]
+        try:
+            rows += [dict(r) for r in db.conn.execute(f"SELECT * FROM lis_pendens WHERE property_id IN ({q})", ids)]
+        except Exception:  # noqa: BLE001
+            pass
+        return rows
     cutoff = (datetime.now(timezone.utc) - timedelta(days=refresh_days)).isoformat()
     rows = [dict(r) for r in db.conn.execute(
         """SELECT l.*, e.property_id AS done FROM listings l LEFT JOIN enrichment e ON e.property_id = l.property_id
@@ -198,21 +206,28 @@ def enrich_one(rec: dict, client: PressClient | None, bank_lookup=None, max_docs
                         "recorded": r0.recorded_iso, "town": r0.town, "block": r0.block, "lot": r0.lot,
                         "from": parties_direct, "to": parties_indirect})
         if re.search(r"MORTGAGE|LIS PENDENS|NOTICE OF SETTLEMENT|DEED", r0.doc_type, re.I):
+            owner_borrows = MORTGAGE_RE.search(r0.doc_type) and any(same_party(p, used) for p in parties_direct)
             for p in parties_direct + parties_indirect:
                 nm = person_from_index(p)
                 if nm and not same_party(p, used):
                     e = people.setdefault(nm, {"name": nm, "seen_on": []})
                     e["seen_on"].append(f"{r0.doc_type.title()} {r0.recorded_iso or ''}".strip())
+                    # A person listed as mortgagor alongside the owner's LLC (e.g. "83-89 ROOSEVELT AVE LLC ;GREEN AVROHOM P.")
+                    # signed or guaranteed the loan: usually the principal to call.
+                    if owner_borrows and p in parties_direct:
+                        e["role"] = "Co-mortgagor with the owner (likely principal or guarantor)"
         # Related companies named alongside the owner (e.g. guarantor entities in the lis pendens).
     related = sorted({p for f in filings if re.search("LIS PENDENS|MORTGAGE", f["type"], re.I)
                       for p in f["from"] if looks_like_entity(p) and not same_party(p, used)
                       and not re.search(r"STATE OF|TOWNSHIP|CITY OF|UNITED STATES", p)})
     out["owner"]["related_entities"] = related[:8]
     out["owner"]["filings"] = filings[:40]
-    out["owner"]["people"] = list(people.values())
+    out["owner"]["people"] = sorted(people.values(), key=lambda e: "role" not in e)
 
     # Read the owner's most recent mortgages.
-    mortgages = [f for f in filings if MORTGAGE_RE.search(f["type"]) and any(same_party(p, used) for p in f["from"])][:max_docs]
+    tsc = re.compile(r"TOWNSHIP OF|CITY OF|BOROUGH OF|TOWN OF|VILLAGE OF|\bTL\b|TAX ?LIEN|TAX CERT", re.I)
+    mortgages = [f for f in filings if MORTGAGE_RE.search(f["type"]) and any(same_party(p, used) for p in f["from"])
+                 and not any(tsc.search(p) for p in f["from"] + f["to"])][:max_docs]
     facts = []
     for f in mortgages:
         doc = client.open_document(f["instrument"])
@@ -325,10 +340,10 @@ OTHER_CLERKS = {"Mercer": _newvision("Mercer"), "Salem": _newvision("Salem"), "G
 # Cumberland (_cumberland) is left out until its name search returns results.
 
 
-def run_enrichment(db: DB, limit: int = 25, headless: bool = True) -> dict:
-    """Enrich up to `limit` properties that haven't been done (or are >30 days old)."""
+def run_enrichment(db: DB, limit: int = 25, headless: bool = True, ids: list[str] | None = None) -> dict:
+    """Enrich up to `limit` properties that haven't been done (or are >30 days old), or exactly `ids`."""
     ensure_table(db)
-    todo = candidates(db, limit)
+    todo = candidates(db, limit, ids=ids)
     stats = {"tried": 0, "ok": 0, "errors": 0, "no_source": 0}
     if not todo:
         return stats
