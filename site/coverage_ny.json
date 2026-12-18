@@ -344,7 +344,7 @@
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "Not on the state parcel layer and no county parcel layer published; only a third-party copy",
    "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
   },
   {
@@ -398,14 +398,14 @@
    "status": {
     "Foreclosure auctions": "In progress",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
-   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+   "class_source": "Monroe County DES tax parcel layer (NYS class, owner, assessment, outline)",
+   "next": "Read the In Rem list when the 2027 action is filed (spring); the 2026 auction was held in September"
   },
   {
    "county": "Montgomery",
@@ -424,7 +424,7 @@
   },
   {
    "county": "Nassau",
-   "note": "390 commercial/industrial/apartment parcels with open tax liens (Dec 18, 2026)",
+   "note": "796 commercial/industrial/apartment parcels: 390 with open tax liens, 406 more with large unpaid 2026 taxes (Dec 18, 2026)",
    "status": {
     "Foreclosure auctions": "In progress",
     "Lis pendens / filings": "Research needed",
@@ -781,7 +781,8 @@
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
    "class_source": "NYS tax parcels (public)",
-   "next": "Find this county's legal-notice newspaper or referee auction list"
+   "next": "Find this county's legal-notice newspaper or referee auction list",
+   "tax_source": "County site refuses automated requests (403); not worked around"
   },
   {
    "county": "Warren",

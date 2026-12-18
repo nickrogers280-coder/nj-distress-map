@@ -204,6 +204,7 @@ def classify(pc: str | None, defendant: str, text: str) -> tuple[str | None, str
 # Field names are mapped to the state layer's so the rest of the code doesn't change.
 SARATOGA = "https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/2025_Parcels/FeatureServer/74/query"
 MOHAWK = "https://services2.arcgis.com/okXm0pb6aWH6XOGI/arcgis/rest/services/Mohawk_Property_Class_by_Parcel/FeatureServer/0/query"
+MONROE = "https://services1.arcgis.com/yisUfwZZ4fyubK3R/arcgis/rest/services/Monroe_County_Parcels/FeatureServer/0/query"
 MOHAWK_COUNTIES = {"Schenectady", "Delaware", "Fulton", "Herkimer", "Madison", "Schoharie", "Saratoga"}
 
 
@@ -214,6 +215,15 @@ def _saratoga_attrs(a: dict) -> dict:
             "USED_AS_DESC": a.get("PROP_CLASS"), "LAND_AV": a.get("LAND_AV"), "TOTAL_AV": a.get("TOTAL_AV"), "ACRES": a.get("ACRES"),
             "PRIMARY_OWNER": a.get("OWNER"), "MAIL_ADDR": a.get("MAIL_1ADDR"), "MAIL_CITY": a.get("MAIL_CITY"),
             "MAIL_STATE": a.get("MAIL_STATE"), "MAIL_ZIP": a.get("MAIL_ZIP")}
+
+
+def _monroe_attrs(a: dict) -> dict:
+    return {"COUNTY_NAME": "Monroe", "MUNI_NAME": a.get("PARCELADDRESSCITY"), "PARCEL_ADDR": a.get("PARCELADDRESS"),
+            "PRINT_KEY": a.get("PRINTKEY"), "SBL": a.get("COUNTYSBL"), "LOC_ST_NBR": a.get("PARCELADDRESSNUMBER"),
+            "LOC_STREET": a.get("PARCELADDRESSSTREETNAME"), "PROP_CLASS": a.get("PROPERTYCLASS"),
+            "USED_AS_DESC": a.get("PROPERTYCLASSDESCRIPTION"), "TOTAL_AV": a.get("TOTALASSESSEDVALUE"),
+            "LAND_AV": a.get("LANDASSESSEDVALUE"), "ACRES": a.get("ACRES"), "YR_BLT": a.get("YEARBUILT") or None,
+            "PRIMARY_OWNER": a.get("OWNERNAME1"), "ADD_OWNER": a.get("OWNERNAME2")}
 
 
 def _mohawk_attrs(a: dict) -> dict:
@@ -248,6 +258,8 @@ class NYParcels:
     def lookup(self, county: str, street: str, city: str) -> tuple[dict | None, dict | None]:
         if county == "Saratoga":
             return self._saratoga(street, city)
+        if county == "Monroe":
+            return self._monroe(street, city)
         if county in MOHAWK_COUNTIES:
             from .common import geocode
             pt = geocode(self.http, street, city, "NY")
@@ -277,6 +289,27 @@ class NYParcels:
                     norm_street(f"{a.get('LOC_ST_NBR')} {a.get('LOC_STREET')}") == s, a.get("FULL_MARKET_VAL") or 0)
         best = max(feats, key=score)
         return best["properties"], best.get("geometry")
+
+    def _monroe(self, street: str, city: str) -> tuple[dict | None, dict | None]:
+        m = re.match(r"(\d+)[A-Z]?\s+(.*)", norm_street(street))
+        if not m:
+            return None, None
+        words = [w for w in m.group(2).split() if w not in ("N", "S", "E", "W", "ST", "AVE", "RD", "DR", "LN", "BLVD", "PL", "CT", "HWY", "RTE")]
+        key = (max(words, key=len) if words else m.group(2).split()[0]).replace("'", "''")
+        try:
+            feats = arcgis_query(self.http, MONROE, f"PARCELADDRESSNUMBER='{m.group(1)}' AND UPPER(PARCELADDRESSSTREETNAME) LIKE '%{key}%'",
+                                 "*", geometry=True, n=25)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Monroe parcel lookup failed (%s): %s", street, e)
+            return None, None
+        s = norm_street(street)
+        feats = [f for f in feats if norm_street(f["properties"].get("PARCELADDRESS")) == s]   # same street, not a lookalike
+        if not feats:
+            return None, None
+        cityu = (city or "").upper()
+        best = max(feats, key=lambda f: (bool(cityu) and cityu in (f["properties"].get("PARCELADDRESSCITY") or "").upper(),
+                                         f["properties"].get("TOTALASSESSEDVALUE") or 0))
+        return _monroe_attrs(best["properties"]), best.get("geometry")
 
     def _saratoga(self, street: str, city: str) -> tuple[dict | None, dict | None]:
         s = norm_street(street)

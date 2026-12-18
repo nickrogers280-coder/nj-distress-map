@@ -225,27 +225,76 @@ def parse_nassau_liens(text: str) -> list[dict]:
     return out
 
 
+def parse_nassau_delinquent(text: str, min_amount: float = 1000.0) -> list[dict]:
+    """Rows of the Treasurer's DQ110 'Delinquent Taxes Unpaid' report (pdftotext -layout): unpaid taxes not yet sold as liens."""
+    out = []
+    for l in text.splitlines():
+        if not re.match(r"^\d{1,2} ?\S", l) or len(l) < 70:
+            continue
+        m = re.search(r"(\d{4})\s+(?:T\s+)?([\d,]+\.\d\d)(?:\s+[HF])?\s+(\d)\b", l[55:])
+        if not m:
+            continue
+        amt = float(m.group(2).replace(",", ""))
+        if amt >= min_amount:
+            out.append({"parid": l[:27].strip(), "owner": l[27:64].strip(), "year": m.group(1), "amount": amt, "tax_class": m.group(3)})
+    return out
+
+
+def _nkey(pid: str) -> str:
+    return re.sub(r"\s+", "", pid or "").upper()
+
+
+def _nassau_index(http: Http) -> dict[str, str]:
+    """Space-free parcel key -> the layer's PARID, for every commercial/industrial/apartment parcel (the county's
+    reports space parcel IDs differently from its map)."""
+    where = "(category_description >= '400' AND category_description < '500') OR (category_description >= '700' AND category_description < '800')"
+    idx, off = {}, 0
+    while True:
+        d = http.json(NASSAU_PARCELS, params={"where": where, "outFields": "parid", "returnGeometry": "false", "f": "json",
+                                              "resultOffset": str(off), "resultRecordCount": "2000", "orderByFields": "objectid"})
+        feats = d.get("features") or []
+        for f in feats:
+            pid = f["attributes"].get("parid") or ""
+            idx[_nkey(pid)] = pid
+        if len(feats) < 2000:
+            return idx
+        off += 2000
+
+
 def nassau(http: Http) -> dict:
-    """Open tax liens on Nassau County class 4 (commercial/industrial) and class 2 (apartment) parcels, from the
-    Treasurer's weekly unpaid-tax reports, classed and outlined with the county's 2026 parcel layer."""
+    """Nassau County commercial, industrial and apartment parcels with open tax liens (sold or county-held) or large
+    unpaid current taxes, from the Treasurer's weekly reports, classed and outlined with the county's 2026 parcel layer."""
     html = http.get(NASSAU_PAGE).text
-    docs = re.findall(r'href="(/DocumentCenter/View/\d+/DQ106NYNAS-TAX-LIEN-SUMMARY_(SOLD|NASSAUCOUNTY)[^"]*)"', html)
-    liens, holder = [], {}
-    for path, who in docs:
+    liens, dq = [], []
+    for path, kind in re.findall(r'href="(/DocumentCenter/View/\d+/(DQ106NYNAS-TAX-LIEN-SUMMARY_(?:SOLD|NASSAUCOUNTY)|DQ110NYNAS-DELINQUENT-TAXES_(?:GENERAL|SCHOOL))[^"]*)"', html):
         r = http.get("https://www.nassaucountyny.gov" + path)
-        if "pdf" in (r.headers.get("content-type") or "").lower() or r.content[:4] == b"%PDF":
-            continue   # each report is posted as PDF and TXT; read the TXT
-        for x in parse_nassau_liens(r.text):
-            x["holder"] = "a private lien buyer" if who == "SOLD" else "Nassau County"
-            liens.append(x)
-    if not liens:
-        return {"properties": [], "seen": 0, "errors": {"Nassau": "No open tax liens read from the Treasurer's reports"}}
-    by_parcel: dict[str, list[dict]] = {}
+        is_pdf = r.content[:4] == b"%PDF"
+        if kind.startswith("DQ106"):
+            if is_pdf:
+                continue   # each lien report is posted as PDF and TXT; read the TXT
+            for x in parse_nassau_liens(r.text):
+                x["holder"] = "a private lien buyer" if kind.endswith("SOLD") else "Nassau County"
+                liens.append(x)
+        elif is_pdf:
+            with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+                f.write(r.content)
+                f.flush()
+                text = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, text=True, timeout=300).stdout
+            for x in parse_nassau_delinquent(text):
+                x["kind"] = "school" if kind.endswith("SCHOOL") else "general"
+                dq.append(x)
+    if not liens and not dq:
+        return {"properties": [], "seen": 0, "errors": {"Nassau": "No open tax liens or unpaid taxes read from the Treasurer's reports"}}
+    idx = _nassau_index(http)
+    by: dict[str, dict] = {}
     for x in liens:
-        if x["tax_class"] in ("2", "4"):
-            by_parcel.setdefault(x["parid"], []).append(x)
+        if x["tax_class"] in ("2", "4") and _nkey(x["parid"]) in idx:
+            by.setdefault(idx[_nkey(x["parid"])], {"liens": [], "dq": []})["liens"].append(x)
+    for x in dq:
+        if x["tax_class"] in ("2", "4") and _nkey(x["parid"]) in idx:
+            by.setdefault(idx[_nkey(x["parid"])], {"liens": [], "dq": []})["dq"].append(x)
     props = []
-    ids = list(by_parcel)
+    ids = list(by)
     for i in range(0, len(ids), 80):
         chunk = ids[i:i + 80]
         where = "parid IN (" + ",".join("'" + k.replace("'", "''") + "'" for k in chunk) + ")"
@@ -256,13 +305,22 @@ def nassau(http: Http) -> dict:
             code = int(code_s) if code_s.isdigit() else 0
             if not (400 <= code < 500 or 700 <= code < 800):
                 continue
-            certs = by_parcel.get(a.get("parid")) or []
-            total = round(sum(c["total"] for c in certs), 2)
-            first = min(c["cert"][:4] for c in certs) if certs else ""
+            rec = by.get(a.get("parid")) or {"liens": [], "dq": []}
+            certs, unpaid = rec["liens"], rec["dq"]
+            lien_total = round(sum(c["total"] for c in certs), 2)
+            dq_total = round(sum(c["amount"] for c in unpaid), 2)
             holders = sorted({c["holder"] for c in certs})
+            first = min(c["cert"][:4] for c in certs) if certs else ""
+            parts = []
+            if certs:
+                parts.append(f"{len(certs)} open tax lien{'s' if len(certs) != 1 else ''} (oldest {first}), held by {' and '.join(holders)}")
+            if unpaid:
+                parts.append(f"{short_money(dq_total)} in {'/'.join(sorted({u['year'] for u in unpaid}))} "
+                             f"{' and '.join(sorted({u['kind'] for u in unpaid}))} taxes unpaid, not yet sold as a lien")
             addr = re.sub(r"\s+", " ", a.get("parcel_address") or "").strip()
             m = re.match(r"(.*?)\s+([A-Z][A-Z .]+?)\s+(\d{5})$", addr)
             street, city, zip_ = (m.group(1), m.group(2), m.group(3)) if m else (addr, "", "")
+            owner = next((u["owner"] for u in unpaid if u.get("owner")), None)
             p = {
                 "property_id": f"ny:tax:nassau:{a.get('parid')}", "state": "NY", "stage": "tsc", "tsc_status": "open",
                 "tsc_kind": "ny_county", "category": "target", "category_reason": f"NY property class {code}",
@@ -270,11 +328,10 @@ def nassau(http: Http) -> dict:
                 "class_system": "NYS property class (Nassau County assessment)", "pa_group": group_of(code),
                 "county": "Nassau", "street": street.upper(), "city": city.upper(), "zip": zip_, "muni": city.title() or None,
                 "parcel_id": a.get("parcelkey"), "calc_acre": float(a["land_acres"]) if a.get("land_acres") else None,
-                "amount": total, "holder": ", ".join(holders), "latest_status": "Open tax lien",
-                "tax_stage": f"{len(certs)} open Nassau County tax lien{'s' if len(certs) != 1 else ''}"
-                             f" (oldest {first}), held by {' and '.join(holders)}",
-                "sheriff_number": ", ".join(c["cert"] for c in certs[:6]), "sale_kind": "County tax lien",
-                "source": "Nassau County Treasurer weekly unpaid-tax (tax lien) reports",
+                "owner": owner, "amount": round(lien_total + dq_total, 2) or None, "holder": ", ".join(holders) or None,
+                "latest_status": "Open tax lien" if certs else "Unpaid county taxes",
+                "tax_stage": "; ".join(parts), "sheriff_number": ", ".join(c["cert"] for c in certs[:6]) or None,
+                "sale_kind": "County tax lien", "source": "Nassau County Treasurer weekly unpaid-tax and tax-lien reports",
                 "detail_url": NASSAU_PAGE, "list_url": NASSAU_PAGE, "recorded": f"{first}-01-01" if first else None,
             }
             c = centroid(f.get("geometry"))
@@ -284,8 +341,12 @@ def nassau(http: Http) -> dict:
             if g:
                 p["parcel_geom"] = g
             props.append(p)
-    log.info("NY Nassau tax: %d open liens; %d commercial/apartment parcels kept", len(liens), len(props))
-    return {"properties": props, "seen": len(liens), "errors": {}}
+    log.info("NY Nassau tax: %d open liens, %d unpaid-tax rows; %d commercial/apartment parcels kept", len(liens), len(dq), len(props))
+    return {"properties": props, "seen": len(liens) + len(dq), "errors": {}}
+
+
+def short_money(v: float) -> str:
+    return f"${v / 1e6:.2f}M" if v >= 1e6 else f"${v / 1e3:.0f}K" if v >= 1e3 else f"${v:,.0f}"
 
 
 COUNTIES = {"Albany": albany, "Erie": erie, "Nassau": nassau}

@@ -317,6 +317,8 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
               f: { addr: "PARCEL_ADDR", pid: "PRINT_KEY", cls: "PROP_CLASS", owner: "PRIMARY_OWNER", val: "FULL_MARKET_VAL" }, valLabel: "Market" },
             { county: "Saratoga", url: "https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/2025_Parcels/FeatureServer/74/query", fields: "PROP_ADDR,PRINT_KEY,PRP_CLS_CODE,OWNER,TOTAL_AV",
               bbox: [-74.18, 42.77, -73.57, 43.37], f: { addr: "PROP_ADDR", pid: "PRINT_KEY", cls: "PRP_CLS_CODE", owner: "OWNER", val: "TOTAL_AV" }, valLabel: "Assessed" },
+            { county: "Monroe", url: "https://services1.arcgis.com/yisUfwZZ4fyubK3R/arcgis/rest/services/Monroe_County_Parcels/FeatureServer/0/query", fields: "PARCELADDRESS,PRINTKEY,PROPERTYCLASS,OWNERNAME1,TOTALASSESSEDVALUE",
+              bbox: [-78.0, 42.93, -77.37, 43.37], f: { addr: "PARCELADDRESS", pid: "PRINTKEY", cls: "PROPERTYCLASS", owner: "OWNERNAME1", val: "TOTALASSESSEDVALUE" }, valLabel: "Assessed" },
             { county: "Nassau", url: "https://gis.nassaucountyny.gov/server/rest/services/Hosted/Parcels_2026_Clean/FeatureServer/0/query", fields: "parcel_address,parcelkey,category_description",
               bbox: [-73.78, 40.54, -73.42, 40.90], f: { addr: "parcel_address", pid: "parcelkey", cls: "category_description" } },
             { url: "https://services2.arcgis.com/okXm0pb6aWH6XOGI/arcgis/rest/services/Mohawk_Property_Class_by_Parcel/FeatureServer/0/query", fields: "County,PrintKey,PROP_CLASS",
