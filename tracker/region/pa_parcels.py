@@ -101,6 +101,9 @@ class PAParcels:
         cfg = COUNTY.get(county)
         if not cfg:
             return None, None
+        fails = self.__dict__.setdefault("_fails", {})
+        if fails.get(county, 0) >= 3:  # that county's layer is down this run; don't spend minutes retrying it
+            return None, None
         url = PASDA.format(c=county, lid=cfg["lid"])
         safe = lambda x: x.replace("'", "''")
         wheres = []
@@ -119,6 +122,10 @@ class PAParcels:
                 feats = arcgis_query(self.http, url, where, "*", geometry=True, n=10)
             except Exception as e:  # noqa: BLE001
                 log.warning("PA parcel lookup failed (%s, %s): %s", county, where, e)
+                fails[county] = fails.get(county, 0) + 1
+                if fails[county] >= 3:
+                    log.warning("PA parcel layer for %s is failing; skipping it for the rest of this run", county)
+                    return None, None
                 continue
             if feats:
                 best = max(feats, key=lambda f: norm_street(str(f["properties"].get(cfg.get("addr") or "") or "")) == s)

@@ -96,6 +96,8 @@ def latest_list_url(http: Http) -> str | None:
 
 def run() -> dict:
     http = Http(delay=0.2, timeout=180)
+    # This site turns away clients that claim to be a browser; identify the tracker plainly instead.
+    http.s.headers["User-Agent"] = "NJ-Distress-Tracker/1.0 (+https://nickrogers280-coder.github.io/nj-distress-map/)"
     errors: dict[str, str] = {}
     try:
         url = latest_list_url(http)
