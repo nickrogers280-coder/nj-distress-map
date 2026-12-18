@@ -199,7 +199,96 @@ def erie(http: Http) -> dict:
     return {"properties": props, "seen": len(recs), "errors": {}}
 
 
-COUNTIES = {"Albany": albany, "Erie": erie}
+NASSAU_PAGE = "https://www.nassaucountyny.gov/5678/Unpaid-Tax-Listings"
+NASSAU_PARCELS = "https://gis.nassaucountyny.gov/server/rest/services/Hosted/Parcels_2026_Clean/FeatureServer/0/query"
+NASSAU_TAX_CLASS = {"1": "Class 1 (1-3 family)", "2": "Class 2 (apartments, co-ops, condos)", "3": "Class 3 (utility)",
+                    "4": "Class 4 (commercial, industrial, vacant)"}
+
+
+def parse_nassau_liens(text: str) -> list[dict]:
+    """Open certificates from the Treasurer's fixed-width TSB LIEN SUMMARY report."""
+    lines = text.splitlines()
+    hdr = next((l for l in lines if "Parcel ID" in l and "Group" in l), None)
+    if not hdr:
+        return []
+    a, b = hdr.index("Parcel ID"), hdr.index("Group")
+    out = []
+    for l in lines:
+        if not re.match(r"\s{4}\d{10}\s", l) or not l.rstrip().endswith("OPEN"):
+            continue
+        m = re.match(r"\s{4}(\d{10})\s+(-?[\d,\.]+)\s+(-?[\d,\.]+)\s+(-?[\d,\.]+)", l)
+        if not m:
+            continue
+        c = re.search(r"\s(\S{1,2})\s+(\d)\s+(\d{3})\s+OPEN$", l.rstrip())
+        out.append({"cert": m.group(1), "total": float(m.group(4).replace(",", "")), "parid": l[a:b].rstrip(),
+                    "tax_class": c.group(1) if c else ""})
+    return out
+
+
+def nassau(http: Http) -> dict:
+    """Open tax liens on Nassau County class 4 (commercial/industrial) and class 2 (apartment) parcels, from the
+    Treasurer's weekly unpaid-tax reports, classed and outlined with the county's 2026 parcel layer."""
+    html = http.get(NASSAU_PAGE).text
+    docs = re.findall(r'href="(/DocumentCenter/View/\d+/DQ106NYNAS-TAX-LIEN-SUMMARY_(SOLD|NASSAUCOUNTY)[^"]*)"', html)
+    liens, holder = [], {}
+    for path, who in docs:
+        r = http.get("https://www.nassaucountyny.gov" + path)
+        if "pdf" in (r.headers.get("content-type") or "").lower() or r.content[:4] == b"%PDF":
+            continue   # each report is posted as PDF and TXT; read the TXT
+        for x in parse_nassau_liens(r.text):
+            x["holder"] = "a private lien buyer" if who == "SOLD" else "Nassau County"
+            liens.append(x)
+    if not liens:
+        return {"properties": [], "seen": 0, "errors": {"Nassau": "No open tax liens read from the Treasurer's reports"}}
+    by_parcel: dict[str, list[dict]] = {}
+    for x in liens:
+        if x["tax_class"] in ("2", "4"):
+            by_parcel.setdefault(x["parid"], []).append(x)
+    props = []
+    ids = list(by_parcel)
+    for i in range(0, len(ids), 80):
+        chunk = ids[i:i + 80]
+        where = "parid IN (" + ",".join("'" + k.replace("'", "''") + "'" for k in chunk) + ")"
+        for f in arcgis_query(http, NASSAU_PARCELS, where, "parid,parcelkey,parcel_address,category_description,class,land_acres",
+                              geometry=True, n=None):
+            a = f["properties"]
+            code_s = str(a.get("category_description") or "")[:3]
+            code = int(code_s) if code_s.isdigit() else 0
+            if not (400 <= code < 500 or 700 <= code < 800):
+                continue
+            certs = by_parcel.get(a.get("parid")) or []
+            total = round(sum(c["total"] for c in certs), 2)
+            first = min(c["cert"][:4] for c in certs) if certs else ""
+            holders = sorted({c["holder"] for c in certs})
+            addr = re.sub(r"\s+", " ", a.get("parcel_address") or "").strip()
+            m = re.match(r"(.*?)\s+([A-Z][A-Z .]+?)\s+(\d{5})$", addr)
+            street, city, zip_ = (m.group(1), m.group(2), m.group(3)) if m else (addr, "", "")
+            p = {
+                "property_id": f"ny:tax:nassau:{a.get('parid')}", "state": "NY", "stage": "tsc", "tsc_status": "open",
+                "tsc_kind": "ny_county", "category": "target", "category_reason": f"NY property class {code}",
+                "prop_class": str(code), "class_label": NASSAU_TAX_CLASS.get(str(a.get("class")), ""),
+                "class_system": "NYS property class (Nassau County assessment)", "pa_group": group_of(code),
+                "county": "Nassau", "street": street.upper(), "city": city.upper(), "zip": zip_, "muni": city.title() or None,
+                "parcel_id": a.get("parcelkey"), "calc_acre": float(a["land_acres"]) if a.get("land_acres") else None,
+                "amount": total, "holder": ", ".join(holders), "latest_status": "Open tax lien",
+                "tax_stage": f"{len(certs)} open Nassau County tax lien{'s' if len(certs) != 1 else ''}"
+                             f" (oldest {first}), held by {' and '.join(holders)}",
+                "sheriff_number": ", ".join(c["cert"] for c in certs[:6]), "sale_kind": "County tax lien",
+                "source": "Nassau County Treasurer weekly unpaid-tax (tax lien) reports",
+                "detail_url": NASSAU_PAGE, "list_url": NASSAU_PAGE, "recorded": f"{first}-01-01" if first else None,
+            }
+            c = centroid(f.get("geometry"))
+            if c:
+                p["lat"], p["lon"], p["geo_source"] = round(c[0], 6), round(c[1], 6), "parcel"
+            g = slim_geometry(f.get("geometry"))
+            if g:
+                p["parcel_geom"] = g
+            props.append(p)
+    log.info("NY Nassau tax: %d open liens; %d commercial/apartment parcels kept", len(liens), len(props))
+    return {"properties": props, "seen": len(liens), "errors": {}}
+
+
+COUNTIES = {"Albany": albany, "Erie": erie, "Nassau": nassau}
 
 
 def run(http: Http | None = None) -> dict:

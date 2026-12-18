@@ -424,18 +424,19 @@
   },
   {
    "county": "Nassau",
-   "note": "8 foreclosure notices in 120 days on Column",
+   "note": "390 commercial/industrial/apartment parcels with open tax liens (Dec 18, 2026)",
    "status": {
     "Foreclosure auctions": "In progress",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
-    "Tax foreclosure auctions": "Ready to build",
+    "Property class": "Live",
+    "Tax foreclosure auctions": "Live",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
-   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
+   "class_source": "Nassau County 2026 parcel layer (NYS property class, tax class, outline)",
+   "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source",
+   "tax_source": "Nassau County Treasurer's weekly unpaid-tax reports (open tax liens, sold and county-held); class 4 and class 2 parcels"
   },
   {
    "county": "Niagara",

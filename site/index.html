@@ -309,7 +309,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           sources: "County sheriff listings (CivilView and county sites), county clerk records (lis pendens, mortgages), NJ MOD-IV tax data (NJOGIS).",
           parcels: [{ url: PARCELS, fields: "PAMS_PIN,PCLBLOCK,PCLLOT,PROP_LOC,PROP_CLASS", label: (a) => `${a.PROP_LOC || ""}<br>Block ${a.PCLBLOCK} · Lot ${a.PCLLOT}${a.PROP_CLASS ? " · Class " + a.PROP_CLASS : ""}` }] },
     ny: { name: "New York State", abbr: "NY", file: "data/map_ny.json", view: [[42.6, -75.2], 7], countyWord: " Co.", sale: "Foreclosure auction",
-          sources: "Foreclosure notices of sale published in NY newspapers (Column public-notice search), county delinquent-tax / in-rem foreclosure lists (Albany), NYS tax parcels (NYS GIS Program Office, Saratoga County, NYS Dept. of State). New York City is excluded.",
+          sources: "Foreclosure notices of sale published in NY newspapers (Column public-notice search), county delinquent-tax, in-rem and tax-lien lists (Albany, Erie, Nassau), NYS tax parcels (NYS GIS Program Office, Saratoga County, NYS Dept. of State). New York City is excluded.",
           // The state's public parcel layer (36 counties) plus Saratoga County's own layer and the NYS Dept. of State
           // Mohawk Valley layer (Schenectady and five more counties not on the state layer). Colored by NYS class.
           parcels: [
@@ -317,6 +317,8 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
               f: { addr: "PARCEL_ADDR", pid: "PRINT_KEY", cls: "PROP_CLASS", owner: "PRIMARY_OWNER", val: "FULL_MARKET_VAL" }, valLabel: "Market" },
             { county: "Saratoga", url: "https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/2025_Parcels/FeatureServer/74/query", fields: "PROP_ADDR,PRINT_KEY,PRP_CLS_CODE,OWNER,TOTAL_AV",
               bbox: [-74.18, 42.77, -73.57, 43.37], f: { addr: "PROP_ADDR", pid: "PRINT_KEY", cls: "PRP_CLS_CODE", owner: "OWNER", val: "TOTAL_AV" }, valLabel: "Assessed" },
+            { county: "Nassau", url: "https://gis.nassaucountyny.gov/server/rest/services/Hosted/Parcels_2026_Clean/FeatureServer/0/query", fields: "parcel_address,parcelkey,category_description",
+              bbox: [-73.78, 40.54, -73.42, 40.90], f: { addr: "parcel_address", pid: "parcelkey", cls: "category_description" } },
             { url: "https://services2.arcgis.com/okXm0pb6aWH6XOGI/arcgis/rest/services/Mohawk_Property_Class_by_Parcel/FeatureServer/0/query", fields: "County,PrintKey,PROP_CLASS",
               where: "County IN ('Schenectady','Delaware','Fulton','Herkimer','Madison','Schoharie')", bbox: [-75.95, 41.85, -73.8, 43.85],
               f: { pid: "PrintKey", cls: "PROP_CLASS", county: "County" } },

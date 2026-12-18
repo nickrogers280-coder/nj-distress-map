@@ -288,3 +288,12 @@ def test_small_county_lists():
 def test_ny_tax_groups():
     from tracker.region.ny_tax import group_of
     assert group_of(411) == "Apartments" and group_of(464) == "Commercial" and group_of(710) == "Industrial"
+
+
+def test_nassau_lien_parse():
+    from tracker.region.ny_tax import parse_nassau_liens
+    txt = ("    CERT          Memo Amount      Amount          Total REDM Date   Parcel ID             Group Lot  ClassT/S   Status\n"
+           "    2025001790       2,116.83        0.00       2,116.83             01001  00050                     4    2 007 OPEN\n"
+           "    1985001244         172.56        0.00         172.56 07/25/1988  01  P  01570                                FULLY REDEEMED\n")
+    r = parse_nassau_liens(txt)
+    assert r == [{"cert": "2025001790", "total": 2116.83, "parid": "01001  00050", "tax_class": "4"}]
