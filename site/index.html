@@ -366,15 +366,26 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
             { county: "Wyoming", url: "https://services.pasda.psu.edu/server/rest/services/pasda/WyomingCounty/MapServer/2/query", fields: "Situs_Addr,Pin,Owner,Property_T", bbox: [-76.283, 41.377, -75.712, 41.655], f: {"addr": "Situs_Addr", "pid": "Pin", "owner": "Owner", "cls": "Property_T"} },
             { county: "York", url: "https://services.pasda.psu.edu/server/rest/services/pasda/YorkCounty/MapServer/31/query", fields: "PROPADR,PARCEL,OWNER_FULL,CLASS", bbox: [-77.142, 39.712, -76.229, 40.228], f: {"addr": "PROPADR", "pid": "PARCEL", "owner": "OWNER_FULL", "cls": "CLASS"} }] },
     ct: { name: "Connecticut", abbr: "CT", file: "data/map_ct.json", view: [[41.55, -72.7], 9], countyWord: "", sale: "Foreclosure auction",
-          sources: "CT Judicial Branch pending foreclosure sales (every court-ordered auction statewide), CT statewide CAMA + parcel layer (CT GIS Office).",
-          parcels: [{ url: "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/ArcGIS/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0/query", fields: "Location,Town_Name,Owner,State_Use_Description,Assessed_Total", label: (a) => `${a.Location || ""}, ${a.Town_Name || ""}<br>${a.State_Use_Description || ""}${a.Owner ? "<br>" + a.Owner : ""}${a.Assessed_Total ? "<br>Assessed " + short$(a.Assessed_Total) : ""}` }] },
+          sources: "CT Judicial Branch pending foreclosure sales (every court-ordered auction statewide), municipal tax sales posted by tax-sale counsel (cttaxsales.com), CT statewide CAMA + parcel layer (CT GIS Office).",
+          legend: { title: "CT assessor state use", items: [["com", "Commercial / mixed use"], ["apt", "Apartments (5+ units)"], ["ind", "Industrial"]] },
+          parcels: [{ url: "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/ArcGIS/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0/query", fields: "Location,Town_Name,Owner,State_Use,State_Use_Description,Occupancy,Assessed_Total", group: (a) => ctUseGroup(a), label: (a) => `${[a.Location, a.Town_Name].filter(Boolean).join(", ")}<br>${a.State_Use ? "Use " + String(a.State_Use).split(".")[0] + " · " : ""}${a.State_Use_Description || ""}${a.Owner ? "<br>" + a.Owner : ""}${a.Assessed_Total ? "<br>Assessed " + short$(a.Assessed_Total) : ""}` }] },
   };
   STATES.ma = { name: "Massachusetts", abbr: "MA", file: "data/map_ma.json", view: [[42.25, -71.8], 8], countyWord: " Co.", sale: "Foreclosure auction",
     sources: "Notices of mortgagee's sale published in MA newspapers (Mass Public Notices search results), Harmon Law Offices auction calendar, MassGIS statewide assessor parcels (DOR property type codes).",
     parcels: [{ url: "https://services1.arcgis.com/hGdibHYSPO59RG1h/ArcGIS/rest/services/Massachusetts_Property_Tax_Parcels/FeatureServer/0/query", fields: "SITE_ADDR,CITY,USE_CODE,USE_DESC,OWNER1,TOTAL_VAL", label: (a) => `${a.SITE_ADDR || ""}, ${a.CITY || ""}<br>${a.USE_CODE || ""} ${a.USE_DESC || ""}${a.OWNER1 ? "<br>" + a.OWNER1 : ""}${a.TOTAL_VAL ? "<br>Assessed " + short$(a.TOTAL_VAL) : ""}` }] };
   STATES.de = { name: "Delaware", abbr: "DE", file: "data/map_de.json", view: [[39.1, -75.45], 9], countyWord: " Co.", sale: "Sheriff sale",
     sources: "County sheriff sale listings (CivilView: New Castle, Kent, Sussex), New Castle County assessment class, Kent County property use, Sussex County zoning, FirstMap statewide parcels.",
-    parcels: [{ url: "https://hosting.firstmap.delaware.gov/hosting/rest/services/PlanningCadastre/DE_StateParcels_SP_Public/MapServer/0/query", fields: "PIN,COUNTY,ACRES", label: (a) => `Parcel ${a.PIN || ""}<br>${a.COUNTY || ""} County${a.ACRES ? " · " + (+a.ACRES).toFixed(2) + " ac" : ""}` }] };
+    legend: { title: "Delaware county class", items: [["com", "Commercial (New Castle class · Kent use)"], ["apt", "Apartments"], ["ind", "Industrial"]] },
+    parcels: [
+      // Sussex publishes no assessment class (and its zoning service refuses browser requests): plain lot lines.
+      { url: "https://hosting.firstmap.delaware.gov/hosting/rest/services/PlanningCadastre/DE_StateParcels_SP_Public/MapServer/0/query", fields: "PIN,COUNTY,ACRES", bbox: [-75.72, 38.45, -75.04, 38.95],
+        label: (a) => `Parcel ${a.PIN || ""}<br>${a.COUNTY || ""} County${a.ACRES ? " · " + (+a.ACRES).toFixed(2) + " ac" : ""}` },
+      { url: "https://gis.nccde.org/agsserver/rest/services/BaseMaps/Base_Layers/MapServer/0/query", fields: "PRCLID,ADDRESS,PROPCLASS,CNTCTLAST", bbox: [-75.79, 39.45, -75.46, 39.84], noCount: true,
+        group: (a) => ({ COMMERCIAL: "com", APARTMENT: "apt", INDUSTRIAL: "ind" })[String(a.PROPCLASS || "").trim().toUpperCase()] || "",
+        label: (a) => `${titleCase(a.ADDRESS || "")}<br>Parcel ${a.PRCLID || ""}<br>New Castle class: ${titleCase(a.PROPCLASS || "—")}${a.CNTCTLAST ? "<br>" + a.CNTCTLAST : ""}` },
+      { url: "https://gis.kentcountyde.gov/server/rest/services/Parcels/Parcels/MapServer/0/query", fields: "Name,LOCATION,OWNERNAME,PropertyUse,TOTALASSESSMENT", bbox: [-75.77, 38.8, -75.37, 39.38],
+        group: (a) => kentUseGroup(a.PropertyUse),
+        label: (a) => `${a.LOCATION || ""}<br>Parcel ${a.Name || ""}<br>Kent use: ${a.PropertyUse || "—"}${a.OWNERNAME ? "<br>" + a.OWNERNAME : ""}${a.TOTALASSESSMENT ? "<br>Assessed " + short$(a.TOTALASSESSMENT) : ""}` }] };
   STATES.md = { name: "Maryland", abbr: "MD", file: "data/map_md.json", view: [[39.05, -76.8], 8], countyWord: "", sale: "Foreclosure auction",
     sources: "Trustee foreclosure auction calendars (Tidewater Auctions, Alex Cooper), Maryland SDAT statewide parcels and land use codes (MD iMap).",
     parcels: [{ url: "https://mdgeodata.md.gov/imap/rest/services/PlanningCadastre/MD_ParcelBoundaries/MapServer/0/query", fields: "ACCTID,ADDRESS,CITY,LU,DESCLU,DESCCIUSE,NFMTTLVL", label: (a) => `${a.ADDRESS || ""}, ${a.CITY || ""}<br>${a.DESCLU || ""}${a.DESCCIUSE ? " · " + a.DESCCIUSE : ""}<br>SDAT ${a.ACCTID || ""}${a.NFMTTLVL ? " · " + short$(a.NFMTTLVL) : ""}` }] };
@@ -559,6 +570,33 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     return "";
   }
   const NY_GROUP_STYLE = { apt: "#4ea8ff", com: "#ff9f43", ind: "#c084fc", rec: "#2dd4bf" };
+  const GROUP_STYLE = NY_GROUP_STYLE;
+  // Delaware: each county's own system (mirrors tracker/region/de.py).
+  function sussexZoneGroup(z) {
+    z = String(z || "").toUpperCase().replace(/\s/g, "");
+    if (/^(LI|HI)-?\d|^C-5/.test(z)) return "ind";
+    if (/^(C|B)-?\d|^CR-?1/.test(z)) return "com";
+    return "";
+  }
+  function kentUseGroup(u) {
+    u = String(u || "").trim();
+    if (!u || /vacant land|ancillary|government|govt|religious|educational|cemeter|utility|infrastructure|railroad|telecommunications|cell tower|billboard|public safety|single family|multi family|mobile home|residential|agricultural(?! w\/ commercial)|^none$/i.test(u)) return "";
+    if (/apartment|student housing|boarding/i.test(u)) return "apt";
+    if (/industrial/i.test(u)) return "ind";
+    return "com";
+  }
+  // Connecticut: town assessors' state use code + description (mirrors tracker/region/ct.py).
+  function ctUseGroup(a) {
+    const code = String(a.State_Use || "").split(".")[0].replace(/^0+/, ""), d = String(a.State_Use_Description || "").toLowerCase();
+    const units = +a.Occupancy || 0;
+    if (/vacant|\bland\b|undev/.test(d) && !/comm|\bcom\b|ind/.test(d)) return "";
+    if (/apart|apt|multi|(?:5|6|7|8|9)\+? ?(?:fam|unit)/.test(d) || units >= 5) return "apt";
+    if (/mixed|mix use/.test(d)) return "com";
+    if (/indust|\bind\b|manuf|whse|warehouse|factory|\bmfg\b/.test(d)) return "ind";
+    if (/commer|\bcom\b|retail|office|\bofc\b|store|shop|hotel|motel|restaur|park(?:ing)? lot|garage|\bbank\b|auto|gas sta|service|nursing|daycare|club|theat|marina|medical/.test(d)) return "com";
+    if (!/res|family|condo|dwell|single|two|three|four|1-|2-|3-/.test(d)) { if (code[0] === "2") return "com"; if (code[0] === "3") return "ind"; }
+    return "";
+  }
   // Tooltip for county layers described by field roles (addr, pid, owner, cls) instead of a custom label.
   function genericParcelLabel(a, src) {
     const f = src.f || {}, v = (k) => (f[k] && a[f[k]] != null && String(a[f[k]]).trim()) ? String(a[f[k]]).trim() : "";
@@ -570,13 +608,13 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
   }
   let parcelLegend = null;
   function syncParcelLegend() {
-    if (ST !== "ny" || !map) return;
+    const lg = ST === "ny" ? { title: "NYS property class", items: [["com", "400s Commercial"], ["apt", "411 Apartments"], ["ind", "700s Industrial"], ["rec", "500s Recreation"]] } : SC.legend;
+    if (!lg || !map) return;
     if (!parcelLegend) {
       parcelLegend = L.control({ position: "bottomleft" });
       parcelLegend.onAdd = () => {
         const d = L.DomUtil.create("div", "parcel-legend");
-        d.innerHTML = "<b>NYS property class</b>" + [["com", "400s Commercial"], ["apt", "411 Apartments"], ["ind", "700s Industrial"], ["rec", "500s Recreation"]]
-          .map(([k, t]) => `<div><i style="background:${NY_GROUP_STYLE[k]}"></i>${t}</div>`).join("") + '<div><i class="other"></i>Other classes</div>';
+        d.innerHTML = `<b>${lg.title}</b>` + lg.items.map(([k, t]) => `<div><i style="background:${GROUP_STYLE[k]}"></i>${t}</div>`).join("") + '<div><i class="other"></i>Other classes</div>';
         return d;
       };
     }
@@ -592,8 +630,10 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     const env = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(6));
     const base = { color: "#ffe066", weight: 1, opacity: 0.75, fillOpacity: 0.02 };
     const styleFor = (src) => (feat) => {
-      const c = src.f && src.f.cls ? (feat.properties || {})[src.f.cls] : null, g = ST === "ny" ? nyClassGroup(c) : "";
-      return g ? { color: NY_GROUP_STYLE[g], weight: 1.4, opacity: 0.95, fillColor: NY_GROUP_STYLE[g], fillOpacity: 0.22 } : base;
+      const a = feat.properties || {}, c = src.f && src.f.cls ? a[src.f.cls] : null;
+      const g = src.group ? src.group(a) : ST === "ny" ? nyClassGroup(c) : "";
+      if (src.zoning) return g ? { color: GROUP_STYLE[g], weight: 0.6, opacity: 0.5, dashArray: "3 3", fillColor: GROUP_STYLE[g], fillOpacity: 0.13 } : { stroke: false, fillOpacity: 0 };
+      return g ? { color: GROUP_STYLE[g], weight: 1.4, opacity: 0.95, fillColor: GROUP_STYLE[g], fillOpacity: 0.22 } : base;
     };
     syncParcelLegend();
     const inView = (bb) => !bb || !(bb[2] < b.getWest() || bb[0] > b.getEast() || bb[3] < b.getSouth() || bb[1] > b.getNorth());
@@ -606,6 +646,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
         } else {
           const params = { geometry: env.join(","), geometryType: "esriGeometryEnvelope", inSR: "4326", spatialRel: "esriSpatialRelIntersects",
             outFields: src.fields, returnGeometry: "true", outSR: "4326", f: "geojson", resultRecordCount: "1500", where: src.where || "1=1" };
+          if (src.noCount) delete params.resultRecordCount;
           gj = await (await fetch(src.url + "?" + new URLSearchParams(params))).json();
         }
         return { src, gj };
@@ -615,7 +656,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     parcelLayer.clearLayers();
     results.forEach((r) => {
       if (!r || !r.gj || !r.gj.features) return;
-      L.geoJSON(r.gj, { style: styleFor(r.src), onEachFeature: (f, layer) => layer.bindTooltip((r.src.label || genericParcelLabel)(f.properties || {}, r.src), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
+      L.geoJSON(r.gj, { style: styleFor(r.src), filter: r.src.zoning ? (f) => !!r.src.group(f.properties || {}) : undefined, onEachFeature: (f, layer) => layer.bindTooltip((r.src.label || genericParcelLabel)(f.properties || {}, r.src), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
     });
   }
 
@@ -1077,7 +1118,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           : `Closed out ${p.lp_closed_date ? fmtDate(p.lp_closed_date) : ""}: ${esc((p.lp_closed_label || "").toLowerCase())}. The foreclosure by ${esc(titleCase(firstDefendant(p.plaintiff)) || "the lender")} is no longer open.`}</div></div>` : ""}
         <div class="figs">
           ${isPre(p) ? `<div class="fig"><span>${esc(p.amount_label || "Mortgage")}</span><b>${short$(p.mortgage_amount)}</b></div><div class="fig"><span>${p.amount_label ? "Filed" : "Mortgage date"}</span><b>${p.amount_label ? fmtDate(p.recorded) : p.mortgage_date ? fmtDate(p.mortgage_date) : "—"}</b></div>` : (p.deposit && !p.upset ? `<div class="fig"><span>Bid deposit</span><b>${short$(p.deposit)}</b></div>` : `<div class="fig"><span>Upset</span><b>${short$(p.upset)}</b></div>`)}
-          ${isPre(p) ? "" : `<div class="fig"><span>Judgment</span><b>${short$(p.judgment)}</b></div>`}
+          ${isPre(p) ? "" : `<div class="fig"><span>${esc(p.amount_label || "Judgment")}</span><b>${short$(p.judgment)}</b></div>`}
           <div class="fig"><span>${p.net_value_total ? `Assessed · ${p.lots.length} lots` : p.value_label ? "Market value" : "Assessed"}</span><b>${short$(assessed)}</b></div>
         </div>
         ${ratio != null ? `<div class="meter"><div>Debt is <b>${ratio}%</b> of assessed value</div><div class="bar"><i style="width:${Math.min(ratio, 100)}%;--fill:${ratio >= 90 ? "var(--alert)" : ratio >= 70 ? "var(--pin-possible)" : "var(--ok)"}"></i></div></div>` : ""}
@@ -1096,6 +1137,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           ${p.sale_time ? `<dt>Time</dt><dd>${esc(p.sale_time)}${p.inspection ? ` · inspection from ${esc(p.inspection)}` : ""}</dd>` : ""}
           ${p.deposit ? `<dt>Bid deposit</dt><dd>${money(p.deposit)}</dd>` : ""}
           ${p.sale_kind ? `<dt>Type</dt><dd>${esc(p.sale_kind)}</dd>` : ""}
+          ${p.sale_place ? `<dt>Auction at</dt><dd>${esc(p.sale_place)}</dd>` : ""}
           <dt>${ST === "ct" ? "Posting #" : ST === "md" ? "SDAT account" : "Sheriff #"}</dt><dd class="mono">${esc(p.sheriff_number || "—")}</dd>
         </dl></div>
         <div class="sec"><h3>Parties</h3><dl class="kv">

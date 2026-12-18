@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-18",
  "state": "CT",
  "layers": [
   "Foreclosure auctions",
@@ -21,13 +21,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Hartford",
@@ -35,13 +36,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Litchfield",
@@ -49,13 +51,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Middlesex",
@@ -63,13 +66,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "New Haven",
@@ -77,13 +81,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "New London",
@@ -91,13 +96,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Tolland",
@@ -105,13 +111,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   },
   {
    "county": "Windham",
@@ -119,13 +126,14 @@
     "Foreclosure auctions": "Live",
     "Foreclosure filings / lis pendens": "Blocked",
     "Property class": "Live",
-    "Tax sales": "Research needed",
+    "Tax sales": "Partial",
     "Strict foreclosure / REO": "Blocked"
    },
    "sheriff_source": "CT Judicial Branch pending foreclosure sales (all towns)",
    "court_source": "Court case search has an anti-bot control; town land records mostly on SearchIQS (Cloudflare check)",
    "class_source": "CT statewide CAMA (town assessor use codes)",
-   "next": "Paid feed for filings and strict foreclosures; town tax-sale notices"
+   "next": "Paid feed for filings and strict foreclosures; tax sales by towns that run their own auctions (not through cttaxsales.com)",
+   "tax_source": "cttaxsales.com \u2014 town tax-collector auctions handled by Pullman & Comley (many but not all CT towns)"
   }
  ],
  "stages": [

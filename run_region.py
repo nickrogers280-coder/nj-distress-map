@@ -25,7 +25,8 @@ SITE = "https://nickrogers280-coder.github.io/nj-distress-map/"
 
 def sources():
     from tracker.region import ct, pa, pa_b4a, pa_countysuite, pa_courts, pa_delco, pa_allegheny_sheriff, pa_notices, pa_lists
-    out = {"CT": [("ct_judicial", ct.run)],
+    from tracker.region import ct_tax
+    out = {"CT": [("ct_judicial", ct.run), ("ct_tax_sales", ct_tax.run)],
            "PA": [("pa_civilview", pa.run), ("pa_bid4assets", pa_b4a.run), ("pa_countysuite", pa_countysuite.run),
                   ("pa_courts", pa_courts.run), ("pa_delco", pa_delco.run),
                   ("pa_allegheny_sheriff", pa_allegheny_sheriff.run), ("pa_notices", pa_notices.run), ("pa_lists", pa_lists.run)]}

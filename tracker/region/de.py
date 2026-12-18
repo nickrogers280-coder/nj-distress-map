@@ -191,6 +191,15 @@ def classify(cls: Classifier, county: str, pin: str, defendant: str) -> tuple[st
     return None, {}, "Residential / unclassified", extra
 
 
+_PERSONAL = re.compile(r"\bVIN\s*#|\bTAG\s*#|\b(?:VEHICLE|TRAILER|BOAT|VESSEL|EQUIPMENT|INVENTORY|FURNITURE)\b|\b(?:VAN|TRUCK|P/U)\b.*\bLIEN\b", re.I)
+
+
+def personal_property(row: dict, detail: dict | None = None) -> bool:
+    """Sheriffs also auction levied goods (cars, equipment); only real estate belongs on the map."""
+    text = " ".join(str(x or "") for x in [row.get("address"), (detail or {}).get("description")])
+    return bool(_PERSONAL.search(text)) and not re.search(r"\bparcel\b|\blot\b|\bacres?\b|\bpremises\b", text, re.I)
+
+
 def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
     counties = counties or COUNTIES
     http = Http(delay=0.2)
@@ -235,6 +244,8 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
                 except Exception as e:  # noqa: BLE001
                     errors[f"{cname} {r.get('sheriff #') or r['cv_id']}"] = str(e)[:200]
                     continue
+            if personal_property(r, d):
+                continue
             street, city, zip_ = split_de_address(r.get("address") or d.get("address_detail") or "")
             sid = r.get("sheriff #") or r["cv_id"]
             geom = extra.pop("_geom", None)
@@ -249,6 +260,8 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
             }
             p.update({k: v for k, v in d.items() if k not in ("address_detail", "street_d", "sale_date_detail", "township", "parcel_text")
                       and v not in (None, "", [])})
+            if not p.get("judgment"):          # Delaware listings rarely post the judgment; 0 means "not given"
+                p.pop("judgment", None)
             p.update({k: v for k, v in extra.items() if v not in (None, "", [])})
             if re.search(r"county|tax|sewer|monition", p.get("plaintiff") or "", re.I) and not re.search(r"bank|mortgage|trust|loan|credit", p.get("plaintiff") or "", re.I):
                 p["sale_kind"] = "Tax / county lien sale"

@@ -303,3 +303,25 @@ def test_pa_lawrence_improvements_regex():
     from tracker.region.pa_notices import improvements
     assert improvements("THE IMPROVEMENTS THEREON ARE: Residential Dwelling\nREAL DEBT") == "Residential Dwelling"
     assert improvements("Improvements erected thereon: Commercial building\n") == "Commercial building"
+
+
+def test_ct_tax_sales_parse():
+    from tracker.region.ct_tax import parse_upcoming, split_tax_address, parse_notice
+    html = """<div id="main-content"><p>MUNICIPALITY: Town of Clinton</p><p>AUCTION DATE: 10:00 a.m. on February 23, 2027</p>
+    <p>LOCATION: Clinton Town Hall, 54 East Main Street, Clinton CT</p>
+    <p><a href="https://cttaxsales.com/wp-content/uploads/2026/12/9-15-John-Street-Clinton-CT.pdf">9-15 John Street, Clinton CT</a></p></div>"""
+    rows = parse_upcoming(html)
+    assert rows == [{"municipality": "Town of Clinton", "sale_date": "2027-02-23", "sale_time": "10:00 a.m.",
+                     "sale_place": "Clinton Town Hall, 54 East Main Street, Clinton CT", "address": "9-15 John Street, Clinton CT",
+                     "notice_url": "https://cttaxsales.com/wp-content/uploads/2026/12/9-15-John-Street-Clinton-CT.pdf"}]
+    assert split_tax_address("35 Grove Street a/k/a 35-37 Grove Street, Vernon CT") == ("35 Grove Street", "Vernon")
+    assert split_tax_address("16 Beverly Road, Vernon and 5 Laurel Road, Bolton CT") == ("16 Beverly Road", "Vernon")
+    assert split_tax_address("70 Old Town Road, Unit 301, Vernon CT") == ("70 Old Town Road", "Vernon")
+    n = parse_notice("LEVYING MUNICIPALITY: Town of Clinton\nDELINQUENT TAXPAYER: 9-15 John Street LLC\nTOTAL AMOUNT DUE: $350,856.53 through November 30, 2026\n")
+    assert n["amount"] == 350856.53 and n["taxpayer"] == "9-15 John Street LLC" and n["amount_through"] == "November 30, 2026"
+
+
+def test_de_personal_property():
+    from tracker.region.de import personal_property
+    assert personal_property({"address": ""}, {"description": "2015 WORK VAN (LIEN-ALLY) TAG# CL1 VIN# 1FT"})
+    assert not personal_property({"address": "99 Peoples Drive Newark DE"}, {"description": "ALL that certain lot"})

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-18",
  "state": "DE",
  "layers": [
   "Sheriff sales",
@@ -29,7 +29,7 @@
    "sheriff_source": "New Castle County Sheriff on CivilView (parcel # on every listing)",
    "court_source": "Superior Court dockets are on CourtConnect (paid/registered access)",
    "class_source": "New Castle County assessment PROPCLASS (Commercial / Industrial / Apartment) on the county parcel layer, plus owner and outline",
-   "next": "Sale results (sold / stayed) from the sheriff's return list"
+   "next": "Sale results (sold / stayed) from the sheriff's return list. Map overlay now colors lots by New Castle class"
   },
   {
    "county": "Kent",
@@ -41,10 +41,10 @@
     "Monition / tax sales": "Live",
     "Sale results / REO": "Research needed"
    },
-   "sheriff_source": "Kent County Sheriff on CivilView (no listings posted at the moment; reader runs daily)",
+   "sheriff_source": "Kent County Sheriff on CivilView \u2014 the sheriff's site links its current list there (none posted right now; reader runs daily)",
    "court_source": "Superior Court dockets are on CourtConnect (paid/registered access)",
    "class_source": "Kent County assessment Property Use (Retail, Office, Industrial - Warehousing, Apartment 5-19...) with owner and assessed value",
-   "next": "Confirm the sheriff keeps posting on CivilView; otherwise read the sheriff's PDF list"
+   "next": "Sale results from the sheriff's monthly results PDFs (kentcountyde.gov blocks automated requests from the cloud runner)"
   },
   {
    "county": "Sussex",
@@ -58,9 +58,9 @@
    },
    "sheriff_source": "Sussex County Sheriff on CivilView (parcel # on the listing detail)",
    "court_source": "Superior Court dockets are on CourtConnect (paid/registered access)",
-   "class_source": "Sussex publishes no assessment class; the county zoning district at the parcel is used (C/B/CR commercial, LI/HI industrial). Parcels inside towns fall back to owner = business entity for review",
+   "class_source": "Sussex publishes no assessment class in its GIS; county zoning district at the parcel (C/B commercial, LI/HI industrial). Parcels inside towns (no county zoning) are kept for review only when owned by a business",
    "note": "Sussex's 2024 reassessment data isn't in its public GIS yet",
-   "next": "Sussex assessment use codes when the county publishes them"
+   "next": "Assessment class is only in the county's iasWorld property search, which requires accepting a disclaimer \u2014 needs your OK; the old delinquent-tax spreadsheet page has been taken down"
   }
  ],
  "stages": [
