@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-17",
  "state": "PA",
  "counties": [
   {
@@ -313,15 +313,15 @@
   {
    "county": "Delaware",
    "status": {
-    "Sheriff sales": "Ready to build",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Needs decision",
     "Property class": "Research needed",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Monthly PDF lists on delcopa.gov (link currently broken)",
+   "sheriff_source": "Sheriff's monthly sale list PDFs (current + continued), delcopa.gov",
    "court_source": "C-Track public access requires a free account login",
-   "class_source": "No public parcel class found yet (county GIS or assessment office)",
+   "class_source": "No county class online; DVRPC 2023 parcel land use used instead (Commercial/Industrial kept; Multifamily for review)",
    "next": "Read Delaware's monthly lists once the link is restored; Register a C-Track account (you'd add the login as a GitHub secret); Find the county's parcel/assessment data"
   },
   {
@@ -425,13 +425,13 @@
   {
    "county": "Huntingdon",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County sheriff CountySuite sale listing portal",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -565,13 +565,13 @@
   {
    "county": "Lycoming",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County sheriff CountySuite sale listing portal",
    "court_source": "Civil courts online portal",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -725,7 +725,7 @@
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "Bid4Assets storefront is password-protected; not read",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -803,13 +803,13 @@
   {
    "county": "Susquehanna",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County sheriff CountySuite sale listing portal",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"
@@ -845,13 +845,13 @@
   {
    "county": "Venango",
    "status": {
-    "Sheriff sales": "Research needed",
+    "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "County legal journal / newspaper ads (Public Notice PA)",
+   "sheriff_source": "County sheriff CountySuite sale listing portal",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's sale list (site, PDF or legal journal); Find the county's parcel/assessment data"

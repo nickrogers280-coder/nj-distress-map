@@ -202,3 +202,23 @@ def test_md_tidewater_parse():
     assert len(rows) == 2
     assert rows[0]["sale_date"] == "2026-12-15" and rows[0]["county"] == "Anne Arundel County"
     assert rows[0]["deposit"] == "$37,000.00" and not rows[0]["cancelled"] and rows[1]["cancelled"]
+
+
+def test_delco_list_parse():
+    from tracker.region.pa_delco import parse_list
+    t = """                         Real Estate Sale for December 18, 2026
+
+No.             Sold For      Location              Term & No.   Name                                  Debt          Attorney
+
+1.                            Aston Twp.            26-003154     Michael Tomlinson                    $161,278.99   RAS Citron PLLC
+                              7 Hurford Place,,                   Nicole Tomlinson                     $16,127.90
+STAYED
+
+2.                            Upper Darby Twp.      25-002586A    RPJS Investments LLC                 $216,118.18   Stern & Eisenberg PC
+                              322 Upland Way,                                                          $3,000.00
+CONTINUED TO FEBRUARY 19 2027 (1/60)
+"""
+    e = parse_list(t)
+    assert len(e) == 2
+    assert e[0]["address"] == "7 Hurford Place" and e[0]["status"] == "Stayed" and e[0]["muni"] == "Aston"
+    assert e[1]["defendant"] == "RPJS Investments LLC" and e[1]["sale_date"] == "2027-02-19" and e[1]["debt"] == 216118.18
