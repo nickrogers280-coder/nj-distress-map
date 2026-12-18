@@ -187,13 +187,13 @@
    "status": {
     "Foreclosure auctions": "Live",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "NYS Dept. of State Mohawk Valley property class by parcel",
    "next": "Monitor; county parcel source"
   },
   {
@@ -213,18 +213,19 @@
   },
   {
    "county": "Erie",
-   "note": "152 foreclosure notices in 120 days on Column",
+   "note": "132 of 1,290 In Rem 174 parcels are commercial/industrial/apartments",
    "status": {
     "Foreclosure auctions": "Live",
     "Lis pendens / filings": "Research needed",
     "Property class": "Live",
-    "Tax foreclosure auctions": "Ready to build",
+    "Tax foreclosure auctions": "Live",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
    "class_source": "NYS tax parcels (public)",
-   "next": "Monitor"
+   "next": "Monitor",
+   "tax_source": "Erie County's filed In Rem list of delinquent taxes (PDF), classed with the NYS parcel layer; commercial, industrial and apartment classes only"
   },
   {
    "county": "Essex",
@@ -262,13 +263,13 @@
    "status": {
     "Foreclosure auctions": "Research needed",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "NYS Dept. of State Mohawk Valley property class by parcel",
    "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
   },
   {
@@ -322,13 +323,13 @@
    "status": {
     "Foreclosure auctions": "Live",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "NYS Dept. of State Mohawk Valley property class by parcel",
    "next": "Monitor; county parcel source"
   },
   {
@@ -382,13 +383,13 @@
    "status": {
     "Foreclosure auctions": "Research needed",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "NYS Dept. of State Mohawk Valley property class by parcel",
    "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
   },
   {
@@ -622,13 +623,13 @@
    "status": {
     "Foreclosure auctions": "Live",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "Saratoga County 2025 parcels",
    "next": "Monitor; county parcel source"
   },
   {
@@ -637,13 +638,13 @@
    "status": {
     "Foreclosure auctions": "In progress",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column (few of this county's papers are indexed)",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "NYS Dept. of State Mohawk Valley property class by parcel",
    "next": "Find this county's legal-notice newspaper or referee auction list; county parcel source"
   },
   {
@@ -652,13 +653,13 @@
    "status": {
     "Foreclosure auctions": "Live",
     "Lis pendens / filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax foreclosure auctions": "Ready to build",
     "Referee deeds / REO": "Research needed"
    },
    "sheriff_source": "Notices of sale in newspapers indexed by Column",
    "court_source": "NY court auction calendars and NYSCEF are behind robot checks; county clerk land records vary by county",
-   "class_source": "County does not publish parcels to the state layer; needs county GIS",
+   "class_source": "NYS Dept. of State Mohawk Valley property class by parcel",
    "next": "Monitor; county parcel source"
   },
   {

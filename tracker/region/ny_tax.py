@@ -115,7 +115,91 @@ def albany(http: Http) -> dict:
     return {"properties": props, "seen": len(feats), "errors": errors}
 
 
-COUNTIES = {"Albany": albany}
+ERIE_PAGE = "https://www3.erie.gov/ecrpts/auction-foreclosure-information"
+STATE_PARCELS = "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query"
+
+
+def print_key(k: str) -> str:
+    """'100.210-2-20.000' (county list) -> '100.21-2-20' (state layer)."""
+    parts = []
+    for part in k.split("-"):
+        if "." in part:
+            a, b = part.split(".", 1)
+            b = b.rstrip("0")
+            part = f"{a}.{b}" if b else a
+        parts.append(part)
+    return "-".join(parts)
+
+
+def parse_erie(text: str) -> list[dict]:
+    out = []
+    for b in re.split(r"\n(?=\d{6}\s+CERTIFICATE NO\.)", text)[1:]:
+        m = re.match(r"(\d{6})\s+CERTIFICATE NO\.\s+(\d{6})\.(\S+)\s+In the (.+)", b)
+        if not m:
+            continue
+        lines = b.splitlines()
+        tot = re.search(r"Total\s+\$([\d,\.]+)", b)
+        out.append({"serial": m.group(1), "swis": m.group(2), "print_key": print_key(m.group(3)), "muni": m.group(4).strip().title(),
+                    "addr": lines[1][:40].strip() if len(lines) > 1 else "",
+                    "total": float(tot.group(1).replace(",", "")) if tot else None})
+    return out
+
+
+def erie(http: Http) -> dict:
+    """Erie County's newest filed In Rem list of delinquent tax liens (PDF), classed with the state parcel layer."""
+    html = http.get(ERIE_PAGE).text
+    m = re.search(r"In Rem (\d+)[^<]*Commenced", html)
+    links = re.findall(r'href="([^"]*filed-list-of-delinquent-taxes[^"]*\.pdf)"', html, re.I)
+    if not links:
+        return {"properties": [], "seen": 0, "errors": {"Erie": "No filed list of delinquent taxes linked"}}
+    url = links[0] if links[0].startswith("http") else "https://www3.erie.gov" + links[0]
+    inrem = m.group(1) if m else ""
+    recs = parse_erie(_pdf_text(http, url))
+    by_swis: dict[str, list[dict]] = {}
+    for r in recs:
+        by_swis.setdefault(r["swis"], []).append(r)
+    props = []
+    for swis, rs in by_swis.items():
+        for i in range(0, len(rs), 80):
+            chunk = rs[i:i + 80]
+            keys = ",".join("'" + r["print_key"].replace("'", "''") + "'" for r in chunk)
+            feats = arcgis_query(http, STATE_PARCELS, f"SWIS='{swis}' AND PRINT_KEY IN ({keys})", "*", geometry=True, n=None)
+            idx = {(f["properties"].get("PRINT_KEY") or ""): f for f in feats}
+            for r in chunk:
+                f = idx.get(r["print_key"])
+                if not f:
+                    continue
+                a = f["properties"]
+                code = int(str(a.get("PROP_CLASS") or "0")[:3] or 0) if str(a.get("PROP_CLASS") or "")[:3].isdigit() else 0
+                if not (400 <= code < 500 or 700 <= code < 800):
+                    continue
+                desc = a.get("USED_AS_DESC") or ""
+                p = {
+                    "property_id": f"ny:tax:erie:{swis}:{r['print_key']}", "state": "NY", "stage": "tsc", "tsc_status": "open",
+                    "tsc_kind": "ny_county", "category": "target", "category_reason": f"NY property class {code}",
+                    "prop_class": str(code), "class_label": desc or None, "class_system": "NYS Real Property System property class",
+                    "pa_group": group_of(code), "county": "Erie", "muni": r["muni"],
+                    "street": (a.get("PARCEL_ADDR") or r["addr"]).upper(), "city": (a.get("MUNI_NAME") or "").upper(),
+                    "owner": a.get("PRIMARY_OWNER"), "parcel_id": r["print_key"], "net_value": a.get("FULL_MARKET_VAL") or a.get("TOTAL_AV"),
+                    "value_label": "Full market value (NYS)" if a.get("FULL_MARKET_VAL") else None,
+                    "yr_constr": a.get("YR_BLT") or None, "calc_acre": a.get("ACRES") or None, "amount": r["total"],
+                    "latest_status": "In county tax foreclosure", "sale_kind": "County tax foreclosure (in rem)",
+                    "tax_stage": f"In Erie County's tax foreclosure (In Rem {inrem}, list filed with the County Clerk)",
+                    "sheriff_number": f"In Rem {inrem} #{r['serial']}", "source": f"Erie County In Rem {inrem} list of delinquent taxes",
+                    "detail_url": url, "list_url": ERIE_PAGE,
+                }
+                c = centroid(f.get("geometry"))
+                if c:
+                    p["lat"], p["lon"], p["geo_source"] = round(c[0], 6), round(c[1], 6), "parcel"
+                g = slim_geometry(f.get("geometry"))
+                if g:
+                    p["parcel_geom"] = g
+                props.append(p)
+    log.info("NY Erie tax: %d of %d In Rem parcels are commercial/industrial/apartments", len(props), len(recs))
+    return {"properties": props, "seen": len(recs), "errors": {}}
+
+
+COUNTIES = {"Albany": albany, "Erie": erie}
 
 
 def run(http: Http | None = None) -> dict:
