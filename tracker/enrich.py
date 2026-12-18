@@ -243,11 +243,25 @@ def enrich_one(rec: dict, client: PressClient | None, bank_lookup=None, max_docs
             png = client.page_image(tile, i)
             if png:
                 texts.append(ocr_png(png))
+        # The signature page ("IN WITNESS WHEREOF ... By: Avrohom P. Green, Manager") usually sits before the
+        # riders, notary page and exhibits at the end: walk back from the end until a signer turns up.
+        if not any(parse_document(t).signers for t in texts):
+            for i in range(n - 3, 3, -1)[:10]:
+                if i in pages:
+                    continue
+                png = client.page_image(tile, i)
+                if not png:
+                    continue
+                t = ocr_png(png)
+                texts.append(t)
+                if parse_document(t).signers:
+                    break
         df = merge_facts([parse_document(t) for t in texts])
         facts.append(df)
         lenders = f["to"]
         out["documents"].append({"type": f["type"], "instrument": f["instrument"], "recorded": f["recorded"],
-                                 "lender": df.lender_name or (lenders[0] if lenders else None),
+                                 # The clerk's index names the mortgagee; the OCR "lender" is sometimes the closing attorney.
+                                 "lender": (lenders[0] if lenders else None) or df.lender_name,
                                  "amount": df.amount, "signers": df.signers, "prepared_by": df.prepared_by,
                                  "return_to": df.return_to, "pages_read": len(texts), "page_count": n})
     if facts:
