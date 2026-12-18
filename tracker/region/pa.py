@@ -275,8 +275,8 @@ def _county_parcel(http: Http, cid: int, pin: str, p: dict) -> None:
         if cid == 23:
             feats = arcgis_query(http, MONT_PARCELS, f"TAXPIN='{re.sub(r'[^0-9]', '', pin)}'", "TAXPIN,CALCACREAGE", geometry=True, n=3)
         elif cid == 51:
-            key = re.sub(r"\s+", " ", pin).strip()
-            feats = arcgis_query(http, LEHIGH_PARCELS, f"PIN LIKE '{key.split(' ')[0]}%'", "PIN,SITUS_ADDR", geometry=True, n=3)
+            key = re.sub(r"-\d+$", "", re.sub(r"\s+", " ", pin).strip().split(" ")[0])   # '548654220673-1' -> '548654220673'
+            feats = arcgis_query(http, LEHIGH_PARCELS, f"PIN LIKE '{key}%'", "PIN,SITUS_ADDR", geometry=True, n=3)
         else:
             return
     except Exception as e:  # noqa: BLE001

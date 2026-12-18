@@ -73,12 +73,19 @@ def _aia_bundle(host: str) -> str | None:
     from cryptography.hazmat.primitives.serialization import Encoding
     from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
     try:
-        leaf = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443), timeout=20).encode())
-        aia = leaf.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
-        urls = [a.access_location.value for a in aia if a.access_method == AuthorityInformationAccessOID.CA_ISSUERS]
+        cert = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443), timeout=20).encode())
         pems = []
-        for u in urls[:2]:
-            raw = requests.get(u, timeout=20).content
+        for _ in range(4):                     # walk up the chain: each certificate names where its issuer lives
+            if cert.issuer == cert.subject:
+                break
+            try:
+                aia = cert.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+            except x509.ExtensionNotFound:
+                break
+            urls = [a.access_location.value for a in aia if a.access_method == AuthorityInformationAccessOID.CA_ISSUERS]
+            if not urls:
+                break
+            raw = requests.get(urls[0], timeout=20).content
             try:
                 cert = x509.load_der_x509_certificate(raw)
             except ValueError:
