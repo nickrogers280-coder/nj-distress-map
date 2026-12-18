@@ -315,7 +315,7 @@
    "status": {
     "Sheriff sales": "Live",
     "Foreclosure filings": "Needs decision",
-    "Property class": "Research needed",
+    "Property class": "Partial",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
@@ -847,7 +847,7 @@
    "status": {
     "Sheriff sales": "Live",
     "Foreclosure filings": "Research needed",
-    "Property class": "Research needed",
+    "Property class": "Live",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
