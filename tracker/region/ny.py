@@ -200,11 +200,58 @@ def classify(pc: str | None, defendant: str, text: str) -> tuple[str | None, str
     return None, None, "Residential"
 
 
+# Counties missing from the state's public parcel layer, read from their own (or another state agency's) layer.
+# Field names are mapped to the state layer's so the rest of the code doesn't change.
+SARATOGA = "https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/2025_Parcels/FeatureServer/74/query"
+MOHAWK = "https://services2.arcgis.com/okXm0pb6aWH6XOGI/arcgis/rest/services/Mohawk_Property_Class_by_Parcel/FeatureServer/0/query"
+MOHAWK_COUNTIES = {"Schenectady", "Delaware", "Fulton", "Herkimer", "Madison", "Schoharie", "Saratoga"}
+
+
+def _saratoga_attrs(a: dict) -> dict:
+    num, _, street = (a.get("PROP_ADDR") or "").partition(" ")
+    return {"COUNTY_NAME": "Saratoga", "MUNI_NAME": a.get("MUNI"), "PARCEL_ADDR": a.get("PROP_ADDR"), "PRINT_KEY": a.get("PRINT_KEY"),
+            "SBL": a.get("SBL"), "LOC_ST_NBR": num, "LOC_STREET": street, "PROP_CLASS": a.get("PRP_CLS_CODE"),
+            "USED_AS_DESC": a.get("PROP_CLASS"), "LAND_AV": a.get("LAND_AV"), "TOTAL_AV": a.get("TOTAL_AV"), "ACRES": a.get("ACRES"),
+            "PRIMARY_OWNER": a.get("OWNER"), "MAIL_ADDR": a.get("MAIL_1ADDR"), "MAIL_CITY": a.get("MAIL_CITY"),
+            "MAIL_STATE": a.get("MAIL_STATE"), "MAIL_ZIP": a.get("MAIL_ZIP")}
+
+
+def _mohawk_attrs(a: dict) -> dict:
+    return {"COUNTY_NAME": a.get("County"), "PRINT_KEY": a.get("PrintKey"), "SBL": a.get("SBL"),
+            "PROP_CLASS": a.get("PROP_CLASS"), "USED_AS_DESC": a.get("PropClass_Desc") or a.get("PROP_DESC"),
+            "YR_BLT": a.get("YR_BUILT") or None}
+
+
 class NYParcels:
     def __init__(self, http: Http):
         self.http = http
 
+    def at_point(self, county: str, lat: float, lon: float) -> tuple[dict | None, dict | None]:
+        """The parcel under a geocoded point, for counties whose layer has no street address (Mohawk layer)."""
+        url, conv = (SARATOGA, _saratoga_attrs) if county == "Saratoga" else (MOHAWK, _mohawk_attrs) if county in MOHAWK_COUNTIES \
+            else (PARCELS, lambda a: a)
+        # Geocoded points often land on the street, so look a few metres around and take the closest lot.
+        d2 = 0.00025
+        try:
+            d = self.http.json(url, params={"geometry": f"{lon - d2},{lat - d2},{lon + d2},{lat + d2}", "geometryType": "esriGeometryEnvelope",
+                                            "inSR": "4326", "spatialRel": "esriSpatialRelIntersects", "outFields": "*",
+                                            "returnGeometry": "true", "outSR": "4326", "f": "geojson", "resultRecordCount": "40"})
+        except Exception as e:  # noqa: BLE001
+            log.warning("NY parcel point lookup failed (%s): %s", county, e)
+            return None, None
+        feats = [f for f in d.get("features") or [] if centroid(f.get("geometry"))]
+        if not feats:
+            return None, None
+        best = min(feats, key=lambda f: (centroid(f["geometry"])[0] - lat) ** 2 + (centroid(f["geometry"])[1] - lon) ** 2)
+        return conv(best["properties"]), best.get("geometry")
+
     def lookup(self, county: str, street: str, city: str) -> tuple[dict | None, dict | None]:
+        if county == "Saratoga":
+            return self._saratoga(street, city)
+        if county in MOHAWK_COUNTIES:
+            from .common import geocode
+            pt = geocode(self.http, street, city, "NY")
+            return self.at_point(county, *pt) if pt else (None, None)
         s = norm_street(street)
         m = re.match(r"(\d+)[A-Z]?(?:\s*-\s*\d+)?\s+(.*)", s)
         if not m or not county:
@@ -230,6 +277,25 @@ class NYParcels:
                     norm_street(f"{a.get('LOC_ST_NBR')} {a.get('LOC_STREET')}") == s, a.get("FULL_MARKET_VAL") or 0)
         best = max(feats, key=score)
         return best["properties"], best.get("geometry")
+
+    def _saratoga(self, street: str, city: str) -> tuple[dict | None, dict | None]:
+        s = norm_street(street)
+        m = re.match(r"(\d+)[A-Z]?\s+(.*)", s)
+        if not m:
+            return None, None
+        words = [w for w in m.group(2).split() if w not in ("N", "S", "E", "W", "ST", "AVE", "RD", "DR", "LN", "BLVD", "PL", "CT", "HWY", "RTE")]
+        key = (max(words, key=len) if words else m.group(2).split()[0]).replace("'", "''")
+        try:
+            feats = arcgis_query(self.http, SARATOGA, f"PROP_ADDR LIKE '{m.group(1)} %{key}%'", "*", geometry=True, n=25)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Saratoga parcel lookup failed (%s): %s", street, e)
+            return None, None
+        if not feats:
+            return None, None
+        cityu = (city or "").upper()
+        best = max(feats, key=lambda f: (bool(cityu) and cityu in (f["properties"].get("MUNI") or "").upper(),
+                                         norm_street(f["properties"].get("PROP_ADDR")) == s, f["properties"].get("TOTAL_AV") or 0))
+        return _saratoga_attrs(best["properties"]), best.get("geometry")
 
 
 def _parcel_props(a: dict) -> dict:
@@ -282,7 +348,7 @@ def run(http: Http | None = None, days: int = 75) -> dict:
         out = {
             "property_id": f"ny:{p['county']}:{p.get('court_case') or ''}:{norm_street(street)}",
             "state": "NY", "category": cat, "category_reason": reason, "prop_class": cls,
-            "class_label": (f"{cls} " + ((attrs or {}).get("USED_AS_DESC") or (attrs or {}).get("BLDG_STYLE_DESC") or "")).strip() if cls else None,
+            "class_label": ((attrs or {}).get("USED_AS_DESC") or (attrs or {}).get("BLDG_STYLE_DESC") or None) if cls else None,
             "class_system": "NYS Real Property System property class" if cls else None, "county": p["county"],
             "street": street, "city": city, "zip": zip_, "muni": city.title() if city else p["county"],
             "sale_date": p["sale_date"], "sale_time": p.get("sale_time"), "auction_place": p.get("auction_place"),

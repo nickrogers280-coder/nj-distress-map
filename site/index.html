@@ -61,6 +61,9 @@ a { color: var(--pin); }
 .state-pick { font: 600 13px var(--font-head); color: var(--ink, inherit); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
 .parcel-btn { font-size: 12.5px; background: var(--panel-2); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
 .parcel-btn[aria-pressed="true"] { border-color: var(--parcel); color: var(--parcel); }
+.parcel-legend { background: rgba(18,26,35,.88); color: #fff; font-size: 11.5px; padding: 6px 8px; border-radius: 6px; line-height: 1.5; }
+.parcel-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; opacity: .9; }
+.parcel-legend i.other { background: transparent; border: 1px solid #ffe066; }
 .parcel-tip { background: rgba(18,26,35,.9); border: 1px solid var(--parcel); color: #fff; font-size: 11.5px; padding: 3px 6px; }
 .cov-link { font-size: 12.5px; color: var(--pin); white-space: nowrap; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
 .cov-link:hover { background: var(--panel-2); }
@@ -306,8 +309,18 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           sources: "County sheriff listings (CivilView and county sites), county clerk records (lis pendens, mortgages), NJ MOD-IV tax data (NJOGIS).",
           parcels: [{ url: PARCELS, fields: "PAMS_PIN,PCLBLOCK,PCLLOT,PROP_LOC,PROP_CLASS", label: (a) => `${a.PROP_LOC || ""}<br>Block ${a.PCLBLOCK} · Lot ${a.PCLLOT}${a.PROP_CLASS ? " · Class " + a.PROP_CLASS : ""}` }] },
     ny: { name: "New York State", abbr: "NY", file: "data/map_ny.json", view: [[42.6, -75.2], 7], countyWord: " Co.", sale: "Foreclosure auction",
-          sources: "Foreclosure notices of sale published in NY newspapers (Column public-notice search), NYS tax parcels (NYS GIS Program Office). New York City is excluded.",
-          parcels: [{ url: "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query", fields: "PARCEL_ADDR,PRINT_KEY,PROP_CLASS,PRIMARY_OWNER,FULL_MARKET_VAL,MUNI_NAME", label: (a) => `${a.PARCEL_ADDR || ""}<br>${a.PRINT_KEY || ""} · Class ${a.PROP_CLASS || "?"}${a.PRIMARY_OWNER ? "<br>" + a.PRIMARY_OWNER : ""}${a.FULL_MARKET_VAL ? "<br>Market " + short$(a.FULL_MARKET_VAL) : ""}` }] },
+          sources: "Foreclosure notices of sale published in NY newspapers (Column public-notice search), county delinquent-tax / in-rem foreclosure lists (Albany), NYS tax parcels (NYS GIS Program Office, Saratoga County, NYS Dept. of State). New York City is excluded.",
+          // The state's public parcel layer (36 counties) plus Saratoga County's own layer and the NYS Dept. of State
+          // Mohawk Valley layer (Schenectady and five more counties not on the state layer). Colored by NYS class.
+          parcels: [
+            { url: "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query", fields: "PARCEL_ADDR,PRINT_KEY,PROP_CLASS,PRIMARY_OWNER,FULL_MARKET_VAL",
+              f: { addr: "PARCEL_ADDR", pid: "PRINT_KEY", cls: "PROP_CLASS", owner: "PRIMARY_OWNER", val: "FULL_MARKET_VAL" }, valLabel: "Market" },
+            { county: "Saratoga", url: "https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/2025_Parcels/FeatureServer/74/query", fields: "PROP_ADDR,PRINT_KEY,PRP_CLS_CODE,OWNER,TOTAL_AV",
+              bbox: [-74.18, 42.77, -73.57, 43.37], f: { addr: "PROP_ADDR", pid: "PRINT_KEY", cls: "PRP_CLS_CODE", owner: "OWNER", val: "TOTAL_AV" }, valLabel: "Assessed" },
+            { url: "https://services2.arcgis.com/okXm0pb6aWH6XOGI/arcgis/rest/services/Mohawk_Property_Class_by_Parcel/FeatureServer/0/query", fields: "County,PrintKey,PROP_CLASS",
+              where: "County IN ('Schenectady','Delaware','Fulton','Herkimer','Madison','Schoharie')", bbox: [-75.95, 41.85, -73.8, 43.85],
+              f: { pid: "PrintKey", cls: "PROP_CLASS", county: "County" } },
+          ] },
     pa: { name: "Pennsylvania", abbr: "PA", file: "data/map_pa.json", view: [[40.35, -75.6], 9], countyWord: " Co.", sale: "Sheriff sale",
           sources: "County sheriff sale listings (CivilView, Bid4Assets, CountySuite portals), Court of Common Pleas foreclosure filings (Allegheny open data, Bucks prothonotary), county assessment rolls (Philadelphia OPA, Allegheny, PASDA).",
           // Philadelphia (city parcels) + every county parcel layer PASDA publishes; each is only queried when it is in view.
@@ -505,12 +518,67 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     map.on("moveend", () => { sync(); loadParcels(); });
     sync();
   }
+  // New York's property class codes (NYS Office of Real Property Tax Services). The hundreds digit is the category;
+  // 400s commercial (411 apartments), 500s recreation, 700s industrial are the ones this map tracks.
+  const NY_CLASS = {
+    1: "Agricultural", 2: "Residential", 3: "Vacant land", 4: "Commercial", 5: "Recreation & entertainment", 6: "Community services",
+    7: "Industrial", 8: "Public services", 9: "Wild, forested & parks",
+    210: "One family", 215: "One family w/ apartment", 220: "Two family", 230: "Three family", 240: "Rural residence", 250: "Estate",
+    270: "Mobile home", 280: "Multiple residences", 281: "Multiple residences", 283: "Residence w/ incidental commercial",
+    311: "Residential vacant land", 312: "Residential vacant w/ improvements", 314: "Rural vacant", 322: "Rural vacant >10 ac",
+    330: "Vacant commercial", 331: "Commercial vacant w/ improvements", 340: "Vacant industrial", 341: "Industrial vacant w/ improvements",
+    400: "Commercial", 410: "Living accommodations", 411: "Apartments", 414: "Hotel", 415: "Motel", 416: "Mobile home park",
+    417: "Cottages / bungalows", 418: "Inn / lodge / boarding house", 421: "Restaurant", 422: "Diner / luncheonette", 423: "Snack bar",
+    424: "Night club", 425: "Bar", 426: "Fast food", 431: "Auto dealer", 432: "Gas station", 433: "Auto body / tire shop",
+    434: "Car wash", 435: "Parking garage", 436: "Self-service car wash", 437: "Parking garage", 438: "Parking lot", 439: "Small parking garage",
+    440: "Storage / warehouse", 441: "Fuel storage", 442: "Mini-warehouse (self storage)", 443: "Grain / feed elevator", 444: "Lumber yard",
+    446: "Cold storage", 447: "Trucking terminal", 448: "Pier / wharf", 449: "Warehouse & distribution", 450: "Retail",
+    451: "Regional shopping center", 452: "Community shopping center", 453: "Large retail outlet", 454: "Large retail food store",
+    455: "Dealership (non-auto)", 461: "Bank", 462: "Branch bank", 463: "Bank complex", 464: "Office building", 465: "Professional building",
+    470: "Miscellaneous services", 471: "Funeral home", 472: "Kennel / vet clinic", 473: "Greenhouse", 474: "Billboard",
+    475: "Junkyard", 480: "Multiple use", 481: "Downtown row (attached)", 482: "Downtown row (detached)", 483: "Converted residence",
+    484: "One-story small structure", 485: "One-story multi-occupant", 486: "Minimart", 500: "Recreation & entertainment",
+    512: "Movie theater", 521: "Stadium / arena", 534: "Social organization", 542: "Ice / roller rink", 546: "Indoor sports",
+    552: "Golf course", 553: "Country club", 570: "Marina", 580: "Camps / resorts", 582: "Camping park", 583: "Resort complex",
+    612: "School", 613: "College", 614: "Special school", 620: "Religious", 642: "Health building", 652: "Government office",
+    710: "Manufacturing & processing", 712: "High-tech manufacturing", 714: "Light industrial", 720: "Mining & quarrying",
+    730: "Wells", 740: "Industrial pipelines", 750: "Industrial communications", 822: "Water supply", 831: "Telephone", 843: "Railroad",
+  };
+  const nyClassName = (c) => { const n = parseInt(String(c || "").trim(), 10); return n ? (NY_CLASS[n] || NY_CLASS[Math.floor(n / 10) * 10] || NY_CLASS[Math.floor(n / 100)] || "") : ""; };
+  // Parcel fill by NYS class group: the classes this map tracks stand out; everything else is a thin outline.
+  function nyClassGroup(c) {
+    const n = parseInt(String(c || "").trim(), 10) || 0;
+    if (n === 411) return "apt";
+    if (n >= 400 && n < 500) return "com";
+    if (n >= 700 && n < 800) return "ind";
+    if (n >= 500 && n < 600) return "rec";
+    return "";
+  }
+  const NY_GROUP_STYLE = { apt: "#4ea8ff", com: "#ff9f43", ind: "#c084fc", rec: "#2dd4bf" };
   // Tooltip for county layers described by field roles (addr, pid, owner, cls) instead of a custom label.
   function genericParcelLabel(a, src) {
     const f = src.f || {}, v = (k) => (f[k] && a[f[k]] != null && String(a[f[k]]).trim()) ? String(a[f[k]]).trim() : "";
-    return [v("addr") || (src.county ? src.county + " County parcel" : "Parcel"),
-            [v("pid") && "Parcel " + v("pid"), v("cls") && "Class " + v("cls")].filter(Boolean).join(" · "),
-            v("owner")].filter(Boolean).join("<br>");
+    const cls = v("cls"), clsText = cls && ST === "ny" ? `NYS class ${cls}${nyClassName(cls) ? " · " + nyClassName(cls) : ""}` : cls && "Class " + cls;
+    const val = v("val") && +v("val") ? `${src.valLabel || "Value"} ${short$(+v("val"))}` : "";
+    return [v("addr") || (v("county") || src.county ? (v("county") || src.county) + " County parcel" : "Parcel"),
+            [v("pid") && "Parcel " + v("pid"), ST === "ny" ? "" : clsText].filter(Boolean).join(" · "),
+            ST === "ny" ? clsText : "", v("owner"), val].filter(Boolean).join("<br>");
+  }
+  let parcelLegend = null;
+  function syncParcelLegend() {
+    if (ST !== "ny" || !map) return;
+    if (!parcelLegend) {
+      parcelLegend = L.control({ position: "bottomleft" });
+      parcelLegend.onAdd = () => {
+        const d = L.DomUtil.create("div", "parcel-legend");
+        d.innerHTML = "<b>NYS property class</b>" + [["com", "400s Commercial"], ["apt", "411 Apartments"], ["ind", "700s Industrial"], ["rec", "500s Recreation"]]
+          .map(([k, t]) => `<div><i style="background:${NY_GROUP_STYLE[k]}"></i>${t}</div>`).join("") + '<div><i class="other"></i>Other classes</div>';
+        return d;
+      };
+    }
+    const show = parcelOn && map.getZoom() >= PARCEL_ZOOM;
+    if (show && !parcelLegend._map) parcelLegend.addTo(map);
+    if (!show && parcelLegend._map) parcelLegend.remove();
   }
 
   async function loadParcels() {
@@ -518,7 +586,12 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     if (!parcelOn || map.getZoom() < PARCEL_ZOOM || DATA.sample) { parcelLayer.clearLayers(); return; }
     const b = map.getBounds();
     const env = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(6));
-    const style = { color: "#ffe066", weight: 1, opacity: 0.75, fillOpacity: 0.02 };
+    const base = { color: "#ffe066", weight: 1, opacity: 0.75, fillOpacity: 0.02 };
+    const styleFor = (src) => (feat) => {
+      const c = src.f && src.f.cls ? (feat.properties || {})[src.f.cls] : null, g = ST === "ny" ? nyClassGroup(c) : "";
+      return g ? { color: NY_GROUP_STYLE[g], weight: 1.4, opacity: 0.95, fillColor: NY_GROUP_STYLE[g], fillOpacity: 0.22 } : base;
+    };
+    syncParcelLegend();
     const inView = (bb) => !bb || !(bb[2] < b.getWest() || bb[0] > b.getEast() || bb[3] < b.getSouth() || bb[1] > b.getNorth());
     const results = await Promise.all(SC.parcels.filter((src) => inView(src.bbox)).map(async (src) => {
       try {
@@ -528,7 +601,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           gj = await (await fetch(src.carto + "?" + new URLSearchParams({ q, format: "GeoJSON" }))).json();
         } else {
           const params = { geometry: env.join(","), geometryType: "esriGeometryEnvelope", inSR: "4326", spatialRel: "esriSpatialRelIntersects",
-            outFields: src.fields, returnGeometry: "true", outSR: "4326", f: "geojson", resultRecordCount: "1500", where: "1=1" };
+            outFields: src.fields, returnGeometry: "true", outSR: "4326", f: "geojson", resultRecordCount: "1500", where: src.where || "1=1" };
           gj = await (await fetch(src.url + "?" + new URLSearchParams(params))).json();
         }
         return { src, gj };
@@ -538,7 +611,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     parcelLayer.clearLayers();
     results.forEach((r) => {
       if (!r || !r.gj || !r.gj.features) return;
-      L.geoJSON(r.gj, { style, onEachFeature: (f, layer) => layer.bindTooltip((r.src.label || genericParcelLabel)(f.properties || {}, r.src), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
+      L.geoJSON(r.gj, { style: styleFor(r.src), onEachFeature: (f, layer) => layer.bindTooltip((r.src.label || genericParcelLabel)(f.properties || {}, r.src), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
     });
   }
 
@@ -578,7 +651,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
 
   // ---------------------------------------------------------------- sidebar
   function renderStats() {
-    const open = DATA.properties.filter((p) => p.is_open);
+    const open = DATA.properties.filter((p) => p.is_open && !isTsc(p) && !isPre(p));
     const newWeek = recentAlerts().filter((a) => a.kind === "new" || a.kind === "lis_pendens").length;
     const soon = open.filter((p) => { const d = parseDay(p.sale_date); return d && d >= NOW - 864e5 && d <= +NOW + 30 * 864e5; }).length;
     const debt = open.reduce((s, p) => s + (+(p.upset || p.judgment || 0)), 0);

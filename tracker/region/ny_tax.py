@@ -91,7 +91,7 @@ def albany(http: Http) -> dict:
             "property_id": f"ny:tax:albany:{pin or a.get('PrintKey')}",
             "state": "NY", "stage": "tsc", "tsc_status": "open", "tsc_kind": "ny_county",
             "category": "target", "category_reason": f"NY property class {code} ({desc.lower()})",
-            "prop_class": str(code), "class_label": f"{code} {desc}", "class_system": "NYS Real Property System property class",
+            "prop_class": str(code), "class_label": desc, "class_system": "NYS Real Property System property class",
             "pa_group": grp, "county": "Albany", "muni": a.get("PrclMuni"),
             "street": (f"{num} {street}".strip() or a.get("Parcel_Loc") or "").upper(),
             "city": re.sub(r"^(City|Town|Village) of ", "", a.get("PrclMuni") or "").upper(),
