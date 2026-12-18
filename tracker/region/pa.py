@@ -108,7 +108,7 @@ def classify_desc(desc: str, defendant: str) -> tuple[str | None, dict, str]:
         return "target", pa_class_fields("Apartments", GROUP_LETTER.get(letter, "Commercial"), use, sysname), f"Sheriff's description: {raw}"
     if letter == "I" or re.search(r"indust|warehouse|manuf", d):
         return "target", pa_class_fields("Industrial", "Industrial", use, sysname), f"Sheriff's description: {raw}"
-    if letter == "C" or re.search(r"commer|retail|office|store|mixed|restaur|hotel|motel|garage|church|gas station|business", d):
+    if letter == "C" or re.search(r"commer|retail|office|store|mixed|restaur|hotel|motel|garage|gas station|business", d):
         return "target", pa_class_fields("Commercial", "Commercial", use, sysname), f"Sheriff's description: {raw}"
     if letter == "R" or re.search(r"resid|single|famil|dwelling|condo|town ?house|twin|row", d):
         return None, {}, f"Residential ({raw})"
@@ -212,8 +212,8 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
                 if not o:
                     continue
                 grp = OPA_GROUP.get(str(o.get("category_code")))
-                # Vacant lots carry commercial/industrial category codes in OPA; not deals we track. Churches stay in.
-                if not grp or re.search(r"VACANT LAND|CEMETERY", o.get("building_code_description") or "", re.I):
+                # Churches and vacant lots carry commercial/industrial category codes in OPA; left out for now.
+                if not grp or re.search(r"HSE WORSHIP|VACANT LAND|CEMETERY", o.get("building_code_description") or "", re.I):
                     continue
                 desc = (o.get("category_code_description") or "").title()
                 cls = pa_class_fields(grp, o.get("category_code_description"), o.get("building_code_description"),
