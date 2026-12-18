@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: tracker
+  group: region        # writes region.db / map_<state>.json only, so it can run beside the NJ jobs
   cancel-in-progress: false
 
 jobs:
