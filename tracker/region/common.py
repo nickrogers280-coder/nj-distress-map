@@ -64,6 +64,38 @@ class LegacyTLS(requests.adapters.HTTPAdapter):
         return super().proxy_manager_for(proxy, **k)
 
 
+def _aia_bundle(host: str) -> str | None:
+    """Some county servers send their certificate without the intermediate CA. Fetch that intermediate from the
+    URL the certificate itself names (Authority Information Access), add it to the normal trust store and
+    return the path of that bundle. Verification still happens against trusted roots."""
+    import ssl, tempfile, certifi
+    from cryptography import x509
+    from cryptography.hazmat.primitives.serialization import Encoding
+    from cryptography.x509.oid import AuthorityInformationAccessOID, ExtensionOID
+    try:
+        leaf = x509.load_pem_x509_certificate(ssl.get_server_certificate((host, 443), timeout=20).encode())
+        aia = leaf.extensions.get_extension_for_oid(ExtensionOID.AUTHORITY_INFORMATION_ACCESS).value
+        urls = [a.access_location.value for a in aia if a.access_method == AuthorityInformationAccessOID.CA_ISSUERS]
+        pems = []
+        for u in urls[:2]:
+            raw = requests.get(u, timeout=20).content
+            try:
+                cert = x509.load_der_x509_certificate(raw)
+            except ValueError:
+                cert = x509.load_pem_x509_certificate(raw)
+            pems.append(cert.public_bytes(Encoding.PEM).decode())
+        if not pems:
+            return None
+        f = tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False)
+        f.write(open(certifi.where()).read() + "\n" + "\n".join(pems))
+        f.close()
+        log.info("Added intermediate certificate for %s", host)
+        return f.name
+    except Exception as e:  # noqa: BLE001
+        log.warning("No intermediate certificate found for %s: %s", host, e)
+        return None
+
+
 class Http:
     def __init__(self, delay: float = 0.5, timeout: int = 40, legacy_hosts: tuple = ("https://sso.eservices.jud.ct.gov",)):
         self.s = requests.Session()
@@ -71,6 +103,7 @@ class Http:
         for h in legacy_hosts:
             self.s.mount(h, LegacyTLS())
         self.delay, self.timeout, self._last = delay, timeout, 0.0
+        self._bundles: dict[str, str | None] = {}
 
     def get(self, url, **kw):
         for attempt in range(3):
@@ -82,6 +115,17 @@ class Http:
                 self._last = time.monotonic()
                 r.raise_for_status()
                 return r
+            except requests.exceptions.SSLError as e:
+                self._last = time.monotonic()
+                host = requests.utils.urlparse(url).hostname
+                if "CERTIFICATE_VERIFY_FAILED" in str(e) and "verify" not in kw and host not in self._bundles:
+                    self._bundles[host] = _aia_bundle(host)
+                if self._bundles.get(host) and "verify" not in kw:
+                    kw["verify"] = self._bundles[host]
+                    continue
+                if attempt == 2:
+                    raise
+                time.sleep(2 ** (attempt + 1))
             except requests.RequestException as e:
                 self._last = time.monotonic()
                 if attempt == 2:
@@ -175,3 +219,17 @@ def county_at(http: Http, lat: float, lon: float) -> str | None:
     except Exception as e:  # noqa: BLE001
         log.warning("County lookup failed for %s,%s: %s", lat, lon, e)
         return None
+
+
+def first_party_entity(defendant: str | None) -> bool:
+    """True when the first-named defendant (the owner) is a business entity. Co-defendants such as the
+    United States, a solar lender or a tax-parcel caption don't count; estates and heirs don't either."""
+    d = re.sub(r"\bAND\s+TAX\s+PARCEL.*$", "", defendant or "", flags=re.I)
+    d = re.sub(r"^\s*(THE\s+)?SECRETARY OF HOUSING.*?(?=;|&|\bAND\b|$)", "", d, flags=re.I)
+    first = re.split(r";|&|\bAND\b|,(?!\s*(?:L\.?L\.?C|INC|L\.?P\b|CORP|LTD))", d, flags=re.I)[0]
+    if re.search(r"personal representative|administrat|executor|executrix|heir|estate of|unknown", d, re.I) and not re.search(r"\b(LLC|INC|CORP|L\.?P\.?)\b.*?\b(BY|AS)\b", first, re.I):
+        return False
+    first = re.sub(r"\s+(?:T/?D/?B/?A|D/?B/?A|A/?K/?A)\b.*$", "", first, flags=re.I)
+    if re.search(r"SECRETARY OF HOUSING|UNITED STATES|COMMONWEALTH OF", first, re.I):
+        return False
+    return is_entity(first) or bool(re.search(r"\bL\.\s?L\.\s?C\b", first, re.I))

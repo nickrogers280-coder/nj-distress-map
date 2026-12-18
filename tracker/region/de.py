@@ -20,7 +20,7 @@ import logging
 import re
 
 from ..civilview import CivilViewClient, parse_date
-from .common import Http, arcgis_query, centroid, is_entity, slim_geometry
+from .common import Http, arcgis_query, centroid, first_party_entity, is_entity, slim_geometry
 from .pa import _detail_props, parse_list_all
 
 log = logging.getLogger(__name__)
@@ -58,16 +58,6 @@ def sussex_group(zone: str | None) -> str | None:
     if re.match(r"(C|B)-?\d|CR-?1", z):
         return "Commercial"
     return None
-
-
-def first_party_entity(defendant: str | None) -> bool:
-    """True when the first-named defendant (the owner) is a business entity. Co-defendants such as the
-    United States, a solar lender or a tax-parcel caption don't count; estates and heirs don't either."""
-    d = re.sub(r"\bAND\s+TAX\s+PARCEL.*$", "", defendant or "", flags=re.I)
-    first = re.split(r";|&|\bAND\b|,(?!\s*(?:L\.?L\.?C|INC|L\.?P\b|CORP|LTD))", d, flags=re.I)[0]
-    if re.search(r"personal representative|administrat|executor|executrix|heir|estate of|unknown", d, re.I) and not re.search(r"\b(LLC|INC|CORP|L\.?P\.?)\b.*?\b(BY|AS)\b", first, re.I):
-        return False
-    return is_entity(first) or bool(re.search(r"\bL\.\s?L\.\s?C\b", first, re.I))
 
 
 def class_fields(group: str | None, native: str | None, label: str | None, system: str) -> dict:

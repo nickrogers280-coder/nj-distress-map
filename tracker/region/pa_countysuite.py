@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 
 from bs4 import BeautifulSoup
 
-from .common import Http, is_entity, money
+from .common import Http, first_party_entity, is_entity, money
 from .pa import pa_class_fields
 from .pa_parcels import PAParcels, apply
 
@@ -26,6 +26,10 @@ PORTALS = {
     "Lancaster": "https://portal.lancaster.pa.countysuite-azuregov.us/sheriff.salelisting",
     "Dauphin": "https://sheriffportal.dauphinc.org/SaleListing",
     "Blair": "https://sheriffsale.blairco.org/sheriff.salelisting",
+    "Lycoming": "https://salelisting.lyco.org/",
+    "Susquehanna": "https://sheriff.susqco.com/sheriff.salelisting/",
+    "Venango": "https://sheriff.co.venango.pa.us/Sheriff.SaleListing",
+    "Huntingdon": "http://salelisting.huntingdoncounty.net/SaleListing",
     # Butler (civil.co.butler.pa.us) refuses outside connections; left out until it answers.
 }
 CLOSED = re.compile(r"cancel|withdr|discontinu|satisf|bankrupt.*dismiss|vacat", re.I)
@@ -166,7 +170,7 @@ def run(portals: dict[str, str] | None = None, lookback_days: int = 7, include_b
                 city, zip_ = (m.group(1), m.group(2) or "") if m else (r["cityline"], "")
                 upi = r.get("upi")
                 info, geom = parcels.lookup(county, r["street"], upi)
-                if not info and r["poster"] and (parcels.covered(county) or is_entity(r["defendant"])):
+                if not info and r["poster"] and (parcels.covered(county) or first_party_entity(r["defendant"])):
                     txt = handbill_text(http, base, r["poster"])
                     um = re.search(r"(?:UPI|PARCEL|TAX ?(?:MAP|PARCEL|ID))\s*(?:#|NO\.?|NUMBER)?\s*:?\s*([0-9A-Z][0-9A-Z.\-]{5,})", txt, re.I)
                     upi = um.group(1) if um else None
@@ -176,7 +180,7 @@ def run(portals: dict[str, str] | None = None, lookback_days: int = 7, include_b
                     if not info.get("group"):
                         continue
                     cat, reason = "target", info["class_system"]
-                elif is_entity(r["defendant"]):
+                elif first_party_entity(r["defendant"]):
                     cat, reason = "possible", "No county property class online; owner is a business entity"
                 else:
                     continue

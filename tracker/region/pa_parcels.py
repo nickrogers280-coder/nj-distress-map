@@ -47,6 +47,13 @@ COUNTY = {
                        mail=("OWNER_AD_1", "OWNER_CITY", "OWNER_STAT"), year="YEAR_BUILT"),
     "Adams":      dict(lid=2, cls="PROPERTY_T", use=None, addr="COMBINED_S", pid="Parcel_ID", owner="SHORT_NAME", value=None),
     "Dauphin":    dict(lid=0, cls=None, use="py_used_co", addr="address1", pid="property_i", owner="last_name", value=None),
+    "Venango":    dict(lid=1, cls="PropertyTy", use="PropertyTy", addr="Situs", pid="ParcelNumb", owner=None, value=None),
+    # Outlines only, matched by parcel number:
+    "Lehigh":     dict(lid=5, cls=None, use=None, addr=None, pid="PIN", owner=None, value=None,
+                       pid_norm=lambda x: re.sub(r"-\d+$", "", x.split(" AND ")[0].strip())),
+    "Lancaster":  dict(lid=21, cls=None, use=None, addr=None, pid="ACCOUNT", owner=None, value=None,
+                       pid_norm=lambda x: re.sub(r"\D", "", x)),
+    "Lycoming":   dict(lid=0, cls=None, use=None, addr=None, pid="TXID_NMBR", owner=None, value=None),
 }
 
 LETTER = {"C": "Commercial", "I": "Industrial", "R": "Residential", "A": "Agricultural", "F": "Agricultural",
@@ -98,7 +105,8 @@ class PAParcels:
         safe = lambda x: x.replace("'", "''")
         wheres = []
         if apn and cfg.get("pid") and not re.search(r"unknown|n/a", apn, re.I):
-            wheres.append(f"{cfg['pid']} = '{safe(apn.strip())}'")
+            key = cfg["pid_norm"](apn) if cfg.get("pid_norm") else apn.strip()
+            wheres.append(f"{cfg['pid']} = '{safe(key)}'")
         s = norm_street(street)
         m = re.match(r"(\d+)[A-Z]?(?:\s*-\s*\d+)?\s+(.*)", s)
         if m and cfg.get("addr"):

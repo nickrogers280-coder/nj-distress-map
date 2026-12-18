@@ -14,7 +14,7 @@ import logging
 import re
 from datetime import date
 
-from .common import Http, is_entity
+from .common import Http, first_party_entity, is_entity
 from .pa import pa_class_fields, split_pa_address
 from .pa_parcels import PAParcels, apply
 
@@ -94,7 +94,7 @@ def run(counties: dict[str, str] | None = None) -> dict:
                     continue          # the county classes it residential, farm, exempt or vacant
                 cat = "target"
                 reason = info["class_system"]
-            elif is_entity(defendant):
+            elif first_party_entity(defendant):
                 cat, reason = "possible", ("No county property class online; owner is a business entity"
                                            if not info else "Parcel found but the county publishes no class; owner is a business entity")
             else:

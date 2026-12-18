@@ -15,7 +15,7 @@ import re
 from bs4 import BeautifulSoup
 
 from ..civilview import CivilViewClient, clean, parse_date, parse_detail, property_id_from_href
-from .common import Http, arcgis_query, centroid, is_entity, money, norm_street, slim_geometry
+from .common import Http, arcgis_query, centroid, first_party_entity, is_entity, money, norm_street, slim_geometry
 
 log = logging.getLogger(__name__)
 
@@ -112,7 +112,7 @@ def classify_desc(desc: str, defendant: str) -> tuple[str | None, dict, str]:
         return "target", pa_class_fields("Commercial", "Commercial", use, sysname), f"Sheriff's description: {raw}"
     if letter == "R" or re.search(r"resid|single|famil|dwelling|condo|town ?house|twin|row", d):
         return None, {}, f"Residential ({raw})"
-    if is_entity(defendant):
+    if first_party_entity(defendant):
         return "possible", pa_class_fields("", None, None, sysname), "No use given; owner is a business entity"
     return None, {}, "Residential"
 
@@ -212,7 +212,8 @@ def run(counties: dict[int, str] | None = None, max_details: int = 400) -> dict:
                 if not o:
                     continue
                 grp = OPA_GROUP.get(str(o.get("category_code")))
-                if not grp:
+                # Houses of worship and vacant lots carry commercial/industrial category codes in OPA; not deals we track.
+                if not grp or re.search(r"HSE WORSHIP|VACANT LAND|CEMETERY", o.get("building_code_description") or "", re.I):
                     continue
                 desc = (o.get("category_code_description") or "").title()
                 cls = pa_class_fields(grp, o.get("category_code_description"), o.get("building_code_description"),
