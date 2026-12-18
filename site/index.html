@@ -310,10 +310,44 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
           parcels: [{ url: "https://nysgeohub.ny.gov/arcgis/rest/services/Parcels/NYS_Tax_Parcels_Public/FeatureServer/1/query", fields: "PARCEL_ADDR,PRINT_KEY,PROP_CLASS,PRIMARY_OWNER,FULL_MARKET_VAL,MUNI_NAME", label: (a) => `${a.PARCEL_ADDR || ""}<br>${a.PRINT_KEY || ""} · Class ${a.PROP_CLASS || "?"}${a.PRIMARY_OWNER ? "<br>" + a.PRIMARY_OWNER : ""}${a.FULL_MARKET_VAL ? "<br>Market " + short$(a.FULL_MARKET_VAL) : ""}` }] },
     pa: { name: "Pennsylvania", abbr: "PA", file: "data/map_pa.json", view: [[40.35, -75.6], 9], countyWord: " Co.", sale: "Sheriff sale",
           sources: "County sheriff sale listings (CivilView, Bid4Assets, CountySuite portals), Court of Common Pleas foreclosure filings (Allegheny open data, Bucks prothonotary), county assessment rolls (Philadelphia OPA, Allegheny, PASDA).",
+          // Philadelphia (city parcels) + every county parcel layer PASDA publishes; each is only queried when it is in view.
           parcels: [
-            { carto: "https://phl.carto.com/api/v2/sql", label: (a) => `${a.address || ""}<br>OPA ${a.brt_id || ""}` },
-            { url: "https://gis.montcopa.org/arcgis/rest/services/Parcels/Montgomery_County_Parcels/MapServer/10/query", fields: "TAXPIN,CALCACREAGE", label: (a) => `Parcel ${a.TAXPIN}${a.CALCACREAGE ? " · " + (+a.CALCACREAGE).toFixed(2) + " ac" : ""}` },
-            { url: "https://services.pasda.psu.edu/server/rest/services/pasda/LehighCounty/MapServer/5/query", fields: "PIN,SITUS_ADDR", label: (a) => `${a.SITUS_ADDR || ""}<br>PIN ${a.PIN}` }] },
+            { carto: "https://phl.carto.com/api/v2/sql", bbox: [-75.281, 39.867, -74.955, 40.138], label: (a) => `${a.address || ""}<br>OPA ${a.brt_id || ""}` },
+            { county: "Allegheny", url: "https://services.pasda.psu.edu/server/rest/services/pasda/AlleghenyCounty/MapServer/25/query", fields: "PIN", bbox: [-80.367, 40.186, -79.678, 40.684], f: {"pid": "PIN"} },
+            { county: "Bedford", url: "https://services.pasda.psu.edu/server/rest/services/pasda/BedfordCounty/MapServer/0/query", fields: "SITUS_DESC,MAP_NO,OWNER_NAME,LAND_USE_C", bbox: [-78.816, 39.719, -78.133, 40.328], f: {"addr": "SITUS_DESC", "pid": "MAP_NO", "owner": "OWNER_NAME", "cls": "LAND_USE_C"} },
+            { county: "Berks", url: "https://services.pasda.psu.edu/server/rest/services/pasda/BerksCounty/MapServer/6/query", fields: "FULLSITEAD,PIN,NAME1,CLASS", bbox: [-76.446, 40.13, -75.522, 40.689], f: {"addr": "FULLSITEAD", "pid": "PIN", "owner": "NAME1", "cls": "CLASS"} },
+            { county: "Blair", url: "https://services.pasda.psu.edu/server/rest/services/pasda/BlairCounty/MapServer/2/query", fields: "OBJECTID", bbox: [-78.63, 40.238, -78.114, 40.747], f: {} },
+            { county: "Bradford", url: "https://services.pasda.psu.edu/server/rest/services/pasda/BradfordCounty/MapServer/5/query", fields: "ADDRESS,NAME,LANDUSE", bbox: [-76.933, 41.54, -76.105, 42.007], f: {"addr": "ADDRESS", "pid": "NAME", "cls": "LANDUSE"} },
+            { county: "Bucks", url: "https://services.pasda.psu.edu/server/rest/services/pasda/BucksCounty/MapServer/17/query", fields: "ADDRESS,PARCEL_NUM,OWNER1,LAND_USE_C", bbox: [-75.485, 40.053, -74.724, 40.608], f: {"addr": "ADDRESS", "pid": "PARCEL_NUM", "owner": "OWNER1", "cls": "LAND_USE_C"} },
+            { county: "Butler", url: "https://services.pasda.psu.edu/server/rest/services/pasda/ButlerCounty/MapServer/0/query", fields: "PIN,Own1,luc", bbox: [-80.176, 40.66, -79.668, 41.18], f: {"pid": "PIN", "owner": "Own1", "cls": "luc"} },
+            { county: "Cambria", url: "https://services.pasda.psu.edu/server/rest/services/pasda/CambriaCounty/MapServer/13/query", fields: "PARCELID", bbox: [-79.061, 40.238, -78.344, 40.73], f: {"pid": "PARCELID"} },
+            { county: "Centre", url: "https://services.pasda.psu.edu/server/rest/services/pasda/CentreCounty/MapServer/0/query", fields: "LOCATION", bbox: [-78.382, 40.69, -77.142, 41.254], f: {"addr": "LOCATION"} },
+            { county: "Chester", url: "https://services.pasda.psu.edu/server/rest/services/pasda/ChesterCounty/MapServer/11/query", fields: "LOC_ADDRES,UPI,OWN1,CLASS", bbox: [-76.137, 39.708, -75.355, 40.252], f: {"addr": "LOC_ADDRES", "pid": "UPI", "owner": "OWN1", "cls": "CLASS"} },
+            { county: "Columbia", url: "https://services.pasda.psu.edu/server/rest/services/pasda/ColumbiaCounty/MapServer/2/query", fields: "PIN", bbox: [-76.651, 40.773, -76.199, 41.315], f: {"pid": "PIN"} },
+            { county: "Crawford", url: "https://services.pasda.psu.edu/server/rest/services/pasda/CrawfordCounty/MapServer/18/query", fields: "OBJECTID", bbox: [-80.535, 41.472, -79.602, 41.872], f: {} },
+            { county: "Cumberland", url: "https://services.pasda.psu.edu/server/rest/services/pasda/CumberlandCounty/MapServer/4/query", fields: "OBJECTID", bbox: [-77.618, 39.941, -76.858, 40.331], f: {} },
+            { county: "Dauphin", url: "https://services.pasda.psu.edu/server/rest/services/pasda/DauphinCounty/MapServer/0/query", fields: "address1,UPI,last_name,py_used_co", bbox: [-77.022, 40.124, -76.533, 40.664], f: {"addr": "address1", "pid": "UPI", "owner": "last_name", "cls": "py_used_co"} },
+            { county: "Fayette", url: "https://services.pasda.psu.edu/server/rest/services/pasda/FayetteCounty/MapServer/2/query", fields: "OBJECTID", bbox: [-80.015, 39.711, -79.286, 40.148], f: {} },
+            { county: "Forest", url: "https://services.pasda.psu.edu/server/rest/services/pasda/ForestCounty/MapServer/3/query", fields: "SITUS,PARCEL,OWNER1", bbox: [-79.526, 41.32, -78.95, 41.632], f: {"addr": "SITUS", "pid": "PARCEL", "owner": "OWNER1"} },
+            { county: "Franklin", url: "https://services.pasda.psu.edu/server/rest/services/pasda/FranklinCounty/MapServer/0/query", fields: "SITUSAddre,Name,FULL_OWNER,LAND_USE_C", bbox: [-78.098, 39.719, -77.454, 40.287], f: {"addr": "SITUSAddre", "pid": "Name", "owner": "FULL_OWNER", "cls": "LAND_USE_C"} },
+            { county: "Fulton", url: "https://services.pasda.psu.edu/server/rest/services/pasda/FultonCounty/MapServer/0/query", fields: "PIN", bbox: [-78.383, 39.721, -77.86, 40.166], f: {"pid": "PIN"} },
+            { county: "Indiana", url: "https://services.pasda.psu.edu/server/rest/services/pasda/IndianaCounty/MapServer/5/query", fields: "COMBINED_S,PARCEL_ID,SHORT_NAME,PROPERTY_T", bbox: [-79.469, 40.364, -78.793, 40.922], f: {"addr": "COMBINED_S", "pid": "PARCEL_ID", "owner": "SHORT_NAME", "cls": "PROPERTY_T"} },
+            { county: "Juniata", url: "https://services.pasda.psu.edu/server/rest/services/pasda/JuniataCounty/MapServer/0/query", fields: "PIN", bbox: [-77.758, 40.26, -76.939, 40.695], f: {"pid": "PIN"} },
+            { county: "Lancaster", url: "https://services.pasda.psu.edu/server/rest/services/pasda/LancasterCounty/MapServer/21/query", fields: "ACCOUNT", bbox: [-76.726, 39.716, -75.869, 40.322], f: {"pid": "ACCOUNT"} },
+            { county: "Lehigh", url: "https://services.pasda.psu.edu/server/rest/services/pasda/LehighCounty/MapServer/5/query", fields: "SITUS_ADDR,PIN", bbox: [-75.9, 40.415, -75.323, 40.794], f: {"addr": "SITUS_ADDR", "pid": "PIN"} },
+            { county: "Lycoming", url: "https://services.pasda.psu.edu/server/rest/services/pasda/LycomingCounty/MapServer/0/query", fields: "SITUS,PARCEL", bbox: [-77.601, 41.062, -76.442, 41.6], f: {"addr": "SITUS", "pid": "PARCEL"} },
+            { county: "Mifflin", url: "https://services.pasda.psu.edu/server/rest/services/pasda/MIfflinCounty/MapServer/0/query", fields: "ACCOUNT", bbox: [-77.916, 40.36, -77.287, 40.848], f: {"pid": "ACCOUNT"} },
+            { county: "Mercer", url: "https://services.pasda.psu.edu/server/rest/services/pasda/MercerCounty/MapServer/0/query", fields: "Situs_Desc,Parcel_Id", bbox: [-80.535, 41.062, -79.984, 41.503], f: {"addr": "Situs_Desc", "pid": "Parcel_Id"} },
+            { county: "Monroe", url: "https://services.pasda.psu.edu/server/rest/services/pasda/MonroeCounty/MapServer/1/query", fields: "MAPNUMBER", bbox: [-75.659, 40.804, -74.96, 41.265], f: {"pid": "MAPNUMBER"} },
+            { county: "Montgomery", url: "https://services.pasda.psu.edu/server/rest/services/pasda/MontgomeryCounty/MapServer/14/query", fields: "LOCATION1,PARCEL,OWN1,CLASS", bbox: [-75.698, 39.977, -75.015, 40.447], f: {"addr": "LOCATION1", "pid": "PARCEL", "owner": "OWN1", "cls": "CLASS"} },
+            { county: "Montour", url: "https://services.pasda.psu.edu/server/rest/services/pasda/MontourCounty/MapServer/2/query", fields: "PIN", bbox: [-76.797, 40.882, -76.51, 41.173], f: {"pid": "PIN"} },
+            { county: "Perry", url: "https://services.pasda.psu.edu/server/rest/services/pasda/PerryCounty/MapServer/1/query", fields: "PIN", bbox: [-77.676, 40.183, -76.912, 40.631], f: {"pid": "PIN"} },
+            { county: "Snyder", url: "https://services.pasda.psu.edu/server/rest/services/pasda/SnyderCounty/MapServer/10/query", fields: "PIN", bbox: [-77.365, 40.635, -76.799, 40.893], f: {"pid": "PIN"} },
+            { county: "Union", url: "https://services.pasda.psu.edu/server/rest/services/pasda/UnionCounty/MapServer/10/query", fields: "Parcel", bbox: [-77.364, 40.804, -76.795, 41.151], f: {"pid": "Parcel"} },
+            { county: "Venango", url: "https://services.pasda.psu.edu/server/rest/services/pasda/VenangoCounty/MapServer/1/query", fields: "Situs,ParcelNumb,PropertyTy", bbox: [-80.02, 41.16, -79.471, 41.629], f: {"addr": "Situs", "pid": "ParcelNumb", "cls": "PropertyTy"} },
+            { county: "Washington", url: "https://services.pasda.psu.edu/server/rest/services/pasda/WashingtonCounty/MapServer/7/query", fields: "PIN", bbox: [-80.54, 39.951, -79.836, 40.496], f: {"pid": "PIN"} },
+            { county: "Wyoming", url: "https://services.pasda.psu.edu/server/rest/services/pasda/WyomingCounty/MapServer/2/query", fields: "Situs_Addr,Pin,Owner,Property_T", bbox: [-76.283, 41.377, -75.712, 41.655], f: {"addr": "Situs_Addr", "pid": "Pin", "owner": "Owner", "cls": "Property_T"} },
+            { county: "York", url: "https://services.pasda.psu.edu/server/rest/services/pasda/YorkCounty/MapServer/31/query", fields: "PROPADR,PARCEL,OWNER_FULL,CLASS", bbox: [-77.142, 39.712, -76.229, 40.228], f: {"addr": "PROPADR", "pid": "PARCEL", "owner": "OWNER_FULL", "cls": "CLASS"} }] },
     ct: { name: "Connecticut", abbr: "CT", file: "data/map_ct.json", view: [[41.55, -72.7], 9], countyWord: "", sale: "Foreclosure auction",
           sources: "CT Judicial Branch pending foreclosure sales (every court-ordered auction statewide), CT statewide CAMA + parcel layer (CT GIS Office).",
           parcels: [{ url: "https://services3.arcgis.com/3FL1kr7L4LvwA2Kb/ArcGIS/rest/services/Connecticut_CAMA_and_Parcel_Layer/FeatureServer/0/query", fields: "Location,Town_Name,Owner,State_Use_Description,Assessed_Total", label: (a) => `${a.Location || ""}, ${a.Town_Name || ""}<br>${a.State_Use_Description || ""}${a.Owner ? "<br>" + a.Owner : ""}${a.Assessed_Total ? "<br>Assessed " + short$(a.Assessed_Total) : ""}` }] },
@@ -473,13 +507,22 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     map.on("moveend", () => { sync(); loadParcels(); });
     sync();
   }
+  // Tooltip for county layers described by field roles (addr, pid, owner, cls) instead of a custom label.
+  function genericParcelLabel(a, src) {
+    const f = src.f || {}, v = (k) => (f[k] && a[f[k]] != null && String(a[f[k]]).trim()) ? String(a[f[k]]).trim() : "";
+    return [v("addr") || (src.county ? src.county + " County parcel" : "Parcel"),
+            [v("pid") && "Parcel " + v("pid"), v("cls") && "Class " + v("cls")].filter(Boolean).join(" · "),
+            v("owner")].filter(Boolean).join("<br>");
+  }
+
   async function loadParcels() {
     const seq = ++parcelSeq;
     if (!parcelOn || map.getZoom() < PARCEL_ZOOM || DATA.sample) { parcelLayer.clearLayers(); return; }
     const b = map.getBounds();
     const env = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(6));
     const style = { color: "#ffe066", weight: 1, opacity: 0.75, fillOpacity: 0.02 };
-    const results = await Promise.all(SC.parcels.map(async (src) => {
+    const inView = (bb) => !bb || !(bb[2] < b.getWest() || bb[0] > b.getEast() || bb[3] < b.getSouth() || bb[1] > b.getNorth());
+    const results = await Promise.all(SC.parcels.filter((src) => inView(src.bbox)).map(async (src) => {
       try {
         let gj;
         if (src.carto) {
@@ -497,7 +540,7 @@ details p { font-size: 12px; color: var(--ink-2); line-height: 1.5; margin: 6px 
     parcelLayer.clearLayers();
     results.forEach((r) => {
       if (!r || !r.gj || !r.gj.features) return;
-      L.geoJSON(r.gj, { style, onEachFeature: (f, layer) => layer.bindTooltip(r.src.label(f.properties || {}), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
+      L.geoJSON(r.gj, { style, onEachFeature: (f, layer) => layer.bindTooltip((r.src.label || genericParcelLabel)(f.properties || {}, r.src), { sticky: true, className: "parcel-tip" }) }).addTo(parcelLayer);
     });
   }
 
