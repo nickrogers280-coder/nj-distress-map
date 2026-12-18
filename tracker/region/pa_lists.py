@@ -139,7 +139,33 @@ def union(http: Http) -> list[dict]:
     return parse_union(http.get(f"https://docs.google.com/document/d/{m.group(1)}/export?format=txt").text)
 
 
-SOURCES = {"Mercer": (mercer, MERCER), "Wyoming": (wyoming, WYOMING_PAGE), "Union": (union, UNION_PAGE)}
+WASHINGTON = "https://services2.arcgis.com/LgK9DpUhNjdU0HLy/arcgis/rest/services/SheriffsSaleData/FeatureServer/1/query"
+WASHINGTON_PAGE = "https://www.washingtoncopa.gov/sheriff/sale"
+
+
+def washington(http: Http) -> list[dict]:
+    """The sheriff's own sale map data (ArcGIS), with the sheriff's description of the improvements."""
+    d = http.json(WASHINGTON, params={"where": "activeStatus='active'", "returnGeometry": "true", "outSR": "4326", "f": "json",
+                                      "outFields": "docket,title,improvements,judgement,location_address,location_postal,"
+                                                   "location_zip_text,location_municipality,sale_date,stayed_status,parcels1,"
+                                                   "attorney,handbill_link"})
+    out = []
+    for f in d.get("features") or []:
+        a, g = f["attributes"], f.get("geometry") or {}
+        plaintiff, _, defendant = (a.get("title") or "").partition(" Vs ")
+        out.append({"docket": a.get("docket"), "improvements": (a.get("improvements") or "").strip(),
+                    "judgment": a.get("judgement"), "street": (a.get("location_address") or "").strip(),
+                    "city": (a.get("location_postal") or "").strip().upper(), "zip": a.get("location_zip_text"),
+                    "muni": a.get("location_municipality"), "parcel": a.get("parcels1"), "attorney": a.get("attorney"),
+                    "plaintiff": plaintiff.strip(), "defendant": defendant.strip(),
+                    "sale_date": datetime.utcfromtimestamp(a["sale_date"] / 1000).date().isoformat() if a.get("sale_date") else None,
+                    "status": "Stayed" if (a.get("stayed_status") or "").strip() else "Scheduled",
+                    "url": a.get("handbill_link"), "lat": g.get("y"), "lon": g.get("x")})
+    return out
+
+
+SOURCES = {"Mercer": (mercer, MERCER), "Wyoming": (wyoming, WYOMING_PAGE), "Union": (union, UNION_PAGE),
+           "Washington": (washington, WASHINGTON_PAGE)}
 
 
 def run(counties: list[str] | None = None) -> dict:
@@ -162,13 +188,21 @@ def run(counties: list[str] | None = None) -> dict:
             if sd and sd < today:
                 continue
             info, geom = (None, None)
-            if parcels.covered(county):
+            if r.get("improvements"):
+                from .pa_notices import classify as notice_class
+                grp, why = notice_class(r["improvements"], r.get("defendant") or "")
+                if grp is None:
+                    continue
+                r["_class"] = (grp, why)
+            if parcels.covered(county) and not r.get("_class"):
                 try:
                     info, geom = parcels.lookup(county, r.get("street", ""), r.get("parcel"))
                 except Exception as e:  # noqa: BLE001
                     log.warning("%s parcel lookup: %s", county, e)
             entity = first_party_entity(r.get("defendant") or "")
-            if info and info.get("group"):
+            if r.get("_class"):
+                cat, reason = ("target" if r["_class"][0] else "possible"), r["_class"][1]
+            elif info and info.get("group"):
                 cat, reason = "target", f"{county} County class {info.get('native_class') or info['group']}"
             elif info and info.get("native_class") and not entity:
                 continue                          # the county calls it residential / land
@@ -186,5 +220,11 @@ def run(counties: list[str] | None = None) -> dict:
                  "parcel_id": r.get("parcel"), "list_url": page, "source": f"{county} County Sheriff (sale list)"}
             if info:
                 apply(p, info, geom)
+            if r.get("_class") and r["_class"][0]:
+                p.update(pa_class_fields(r["_class"][0], r["_class"][0], r.get("improvements"), "Sheriff's description of the improvements"))
+            if r.get("lat") is not None:
+                p.update({"lat": round(r["lat"], 6), "lon": round(r["lon"], 6), "geo_source": "address"})
+            if r.get("url"):
+                p["detail_url"] = r["url"]
             props.append({k: v for k, v in p.items() if v not in (None, "")} | {"pa_group": p.get("pa_group", "")})
     return {"properties": props, "seen": seen, "errors": errors}
