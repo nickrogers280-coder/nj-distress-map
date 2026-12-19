@@ -24,16 +24,18 @@ SITE = "https://nickrogers280-coder.github.io/nj-distress-map/"
 
 
 def sources():
-    from tracker.region import ct, pa, pa_b4a, pa_countysuite, pa_courts, pa_delco, pa_allegheny_sheriff, pa_notices, pa_lists, pa_reo, pa_tax
+    from tracker.region import ct, pa, pa_b4a, pa_countysuite, pa_courts, pa_delco, pa_allegheny_sheriff, pa_notices, pa_lists, pa_reo, pa_tax, pa_taxclaim
     from tracker.region import ct_tax
     # ct_judicial (CT Judicial Branch pending foreclosure sales) is OFF: the Judicial Branch's website terms
     # (jud.ct.gov/terms.htm) prohibit automated extraction except under its paid data license
     # (jud.ct.gov/publicdata, Civil Database daily download). Re-enable only under that license.
     out = {"CT": [("ct_tax_sales", ct_tax.run)],
-           "PA": [("pa_civilview", pa.run), ("pa_bid4assets", pa_b4a.run), ("pa_countysuite", pa_countysuite.run),
+           # pa_bid4assets is OFF (Dec 18): Bid4Assets' edge refuses non-browser clients (403), so reading it
+           # would mean impersonating a browser to get past a bot block. Re-enable only with Bid4Assets' permission.
+           "PA": [("pa_civilview", pa.run), ("pa_countysuite", pa_countysuite.run),
                   ("pa_courts", pa_courts.run), ("pa_delco", pa_delco.run),
                   ("pa_allegheny_sheriff", pa_allegheny_sheriff.run), ("pa_notices", pa_notices.run), ("pa_lists", pa_lists.run),
-                  ("pa_reo", pa_reo.run), ("pa_tax", pa_tax.run)]}
+                  ("pa_reo", pa_reo.run), ("pa_tax", pa_tax.run), ("pa_taxclaim", pa_taxclaim.run)]}
     from tracker.region import ma, ny, ny_tax
     out["NY"] = [("ny_notices", ny.run), ("ny_tax", ny_tax.run)]
     out["MA"] = [("ma_notices", ma.run)]

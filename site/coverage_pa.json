@@ -5,13 +5,13 @@
   {
    "county": "Adams",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "In progress",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Parcel outline (PASDA)",
    "next": "Monitor"
@@ -33,13 +33,13 @@
   {
    "county": "Armstrong",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -47,13 +47,13 @@
   {
    "county": "Beaver",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -61,13 +61,13 @@
   {
    "county": "Bedford",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Live",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "County land use (PASDA)",
    "next": "Monitor"
@@ -103,13 +103,13 @@
   {
    "county": "Bradford",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -159,13 +159,13 @@
   {
    "county": "Cameron",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -173,13 +173,13 @@
   {
    "county": "Carbon",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -201,13 +201,13 @@
   {
    "county": "Chester",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Needs decision",
     "Property class": "Live",
     "Tax claim sales": "Ready to build",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "ChescoPIN subscription (paid)",
    "class_source": "County class + land use (PASDA)",
    "next": "Decide on a ChescoPIN subscription or paid feed"
@@ -257,13 +257,13 @@
   {
    "county": "Columbia",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -327,13 +327,13 @@
   {
    "county": "Elk",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -383,13 +383,13 @@
   {
    "county": "Franklin",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "In progress",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Parcel outline + owner (PASDA), codes not yet decoded",
    "next": "Monitor"
@@ -439,13 +439,13 @@
   {
    "county": "Indiana",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Live",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "Property type + land use (PASDA)",
    "next": "Monitor"
@@ -621,13 +621,13 @@
   {
    "county": "Monroe",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "C-Track docket",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
@@ -747,13 +747,13 @@
   {
    "county": "Schuylkill",
    "status": {
-    "Sheriff sales": "Live",
+    "Sheriff sales": "Blocked",
     "Foreclosure filings": "Research needed",
     "Property class": "Research needed",
     "Tax claim sales": "Research needed",
     "Sheriff deeds / REO": "Research needed"
    },
-   "sheriff_source": "Bid4Assets online auction storefront",
+   "sheriff_source": "Bid4Assets \u2014 paused Dec 18: the site refuses non-browser clients (403), so reading it would mean impersonating a browser. Needs Bid4Assets' permission or the county's own list",
    "court_source": "County prothonotary (system varies; many paid or offline)",
    "class_source": "No public parcel class found yet (county GIS or assessment office)",
    "next": "Find the county's parcel/assessment data"
