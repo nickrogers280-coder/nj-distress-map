@@ -325,3 +325,15 @@ def test_de_personal_property():
     from tracker.region.de import personal_property
     assert personal_property({"address": ""}, {"description": "2015 WORK VAN (LIEN-ALLY) TAG# CL1 VIN# 1FT"})
     assert not personal_property({"address": "99 Peoples Drive Newark DE"}, {"description": "ALL that certain lot"})
+
+
+def test_pa_reo_lender_detection():
+    from tracker.region.pa_reo import LENDER, servicer_at, _same_party
+    assert servicer_at("2340   Collins Ave  Ste 700, Miami Fl 33139") and servicer_at("8950 CYPRESS WATERS BLVD, COPPELL TX")
+    assert not servicer_at("1256 FRANKLIN AVE, PITTSBURGH PA")
+    for g in ["JPMORGAN CHASE BANK NATIONAL ASSOCIATION", "VMC REO LLC", "WFCM 2018-C45 Parkway Center Drive LLC",
+              "WILMINGTON SAVINGS FUND SOCIETY FSB", "TRUMARK FINANCIAL CREDIT UNION", "BTC GTP SPV LP"]:
+        assert LENDER.search(g), g
+    for g in ["ALPHA LOTS LLC", "BUTNIK YONATAN", "PHILLY PROPERTY HOLDINGS LLC"]:
+        assert not LENDER.search(g), g
+    assert _same_party("JPMORGAN CHASE BANK NATIONAL A", "JPMORGAN CHASE BANK NATIONAL ASSOCIATION")

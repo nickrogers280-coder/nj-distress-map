@@ -127,6 +127,8 @@ class RegionDB:
                       "category": r["category"]})
             if not r["is_open"]:
                 d["outcome_status"] = d.get("latest_status")
+            if d.get("stage") in ("reo_hist", "sale_hist"):
+                d["is_open"] = 0          # a recorded deed: on the map as bank-owned / sold, never an open auction
             d["native_class"] = native_class(state, d)
             if state.upper() == "NY" and d.get("prop_class") in ("4A", "4B", "4C"):
                 d["prop_class"] = d["native_class"] or None      # never NJ's codes outside NJ
