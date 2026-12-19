@@ -22,13 +22,15 @@
     "Sheriff sales": "Live",
     "Foreclosure filings": "Live",
     "Property class": "Live",
-    "Tax claim sales": "Ready to build",
-    "Sheriff deeds / REO": "Research needed"
+    "Tax claim sales": "Live",
+    "Sheriff deeds / REO": "Live"
    },
    "sheriff_source": "Sheriff's monthly sale-list PDF + court foreclosure filings (WPRDC)",
    "court_source": "Dept. of Court Records filings, open data with parcel # (weekly)",
    "class_source": "County class + use code (WPRDC open data)",
-   "next": "Read sheriff sale ads from the Pittsburgh Legal Journal"
+   "next": "Read sheriff sale ads from the Pittsburgh Legal Journal",
+   "reo_source": "Sheriff deeds (WPRDC property sales) + foreclosing plaintiff (court records) + new owner's tax-bill address",
+   "tax_source": "Unpaid municipal/school/county tax liens + delinquent county taxes (WPRDC), $10K+ since 2019"
   },
   {
    "county": "Armstrong",
@@ -316,13 +318,14 @@
     "Sheriff sales": "Live",
     "Foreclosure filings": "Needs decision",
     "Property class": "Partial",
-    "Tax claim sales": "Ready to build",
+    "Tax claim sales": "Live",
     "Sheriff deeds / REO": "Research needed"
    },
    "sheriff_source": "Sheriff's monthly sale list PDFs (current + continued), delcopa.gov",
    "court_source": "C-Track public access requires a free account login",
    "class_source": "No county class online; DVRPC 2023 parcel land use used instead (Commercial/Industrial kept; Multifamily for review)",
-   "next": "Read Delaware's monthly lists once the link is restored; Register a C-Track account (you'd add the login as a GitHub secret); Find the county's parcel/assessment data"
+   "next": "Read Delaware's monthly lists once the link is restored; Register a C-Track account (you'd add the login as a GitHub secret); Find the county's parcel/assessment data",
+   "tax_source": "Tax Claim Bureau upset sale list PDF (building description + DVRPC land use)"
   },
   {
    "county": "Elk",
@@ -708,13 +711,15 @@
     "Sheriff sales": "Live",
     "Foreclosure filings": "Blocked",
     "Property class": "Live",
-    "Tax claim sales": "Research needed",
-    "Sheriff deeds / REO": "Research needed"
+    "Tax claim sales": "Live",
+    "Sheriff deeds / REO": "Live"
    },
    "sheriff_source": "CivilView sheriff listing (with debt, attorney, status history)",
    "court_source": "FJD civil docket: reCAPTCHA + per-search fee",
    "class_source": "OPA category (city open data)",
-   "next": "Paid data feed"
+   "next": "Paid data feed",
+   "reo_source": "Recorded sheriff's deeds (OpenDataPhilly real estate transfers): lender-grantee = bank-owned",
+   "tax_source": "Tax-delinquent properties reach the map via the city's sheriff tax sales; per-property delinquency data retired by the city in 2024"
   },
   {
    "county": "Pike",
@@ -936,7 +941,7 @@
     "Sheriff deeds / REO": "Research needed"
    },
    "sheriff_source": "CountySuite sheriff sale listing portal",
-   "court_source": "CountySuite prothonotary case search (open)",
+   "court_source": "CountySuite prothonotary public search (prothysearchnew.yorkcountypa.gov; notice has no automated-use limits). Public search API still to be mapped",
    "class_source": "County class + land use (PASDA)",
    "next": "Build the York case-search reader"
   }
